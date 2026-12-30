@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revamp Dias Shop — Game Top-Up</title>
+<meta name="description" content="Fast & safe game top-up in Bangladesh. Instant delivery, bKash/Nagad/Rocket/Upay & wallet payment.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>try{if(localStorage.getItem("rds-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+<style>
+:root{--bg:#0a0a0b;--bg2:#111113;--card:#1c1c1f;--card2:#242428;--text:#fff8ec;--muted:#a8a29e;--line:#2e2a26;--input:#141416;--orange:#ff7a00;--orange2:#ff9500;--gold:#f5b301;--red:#e11d2e;--green:#22c55e;--shadow:0 6px 22px rgba(255,122,0,.16)}
+html.light{--bg:#fffaf2;--bg2:#fff3e2;--card:#ffffff;--card2:#fff7ea;--text:#1c1917;--muted:#78716c;--line:#f0e0cb;--input:#ffffff;--shadow:0 6px 22px rgba(255,122,0,.14)}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:78px;transition:background .2s,color .2s}
+a{color:var(--orange);text-decoration:none}button{cursor:pointer;font:inherit;color:inherit}
+.wrap{max-width:760px;margin:auto;padding:0 14px}
+header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:9px;padding:11px 0}
+.logo{font-weight:900;font-size:19px;letter-spacing:.2px;background:linear-gradient(90deg,var(--orange),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo img{height:36px;border-radius:8px;vertical-align:middle}
+.hsp{flex:1}.iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
+.btn{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border:0;border-radius:99px;padding:10px 18px;font-weight:800;box-shadow:var(--shadow)}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--text);box-shadow:none}
+.btn.sm{padding:7px 13px;font-size:13px}.btn.danger{background:#b91c1c}.btn.ok{background:#15803d}.btn:disabled{opacity:.5}
+.searchbar{display:none;padding:0 0 12px}.searchbar.on{display:block}
+.notice{background:linear-gradient(90deg,#b45309,var(--orange));color:#fff;text-align:center;padding:8px 12px;font-size:13.5px;font-weight:700}
+.banner{margin:14px 0 4px;border-radius:18px;overflow:hidden;position:relative;background:linear-gradient(135deg,#431407,#7c2d12 55%,#b45309);min-height:150px;display:flex;align-items:center;color:#fff;box-shadow:var(--shadow)}
+.banner img{width:100%;height:200px;object-fit:cover;display:block}
+.banner .btext{padding:26px}.banner h1{font-size:clamp(23px,6vw,34px)}.banner p{color:#ffedd5;margin-top:6px;font-size:14px}
+.dots{position:absolute;bottom:10px;left:0;right:0;text-align:center}.dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffffff66;margin:0 3px}.dots span.on{background:#fff}
+.pills{display:flex;gap:9px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;padding:9px 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.pill.on{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border-color:transparent}
+h2.sec{margin:22px 0 12px;font-size:20px;color:var(--gold);display:flex;align-items:baseline;gap:8px}
+h2.sec small{color:var(--muted);font-size:13px;font-weight:400}h2.sec .va{margin-left:auto;font-size:13.5px;color:var(--orange);background:none;border:0;font-weight:800}
+.mlgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.mlcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:var(--shadow);position:relative}
+.mlcard img,.mlcard .ph{width:100%;aspect-ratio:1;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:56px;background:linear-gradient(135deg,#7c2d12,#b45309)}
+.mlcard .nm{padding:11px 13px;font-weight:800;font-size:15px;line-height:1.3}
+.mlcard .tag{padding:0 13px 12px;color:var(--green);font-size:12px;font-weight:800}
+.ranklist{display:flex;flex-direction:column;gap:10px}
+.rankrow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 13px;cursor:pointer}
+.rankrow .rk{font-weight:900;font-size:18px;color:var(--gold);width:26px;text-align:center;flex:none}
+.rankrow img,.rankrow .ph{width:56px;height:56px;border-radius:13px;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(135deg,#7c2d12,#b45309)}
+.rankrow .tt{flex:1;min-width:0}.rankrow .tt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rankrow .tt small{color:var(--muted)}
+.topuptag{flex:none;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;font-size:11px;font-weight:900;padding:6px 10px;border-radius:8px;letter-spacing:.5px}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.feat .ic{font-size:26px}.feat b{display:block;margin:7px 0 4px}
+.feat p{color:var(--muted);font-size:13px;line-height:1.5}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.step i{display:flex;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;align-items:center;justify-content:center;font-style:normal;font-weight:900;margin-bottom:9px}
+.step p{color:var(--muted);font-size:13px;line-height:1.5;margin-top:4px}
+.revsum{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.revsum .big{font-size:36px;font-weight:900;color:var(--gold)}.stars{color:var(--gold);letter-spacing:2px}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.rev p{color:var(--muted);font-size:14px;line-height:1.55;margin-top:5px}
+footer{margin-top:36px;border-top:1px solid var(--line);background:var(--bg2);padding:26px 0 20px;color:var(--muted);font-size:14px;line-height:2}
+footer .brand{font-weight:900;font-size:20px;letter-spacing:1px;background:linear-gradient(90deg,var(--orange),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.flinks{display:flex;gap:16px;flex-wrap:wrap;font-weight:700}
+.view{display:none}.view.on{display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-weight:700}
+input,select,textarea{width:100%;background:var(--input);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 12px;outline:0;font:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--orange)}
+.hero{display:flex;gap:14px;align-items:center;margin:16px 0 4px}
+.hero img,.hero .ph{width:92px;height:92px;border-radius:18px;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:42px;background:linear-gradient(135deg,#7c2d12,#b45309);box-shadow:var(--shadow)}
+.badge2{display:inline-block;background:var(--card2);border:1px solid var(--line);color:var(--gold);font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;margin:5px 5px 0 0}
+.stepcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0}
+.stepcard h3{display:flex;align-items:center;gap:10px;font-size:16.5px}
+.stepcard h3 i{display:flex;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;align-items:center;justify-content:center;font-style:normal;font-weight:900;flex:none}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.fgrid .full{grid-column:1/-1}
+.pkgs{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px}
+.pkg{position:relative;overflow:hidden;background:var(--card2);border:2px solid var(--line);border-radius:15px;padding:16px 12px 13px;cursor:pointer;text-align:center}
+.pkg.sel{border-color:var(--orange);box-shadow:var(--shadow)}
+.ribbon{position:absolute;top:9px;right:-30px;transform:rotate(35deg);background:var(--red);color:#fff;font-size:10px;font-weight:900;padding:3px 34px;letter-spacing:.4px}
+.pkg .pr{color:var(--orange);font-weight:900;font-size:19px;margin-top:6px}
+.pkg .old{color:var(--muted);text-decoration:line-through;font-size:13px;margin-left:6px;font-weight:600}
+.payrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card2);border:2px solid var(--line);border-radius:15px;padding:14px 15px;margin-top:10px;font-weight:800}
+.payrow.sel{border-color:var(--orange);box-shadow:var(--shadow)}
+.payrow .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);flex:none;display:flex;align-items:center;justify-content:center}
+.payrow.sel .dot{border-color:var(--orange)}.payrow.sel .dot:after{content:"";width:11px;height:11px;border-radius:50%;background:var(--orange)}
+.payrow small{display:block;color:var(--muted);font-weight:600;margin-top:2px}
+.buybtn{width:100%;padding:16px;font-size:17px;border-radius:16px;margin-top:14px}
+.msg{padding:12px 14px;border-radius:12px;margin:12px 0;font-size:14px;line-height:1.55;display:none;word-break:break-word}
+.msg.err{display:block;background:#450a0a;color:#fca5a5}html.light .msg.err{background:#fee2e2;color:#991b1b}
+.msg.good{display:block;background:#052e16;color:#86efac}html.light .msg.good{background:#dcfce7;color:#166534}
+.msg.info{display:block;background:#431407;color:#fed7aa}html.light .msg.info{background:#ffedd5;color:#9a3412}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:800;background:var(--card2);color:var(--muted)}
+.badge.completed,.badge.approved,.badge.wallet_paid,.badge.manual_approved{background:#14532d;color:#86efac}
+.badge.failed,.badge.rejected,.badge.refunded{background:#450a0a;color:#fca5a5}
+.badge.processing,.badge.pending,.badge.payment_pending,.badge.pending_payment{background:#713f12;color:#fde68a}
+.modal{position:fixed;inset:0;background:#000b;z-index:90;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}.mbox{background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:22px;width:100%;max-width:520px;max-height:88vh;overflow:auto}
+@media(min-width:640px){.modal{align-items:center;padding:16px}.mbox{border-radius:22px}}
+.gbtn{width:100%;padding:13px;border-radius:14px;background:#fff;color:#1c1917;border:1px solid var(--line);font-weight:800;font-size:15px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);margin:16px 0 4px;font-size:13px}.or:before,.or:after{content:"";flex:1;border-top:1px solid var(--line)}
+.tabs{display:flex;gap:8px;margin-top:10px}.tabs button{flex:1;padding:10px;border-radius:12px;background:var(--input);border:1px solid var(--line);font-weight:800}
+.tabs button.sel{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border-color:transparent}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:15px}.stat b{font-size:22px;display:block;color:var(--gold)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1;min-width:0}
+.back{background:none;border:0;color:var(--orange);font-weight:800;padding:14px 0 0;font-size:15px}
+.muted{color:var(--muted);font-size:13.5px;line-height:1.6}.spin{text-align:center;padding:30px;color:var(--muted)}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);border-top:1px solid var(--line);display:flex;max-width:760px;margin:auto}
+.bottomnav button{flex:1;background:none;border:0;padding:9px 0 10px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.bottomnav button .ic{display:block;font-size:20px;margin-bottom:2px}
+.bottomnav button.on{color:var(--gold)}
+.wafloat{position:fixed;right:16px;bottom:92px;z-index:55;width:54px;height:54px;border-radius:50%;background:#25d366;color:#fff;font-size:26px;display:none;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;font-weight:800}
+</style></head><body>
+<header><div class="wrap">
+  <div class="hbar">
+    <a class="logo" href="#" onclick="show('home');return false"><span id="logoBox"></span><span id="shopName">Revamp Dias Shop</span></a>
+    <div class="hsp"></div>
+    <button class="iconbtn" onclick="toggleSearch()" aria-label="Search">🔍</button>
+    <button class="iconbtn" id="themeBtn" onclick="toggleTheme()" aria-label="Dark / light mode">☀️</button>
+    <button class="btn sm" id="authBtn" onclick="openAuth()">Login</button>
+  </div>
+  <div class="searchbar" id="searchBar"><input id="q" placeholder="Search games… (Free Fire, PUBG, Mobile Legends)" oninput="onSearch()"></div>
+</div></header>
+<div class="notice" id="notice">Welcome!</div>
+<div class="wrap">
+<div class="msg info" id="setupMsg"></div>
+
+<section class="view on" id="v-home">
+  <div class="banner" id="banner"></div>
+  <div class="pills">
+    <button class="pill on" id="pill-all" onclick="setPill('all')">All Items</button>
+    <button class="pill" id="pill-ml" onclick="setPill('ml')">Mobile Legends</button>
+    <button class="pill" id="pill-other" onclick="setPill('other')">Other Games</button>
+  </div>
+  <div id="mlSection">
+    <h2 class="sec">Mobile Legends</h2>
+    <div class="mlgrid" id="mlGames"><div class="spin">Loading games…</div></div>
+  </div>
+  <div id="otherSection">
+    <h2 class="sec"><span id="otherTitle">Other Popular Games</span><small id="gameCount"></small>
+      <button class="va" id="viewAllBtn" onclick="toggleViewAll()">View all →</button></h2>
+    <div class="ranklist" id="games"></div>
+  </div>
+  <h2 class="sec">Why Choose <span id="whyName">Revampdias</span>?</h2>
+  <div class="feats">
+    <div class="feat"><div class="ic">⚡</div><b>Instant Delivery</b><p>Payment confirm holei top-up auto chole jay — usually 1-5 minute.</p></div>
+    <div class="feat"><div class="ic">🛡️</div><b>100% Safe &amp; Secure</b><p>Prottek order TrxID diye verify kora hoy, official top-up only.</p></div>
+    <div class="feat"><div class="ic">🏷️</div><b>Best Price Guarantee</b><p>Kom dame best package — regular discount offer thake.</p></div>
+    <div class="feat"><div class="ic">🎧</div><b>24/7 Customer Support</b><p>Problem hole WhatsApp/Facebook-e message dao, help paba.</p></div>
+  </div>
+  <h2 class="sec">How To Top Up</h2>
+  <div class="steps">
+    <div class="step"><i>1</i><b>Select a Game</b><p>List theke tomar game-ta choose koro.</p></div>
+    <div class="step"><i>2</i><b>Pick a Package</b><p>Diamond / UC / CP package select koro.</p></div>
+    <div class="step"><i>3</i><b>Enter Player ID</b><p>Player ID diye Check ID chap diye name verify koro.</p></div>
+    <div class="step"><i>4</i><b>Pay &amp; Done</b><p>bKash/Nagad/Rocket/Upay ba Wallet-e pay koro, top-up done!</p></div>
+  </div>
+  <h2 class="sec" id="reviewsAnchor">What Gamers Say
+    <button class="va" onclick="openReview()">✍️ Write a Review</button></h2>
+  <div id="revSummary"></div>
+  <div id="revList"><p class="muted">Loading reviews…</p></div>
+</section>
+
+<section class="view" id="v-game">
+  <button class="back" onclick="show('home')">← Back</button>
+  <div class="hero"><span id="gThumb"></span>
+    <div><h2 id="gName" style="font-size:21px"></h2>
+    <span class="badge2">⚡ Instant Delivery</span><span class="badge2">✅ Official Top-Up</span></div>
+  </div>
+  <div id="gMsg" class="msg"></div>
+  <div class="stepcard"><h3><i>1</i> Enter Player ID</h3>
+    <div class="fgrid" id="gFields"></div>
+    <div class="row" style="margin-top:13px"><button class="btn ghost sm" onclick="checkId()">✓ Check ID</button><span id="idResult" class="muted"></span></div>
+  </div>
+  <div class="stepcard"><h3><i>2</i> Select Package</h3>
+    <div class="pkgs" id="gPkgs"><div class="spin">Loading packages…</div></div>
+    <label>Quantity</label><input id="gQty" type="number" min="1" max="10" value="1" style="max-width:120px" oninput="summary()">
+  </div>
+  <div class="stepcard"><h3><i>3</i> Select Payment Method</h3>
+    <div id="payRows"></div>
+    <div id="manualBox">
+      <p class="muted" id="payNumber" style="margin-top:13px"></p>
+      <label>Your Name</label><input id="cName" placeholder="Full name">
+      <div class="fgrid">
+        <div><label>Sender Number</label><input id="cSender" placeholder="01XXXXXXXXX"></div>
+        <div><label>TrxID</label><input id="cTrxid" placeholder="e.g. 9HX7K2LMNP"></div>
+      </div>
+    </div>
+    <label>Your Phone (order tracking-er jonno)</label><input id="cPhone" placeholder="01XXXXXXXXX">
+  </div>
+  <div class="stepcard"><h3><i>4</i> Order Summary</h3>
+    <div class="row" style="margin-top:12px"><span class="grow muted" id="sumText">Package select koro</span>
+    <b id="sumAmt" style="color:var(--orange);font-size:22px"></b></div>
+    <button class="btn buybtn" id="orderBtn" onclick="placeOrder()">Buy Now</button>
+  </div>
+</section>
+
+<section class="view" id="v-orders">
+  <h2 class="sec">My Orders</h2>
+  <div class="panel"><div id="myOrders" style="overflow-x:auto"><p class="muted">Loading…</p></div></div>
+</section>
+
+<section class="view" id="v-wallet">
+  <h2 class="sec">Wallet</h2>
+  <div class="panel">
+    <div class="stats"><div class="stat"><span class="muted">Wallet Balance</span><b id="accBal">৳0</b></div>
+    <div class="stat"><span class="muted">Account</span><b id="accInfo" style="font-size:14px;word-break:break-all">—</b></div></div>
+    <div id="aMsg" class="msg"></div>
+    <h3 style="margin-top:20px">Wallet-e Taka Add Koro</h3>
+    <p class="muted" id="topupNumbers" style="margin-top:6px"></p>
+    <div class="fgrid">
+      <div><label>Amount (৳)</label><input id="wAmt" type="number" min="10" placeholder="500"></div>
+      <div><label>Method</label><select id="wMethod">
+        <option value="bkash">bKash</option><option value="nagad">Nagad</option>
+        <option value="rocket">Rocket</option><option value="upay">Upay</option></select></div>
+      <div><label>Sender Number</label><input id="wSender" placeholder="01XXXXXXXXX"></div>
+      <div><label>TrxID</label><input id="wTrxid" placeholder="TrxID"></div>
+    </div>
+    <button class="btn" style="margin-top:15px" onclick="walletTopup()">Submit Top-Up Request</button>
+    <h3 style="margin-top:24px">Wallet Requests</h3>
+    <div id="myReqs" style="overflow-x:auto"></div>
+  </div>
+</section>
+
+<section class="view" id="v-track">
+  <h2 class="sec">Track Your Order</h2>
+  <div class="panel">
+    <div id="tMsg" class="msg"></div>
+    <label>Order ID</label><input id="tId" placeholder="Order ID paste koro">
+    <label>Phone Number</label><input id="tPhone" placeholder="01XXXXXXXXX">
+    <button class="btn" style="width:100%;margin-top:16px;padding:14px" onclick="track()">Track Order</button>
+    <div id="tResult" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<section class="view" id="v-settings">
+  <h2 class="sec">Settings</h2>
+  <div class="panel">
+    <p class="muted" id="setInfo">Login kora nai.</p>
+    <label>Phone</label>
+    <div class="row"><input id="accPhone" class="grow" placeholder="01XXXXXXXXX">
+    <button class="btn sm" onclick="savePhone()">Save</button></div>
+    <div id="sMsg" class="msg"></div>
+  </div>
+  <button class="setrow" onclick="toggleTheme()"><span id="themeRowIcon">☀️</span><span class="grow" id="themeRowText">Light Mode</span><span>›</span></button>
+  <button class="setrow" id="adminRow" style="display:none" onclick="show('admin')"><span>👑</span><span class="grow">Admin Panel</span><span>›</span></button>
+  <button class="setrow" onclick="show('track')"><span>📦</span><span class="grow">Track Order</span><span>›</span></button>
+  <button class="setrow" id="loginRow" onclick="openAuth()"><span>👤</span><span class="grow">Login / Sign Up</span><span>›</span></button>
+  <button class="setrow" id="logoutRow" style="display:none" onclick="logout()"><span>🚪</span><span class="grow">Logout</span><span>›</span></button>
+</section>
+
+<section class="view" id="v-admin">
+  <h2 class="sec">👑 Admin Panel</h2>
+  <div class="panel"><div id="adMsg" class="msg"></div>
+    <div class="stats" id="adStats"></div>
+    <div class="row" style="margin-top:14px"><button class="btn sm" onclick="loadAdmin()">↻ Refresh</button>
+    <button class="btn ghost sm" onclick="apiBalance()">AjkerAPI Balance</button><span id="apiBal" class="muted"></span></div>
+    <h3 style="margin-top:22px">⏳ Pending Manual Orders</h3>
+    <p class="muted">Payment verify kore Approve dao — approve korlei top-up automatic jabe.</p>
+    <div id="adPending" style="overflow-x:auto"></div>
+    <h3 style="margin-top:22px">👛 Wallet Top-Up Requests</h3><div id="adReqs" style="overflow-x:auto"></div>
+    <h3 style="margin-top:22px">All Orders</h3><div id="adOrders" style="overflow-x:auto"></div>
+    <h3 style="margin-top:22px">⭐ Reviews</h3><div id="adReviews"></div>
+  </div>
+  <div class="panel"><h3>Shop Settings</h3>
+    <p class="muted" style="margin-top:6px">⚠️ Order neyar age payment number, USD rate ar markup nijer moto set koro. Default rate 120 / markup 10% shudhu starting value.</p>
+    <label>Shop Name</label><input id="sName">
+    <label>Logo URL</label><input id="sLogo" placeholder="https://…/logo.png">
+    <label>Banner Images (proti line-e ekta URL)</label><textarea id="sBanners" rows="3"></textarea>
+    <label>Notice Bar Text</label><input id="sNotice">
+    <div class="fgrid">
+      <div><label>bKash Number</label><input id="sBkash" placeholder="01XXXXXXXXX"></div>
+      <div><label>Nagad Number</label><input id="sNagad" placeholder="01XXXXXXXXX"></div>
+      <div><label>Rocket Number</label><input id="sRocket" placeholder="01XXXXXXXXX"></div>
+      <div><label>Upay Number</label><input id="sUpay" placeholder="01XXXXXXXXX"></div>
+      <div><label>USD Rate (৳)</label><input id="sRate" type="number" step="0.1"></div>
+      <div><label>Markup % (profit)</label><input id="sMarkup" type="number" step="0.1"></div>
+      <div><label>Discount % (kete deya dam dekhabe)</label><input id="sDiscount" type="number" step="1" min="0" max="90"></div>
+    </div>
+    <label>WhatsApp Link</label><input id="sWa" placeholder="https://wa.me/8801…">
+    <label>Facebook Link</label><input id="sFb" placeholder="https://facebook.com/…">
+    <label>Hidden Game Category IDs (comma diye alada)</label><textarea id="sHidden" rows="2"></textarea>
+    <label>Custom Price Override JSON — {"category_id|offer_id": 150} (BDT)</label><textarea id="sOverrides" rows="2"></textarea>
+    <label>About Page Text</label><textarea id="sAbout" rows="3"></textarea>
+    <label>Terms Page Text</label><textarea id="sTerms" rows="3"></textarea>
+    <label>Privacy Page Text</label><textarea id="sPrivacy" rows="3"></textarea>
+    <button class="btn" style="margin-top:16px" onclick="saveSettings()">Save Settings</button>
+  </div>
+</section>
+</div>
+
+<footer><div class="wrap">
+  <div class="brand" id="fBrand">REVAMPDIAS</div>
+  <p id="fAbout">Fast &amp; safe game top-up in Bangladesh. Instant delivery, wallet &amp; manual payment.</p>
+  <div class="flinks" style="margin-top:10px">
+    <a href="#" onclick="openPage('about');return false">About</a>
+    <a href="#" onclick="openPage('support');return false">Support</a>
+    <a href="#" onclick="show('home');setTimeout(()=>document.getElementById('reviewsAnchor').scrollIntoView(),50);return false">Reviews</a>
+    <a href="#" onclick="openPage('terms');return false">Terms</a>
+    <a href="#" onclick="openPage('privacy');return false">Privacy</a>
+  </div>
+  <p id="fSupport"></p>
+  <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
+  <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
+  <small>Version: 2026-12-30 TopUp v2</small></p>
+</div></footer>
+
+<a class="wafloat" id="waFloat" target="_blank" aria-label="WhatsApp">💬</a>
+<nav class="bottomnav" id="bottomNav">
+  <button data-v="home" class="on" onclick="show('home')"><span class="ic">🏠</span>Home</button>
+  <button data-v="orders" onclick="show('orders')"><span class="ic">🧾</span>Orders</button>
+  <button data-v="wallet" onclick="show('wallet')"><span class="ic">👛</span>Wallet</button>
+  <button data-v="track" onclick="show('track')"><span class="ic">📦</span>Track</button>
+  <button data-v="settings" onclick="show('settings')"><span class="ic">⚙️</span>Settings</button>
+</nav>
+
+<div class="modal" id="authModal"><div class="mbox">
+  <h3 style="font-size:19px">Welcome 👋</h3>
+  <p class="muted" style="margin:5px 0 14px">Login kore wallet diye instant top-up koro.</p>
+  <button class="gbtn" onclick="googleLogin()">🇬&nbsp; Continue with Google</button>
+  <div class="or">or email diye</div>
+  <div class="tabs"><button id="tabLogin" class="sel" onclick="authTab('login')">Login</button>
+  <button id="tabSignup" onclick="authTab('signup')">Sign Up</button></div>
+  <div id="authMsg" class="msg"></div>
+  <label>Email</label><input id="authEmail" type="email" placeholder="you@email.com">
+  <label>Password</label><input id="authPass" type="password" placeholder="••••••••">
+  <div id="phoneRow" style="display:none"><label>Phone</label><input id="authPhone" placeholder="01XXXXXXXXX"></div>
+  <button class="btn" style="width:100%;margin-top:16px;padding:14px" id="authGo" onclick="doAuth()">Login</button>
+  <button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeAuth()">Close</button>
+</div></div>
+
+<div class="modal" id="reviewModal"><div class="mbox">
+  <h3 style="font-size:19px">✍️ Write a Review</h3>
+  <div id="revMsg" class="msg"></div>
+  <label>Rating</label>
+  <select id="revStars"><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option>
+  <option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select>
+  <label>Review</label><textarea id="revText" rows="4" placeholder="Top-up experience kemon chilo?"></textarea>
+  <button class="btn" style="width:100%;margin-top:16px;padding:14px" onclick="submitReview()">Submit Review</button>
+  <button class="btn ghost" style="width:100%;margin-top:9px" onclick="document.getElementById('reviewModal').classList.remove('on')">Close</button>
+</div></div>
+
+<div class="modal" id="pageModal"><div class="mbox">
+  <h3 id="pageTitle" style="font-size:19px"></h3>
+  <div id="pageBody" class="muted" style="margin-top:12px;white-space:pre-line"></div>
+  <button class="btn ghost" style="width:100%;margin-top:16px" onclick="document.getElementById('pageModal').classList.remove('on')">Close</button>
+</div></div>
+<script>
+/* ================= CONFIG — ekhane tomar Supabase info bosao =================
+   Supabase Dashboard -> Project Settings -> API theke copy koro.
+   SUPABASE_URL      = Project URL (https://xxxx.supabase.co)
+   SUPABASE_ANON_KEY = anon / publishable key (eta public, safe)
+   ⚠️ AjkerAPI secret key ekhane KOKHONO bosabe na — ota shudhu
+      Supabase Edge Function secret (AJKER_API_KEY) e thakbe.            */
+const SUPABASE_URL = "https://sqemcbgodgxnjwaeawjp.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_6CsQ-frVmEvvCWuooUeiyA_0d1Z2jxG";
+/* ======================================================================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const taka=n=>"৳"+Number(n||0).toLocaleString("en-IN");
+const CONFIGURED=!SUPABASE_URL.includes("PASTE_")&&!SUPABASE_ANON_KEY.includes("PASTE_");
+const PAY={wallet:{label:"Wallet Balance",icon:"👛"},bkash:{label:"bKash",icon:"📱",key:"bkash_number"},
+  nagad:{label:"Nagad",icon:"📱",key:"nagad_number"},rocket:{label:"Rocket",icon:"🚀",key:"rocket_number"},
+  upay:{label:"Upay",icon:"📱",key:"upay_number"}};
+let sb=null,user=null,profile=null,settings={},games=[],curGame=null,offers=[],fields=[],selOffer=null,
+  payMethod="bkash",authMode="login",bannerTimer=null,pill="all",viewAll=false;
+if(CONFIGURED&&window.supabase)sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+function msg(id,text,type){const e=$(id);e.className="msg "+(type||"info");e.innerHTML=text}
+
+/* ---------- theme ---------- */
+function paintTheme(){
+  const light=document.documentElement.classList.contains("light");
+  $("themeBtn").textContent=light?"🌙":"☀️";
+  $("themeRowIcon").textContent=light?"🌙":"☀️";
+  $("themeRowText").textContent=light?"Dark Mode":"Light Mode";
+}
+function toggleTheme(){
+  const light=document.documentElement.classList.toggle("light");
+  try{localStorage.setItem("rds-theme",light?"light":"dark")}catch(e){}
+  paintTheme();
+}
+
+/* ---------- navigation ---------- */
+function show(v){
+  if((v==="orders"||v==="wallet")&&!user){openAuth();return}
+  if(v==="admin"&&!profile?.is_admin){alert("Admin only");return}
+  document.querySelectorAll(".view").forEach(e=>e.classList.remove("on"));
+  $("v-"+v).classList.add("on");window.scrollTo(0,0);
+  document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(v==="wallet")loadWallet();if(v==="orders")loadOrders();if(v==="admin")loadAdmin();if(v==="settings")paintSettings();
+}
+function toggleSearch(){
+  const b=$("searchBar");b.classList.toggle("on");
+  if(b.classList.contains("on"))$("q").focus();
+}
+function onSearch(){show("home");viewAll=true;renderGames()}
+async function proxy(body){
+  const{data:{session}}=await sb.auth.getSession();
+  const r=await fetch(SUPABASE_URL+"/functions/v1/hyper-processor",{method:"POST",
+    headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY,
+      Authorization:"Bearer "+(session?.access_token||SUPABASE_ANON_KEY)},
+    body:JSON.stringify(body)});
+  return r.json();
+}
+function priceBdt(offer){
+  const ov=settings.price_overrides?.[curGame.category_id+"|"+offer.offer_id];
+  if(ov!=null&&Number(ov)>0)return Math.ceil(Number(ov));
+  return Math.ceil(offer.price_usd*Number(settings.usd_rate||120)*(1+Number(settings.markup_percent||0)/100));
+}
+
+/* ---------- settings / banner ---------- */
+async function loadSettings(){
+  settings={shop_name:"Revamp Dias Shop",notice:"Welcome to Revamp Dias Shop — fast & safe game top-up!",
+    bkash_number:"",nagad_number:"",rocket_number:"",upay_number:"",usd_rate:120,markup_percent:10,
+    discount_percent:0,hidden_categories:[],price_overrides:{},banner_images:[],
+    page_about:"",page_terms:"",page_privacy:""};
+  if(sb){const{data}=await sb.from("settings").select("value").eq("key","shop").single();
+    if(data?.value)settings={...settings,...data.value}}
+  $("shopName").textContent=settings.shop_name;
+  $("fName2").textContent=settings.shop_name;
+  $("fBrand").textContent=String(settings.shop_name).toUpperCase().replace(/\s+/g,"");
+  $("whyName").textContent=String(settings.shop_name).replace(/\s+/g,"");
+  document.title=settings.shop_name+" — Game Top-Up";
+  $("notice").textContent=settings.notice||"Welcome!";
+  if(settings.logo_url)$("logoBox").innerHTML='<img src="'+esc(settings.logo_url)+'" alt="logo"> ';
+  if(settings.page_about)$("fAbout").textContent=settings.page_about.split("\n")[0];
+  const sup=[];
+  if(settings.whatsapp)sup.push('<a href="'+esc(settings.whatsapp)+'" target="_blank">💬 WhatsApp</a>');
+  if(settings.facebook)sup.push('<a href="'+esc(settings.facebook)+'" target="_blank">📘 Facebook</a>');
+  $("fSupport").innerHTML=sup.join(" · ");
+  $("fPay").textContent=Object.values(PAY).filter(p=>p.key&&settings[p.key])
+    .map(p=>p.label+": "+settings[p.key]).join(" · ");
+  const wa=$("waFloat");
+  if(settings.whatsapp){wa.href=settings.whatsapp;wa.style.display="flex"}else wa.style.display="none";
+  renderBanner();
+}
+function renderBanner(){
+  const imgs=(settings.banner_images||[]).filter(Boolean),b=$("banner");
+  clearInterval(bannerTimer);
+  if(!imgs.length){b.innerHTML='<div class="btext"><h1>🎮 '+esc(settings.shop_name)+'</h1><p>Free Fire, PUBG, Mobile Legends shoho sob game-er top-up — instant delivery, bKash/Nagad payment.</p></div>';return}
+  let i=0;const draw=()=>{b.innerHTML='<img src="'+esc(imgs[i])+'" alt="banner"><div class="dots">'+imgs.map((_,j)=>'<span class="'+(j===i?"on":"")+'"></span>').join("")+"</div>"};
+  draw();if(imgs.length>1)bannerTimer=setInterval(()=>{i=(i+1)%imgs.length;draw()},4000);
+}
+function openPage(p){
+  const titles={about:"About Us",support:"Support",terms:"Terms & Conditions",privacy:"Privacy Policy"};
+  const fallback={
+    about:"Fast & safe game top-up in Bangladesh. Instant delivery, wallet & manual payment.",
+    support:"Problem hole WhatsApp / Facebook-e message dao.\n"+[settings.whatsapp,settings.facebook].filter(Boolean).join("\n"),
+    terms:"1. Vul Player ID dile delivery hole refund possible na — order-er age Check ID diye name miliye nao.\n2. Payment verify holei top-up process hoy.\n3. Provider problem hole wallet payment auto-refund hobe.",
+    privacy:"Tomar phone/email shudhu order ar support-er jonno use hoy. Karo sathe share kora hoy na."};
+  $("pageTitle").textContent=titles[p]||p;
+  $("pageBody").textContent=settings["page_"+p]||fallback[p]||"";
+  $("pageModal").classList.add("on");
+}
+
+/* ---------- catalog ---------- */
+const isML=g=>/mobile legends|mlbb/i.test(g.name);
+const POPULAR=["free fire","pubg","call of duty","valorant","genshin","honkai","roblox","fortnite","efootball","fc mobile","clash","mobile legends"];
+function thumb(g,cls){return g.image_url
+  ?'<img class="'+cls+'" src="'+esc(g.image_url)+'" loading="lazy" onerror="this.outerHTML=\'<div class=ph>🎮</div>\'">'
+  :'<div class="ph">🎮</div>'}
+function mlCard(g){return '<div class="mlcard" onclick="openGame(\''+esc(g.category_id)+'\')">'+thumb(g,"")+
+  '<div class="nm">'+esc(g.name)+'</div><div class="tag">⚡ Instant Top-Up</div></div>'}
+function rankRow(g,i){return '<div class="rankrow" onclick="openGame(\''+esc(g.category_id)+'\')">'+
+  '<div class="rk">'+(i+1)+"</div>"+thumb(g,"")+
+  '<div class="tt"><b>'+esc(g.name)+'</b><small>Game Top-Up · Instant</small></div>'+
+  '<span class="topuptag">TOP UP</span></div>'}
+function setPill(p){
+  pill=p;viewAll=(p!=="all");
+  ["all","ml","other"].forEach(x=>$("pill-"+x).classList.toggle("on",x===p));
+  renderGames();
+}
+function toggleViewAll(){viewAll=!viewAll;renderGames()}
+function renderGames(){
+  const q=($("q").value||"").toLowerCase().trim();
+  const hidden=new Set(settings.hidden_categories||[]);
+  let list=games.filter(g=>!hidden.has(g.category_id));
+  if(q)list=list.filter(g=>g.name.toLowerCase().includes(q));
+  const ml=list.filter(isML),other=list.filter(g=>!isML(g));
+  const showML=!q&&pill!=="other",showOther=q||pill!=="ml";
+  $("mlSection").style.display=showML?"block":"none";
+  $("otherSection").style.display=showOther?"block":"none";
+  if(showML)$("mlGames").innerHTML=ml.length?ml.map(mlCard).join("")
+    :'<p class="muted">Mobile Legends package ekhon nai.</p>';
+  if(showOther){
+    let rows=q?list:other;
+    if(!q&&pill==="all"&&!viewAll){
+      const pop=rows.filter(g=>POPULAR.some(p=>g.name.toLowerCase().includes(p)));
+      rows=(pop.length>=4?pop:rows).slice(0,10);
+    }
+    $("otherTitle").textContent=q?"Search Results":(viewAll?"All Games":"Other Popular Games");
+    $("gameCount").textContent="("+(q?list.length:other.length)+" items)";
+    $("viewAllBtn").textContent=viewAll?"Show less ↑":"View all →";
+    $("viewAllBtn").style.display=q?"none":"block";
+    $("games").innerHTML=rows.length?rows.map(rankRow).join("")
+      :'<p class="muted">Kono game pawa jayni.</p>';
+  }
+}
+async function loadGames(){
+  if(!sb){$("mlGames").innerHTML="";$("games").innerHTML='<p class="muted">Setup pending — Supabase config bosale sob game asbe.</p>';return}
+  try{const r=await proxy({action:"catalog"});
+    if(!r.ok)throw new Error(r.error||"Catalog load failed");
+    games=r.categories||[];renderGames();
+  }catch(e){$("mlGames").innerHTML="";$("games").innerHTML='<p class="muted">Game list load hoyni: '+esc(e.message)+'<br>Edge Function deploy + AJKER_API_KEY secret check koro.</p>'}
+}
+
+/* ---------- game / order ---------- */
+async function openGame(catId){
+  curGame=games.find(g=>g.category_id===catId);if(!curGame)return;
+  selOffer=null;$("gName").textContent=curGame.name;
+  $("gThumb").innerHTML=thumb(curGame,"");
+  $("gMsg").className="msg";$("idResult").textContent="";
+  $("gPkgs").innerHTML='<div class="spin">Loading packages…</div>';$("gFields").innerHTML="";
+  if(profile?.phone)$("cPhone").value=profile.phone;
+  show("game");renderPayRows();setPay(user?"wallet":"bkash");
+  try{const r=await proxy({action:"offers",category_id:catId});
+    if(!r.ok)throw new Error(r.error||"Package load failed");
+    offers=r.offers||[];fields=r.fields||[{key:"player_id",label:"Player ID / UID",type:"text"}];
+    $("gFields").innerHTML=fields.map(f=>{
+      const wide=fields.length===1?' class="full"':"";
+      if(f.options&&f.options.length)return "<div"+wide+"><label>"+esc(f.label)+'</label><select id="fld_'+esc(f.key)+'">'+
+        f.options.map(o=>'<option value="'+esc(o.value??o)+'">'+esc(o.label??o)+"</option>").join("")+"</select></div>";
+      return "<div"+wide+"><label>"+esc(f.label)+'</label><input id="fld_'+esc(f.key)+'" placeholder="'+esc(f.label)+'"></div>'}).join("");
+    const disc=Number(settings.discount_percent||0);
+    $("gPkgs").innerHTML=offers.length?offers.map((o,i)=>{
+      const pr=priceBdt(o),old=disc>0&&disc<100?Math.ceil(pr/(1-disc/100)):0;
+      return '<div class="pkg" id="pkg'+i+'" onclick="selPkg('+i+')">'+
+        (old?'<div class="ribbon">Discounted</div>':"")+
+        "<div><b>"+esc(o.name)+'</b></div><div class="pr">'+taka(pr)+
+        (old?'<span class="old">'+taka(old)+"</span>":"")+"</div></div>"}).join("")
+      :'<p class="muted">Ei game-e ekhon package nai.</p>';
+    summary();
+  }catch(e){msg("gMsg","❌ "+esc(e.message),"err");$("gPkgs").innerHTML=""}
+}
+function selPkg(i){selOffer=offers[i];document.querySelectorAll(".pkg").forEach((e,j)=>e.classList.toggle("sel",j===i));summary()}
+function fieldValues(){const o={};fields.forEach(f=>o[f.key]=($("fld_"+f.key)?.value||"").trim());return o}
+async function checkId(){
+  const fv=fieldValues();
+  if(Object.values(fv).some(v=>!v)){$("idResult").textContent="Age player info dao.";return}
+  $("idResult").textContent="Checking…";
+  try{const r=await proxy({action:"validate",category_id:curGame.category_id,fields:fv});
+    $("idResult").innerHTML=r.valid?("✅ Player: <b>"+esc(r.player_name||"Verified")+"</b>")
+      :("❌ ID valid na"+(r.error?": "+esc(r.error):""));
+  }catch(e){$("idResult").textContent="Check hoyni: "+e.message}
+}
+function renderPayRows(){
+  $("payRows").innerHTML=Object.entries(PAY).map(([m,p])=>{
+    const sub=m==="wallet"
+      ?(user?"Balance: "+taka(profile?.wallet_balance||0)+" · instant automatic":"Login lagbe · instant automatic")
+      :(settings[p.key]?"Send Money: "+esc(settings[p.key]):"Number ekhono set kora nai");
+    return '<button class="payrow" id="pay-'+m+'" onclick="setPay(\''+m+'\')"><span class="dot"></span>'+
+      "<span>"+p.icon+" "+p.label+"<small>"+sub+"</small></span></button>"}).join("");
+}
+function setPay(m){
+  payMethod=m;
+  Object.keys(PAY).forEach(x=>$("pay-"+x)?.classList.toggle("sel",x===m));
+  $("manualBox").style.display=m==="wallet"?"none":"block";
+  if(m!=="wallet"){const num=settings[PAY[m].key];
+    $("payNumber").innerHTML=num
+      ?("📱 <b>"+PAY[m].label+" Send Money: "+esc(num)+"</b><br>Age ei number-e total amount pathao, tarpor niche sender number + TrxID dao.")
+      :"⚠️ "+PAY[m].label+" number ekhono set kora hoyni. Onno method ba wallet use koro."}
+  summary();
+}
+function summary(){
+  if(!selOffer){$("sumText").textContent="Package select koro";$("sumAmt").textContent="";
+    $("orderBtn").textContent="Buy Now";return}
+  const qty=Math.min(10,Math.max(1,Number($("gQty").value)||1));
+  const total=priceBdt(selOffer)*qty;
+  $("sumText").textContent=curGame.name+" — "+selOffer.name+" × "+qty+" ("+PAY[payMethod].label+")";
+  $("sumAmt").textContent=taka(total);
+  $("orderBtn").textContent="Buy Now · "+taka(total);
+}
+async function placeOrder(){
+  if(!selOffer)return msg("gMsg","Age package select koro.","err");
+  const fv=fieldValues();
+  if(Object.values(fv).some(v=>!v))return msg("gMsg","Player info sob dao.","err");
+  if(!$("cPhone").value.trim())return msg("gMsg","Phone number dao (tracking-er jonno).","err");
+  if(payMethod==="wallet"&&!user){openAuth();return msg("gMsg","Wallet payment-er jonno login koro.","err")}
+  if(payMethod!=="wallet"){
+    if(!settings[PAY[payMethod].key])return msg("gMsg",PAY[payMethod].label+" number set kora nai — onno method use koro.","err");
+    if(!$("cSender").value.trim()||!$("cTrxid").value.trim())return msg("gMsg","Sender number ar TrxID dao.","err");
+  }
+  const btn=$("orderBtn");btn.disabled=true;btn.textContent="Processing…";
+  try{const r=await proxy({action:"create_order",category_id:curGame.category_id,category_name:curGame.name,
+      offer_id:selOffer.offer_id,fields:fv,quantity:Number($("gQty").value)||1,
+      payment_method:payMethod,customer_name:$("cName").value.trim(),phone:$("cPhone").value.trim(),
+      sender_number:$("cSender").value.trim(),trxid:$("cTrxid").value.trim()});
+    if(!r.ok)throw new Error(r.error||"Order failed");
+    const o=r.order;
+    msg("gMsg","✅ <b>Order placed!</b><br>Order ID: <b>"+esc(o.id)+"</b> (copy kore rakho)<br>Status: <b>"+esc(o.status)+"</b>"+
+      (o.payment_state==="payment_pending"?"<br>Payment verify holei top-up automatic process hobe. Track diye status dekho.":""),"good");
+    $("cTrxid").value="";await refreshProfile();renderPayRows();setPay(payMethod);
+  }catch(e){msg("gMsg","❌ "+esc(e.message),"err")}
+  btn.disabled=false;summary();
+}
+async function track(){
+  const id=$("tId").value.trim(),ph=$("tPhone").value.trim();
+  if(!id||!ph)return msg("tMsg","Order ID ar phone dao.","err");
+  if(!sb)return msg("tMsg","Setup pending.","err");
+  const{data,error}=await sb.rpc("track_order",{p_id:id,p_phone:ph});
+  if(error||!data?.length){$("tResult").innerHTML="";return msg("tMsg","❌ Order pawa jayni — ID ar phone miliye dekho.","err")}
+  const o=data[0];$("tMsg").className="msg";
+  $("tResult").innerHTML='<div class="panel" style="background:var(--card2)"><b>'+esc(o.category_name)+" — "+esc(o.offer_name)+" × "+o.quantity+"</b><br>"+
+    "Amount: "+taka(o.amount_bdt)+" · Payment: "+esc(PAY[o.payment_method]?.label||o.payment_method)+"<br>Status: "+badge(o.status)+" "+badge(o.payment_state)+
+    "<br><span class='muted'>"+new Date(o.created_at).toLocaleString()+"</span></div>";
+}
+function badge(s){return '<span class="badge '+esc(s)+'">'+esc(String(s).replace(/_/g," "))+"</span>"}
+function orderTable(list,admin){
+  if(!list?.length)return '<p class="muted">Kono order nai.</p>';
+  return "<table><tr><th>Order</th><th>Game / Package</th><th>Player</th><th>Amount</th><th>Payment</th><th>Status</th>"+(admin?"<th>Action</th>":"")+"</tr>"+
+  list.map(o=>"<tr><td><small>"+esc(o.id.slice(0,8))+"…</small><br><small class='muted'>"+new Date(o.created_at).toLocaleString()+"</small></td>"+
+    "<td>"+esc(o.category_name)+"<br>"+esc(o.offer_name)+" × "+o.quantity+"</td>"+
+    "<td>"+esc(Object.entries(o.fields||{}).map(([k,v])=>k+": "+v).join(", "))+"<br><small class='muted'>"+esc(o.phone)+"</small></td>"+
+    "<td>"+taka(o.amount_bdt)+"</td><td>"+esc(PAY[o.payment_method]?.label||o.payment_method)+
+    (o.trxid?"<br><small>Trx: "+esc(o.trxid)+"<br>From: "+esc(o.sender_number)+"</small>":"")+"</td>"+
+    "<td>"+badge(o.status)+"<br>"+badge(o.payment_state)+"</td>"+
+    (admin?"<td>"+adminActions(o)+"</td>":"")+"</tr>").join("")+"</table>";
+}
+function adminActions(o){
+  let h="";
+  if(o.payment_state==="payment_pending")
+    h+='<button class="btn ok sm" onclick="approveManual(\''+o.id+'\')">✓ Approve &amp; Top-Up</button> <button class="btn danger sm" onclick="rejectManual(\''+o.id+'\')">✗ Reject</button>';
+  if(o.api_order_id)h+=' <button class="btn ghost sm" onclick="syncOrder(\''+o.id+'\')">↻ Sync</button>';
+  else if(["wallet_paid","manual_approved"].includes(o.payment_state))
+    h+=' <button class="btn ghost sm" onclick="retryPlace(\''+o.id+'\')">↻ Retry Top-Up</button>';
+  return h||"—";
+}
+
+/* ---------- reviews ---------- */
+const starStr=n=>"★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n);
+async function loadReviews(){
+  if(!sb){$("revList").innerHTML='<p class="muted">Ekhono review nai. Prothom review-ta tumi dao!</p>';$("revSummary").innerHTML="";return}
+  const{data}=await sb.from("reviews").select("*").eq("approved",true)
+    .order("created_at",{ascending:false}).limit(30);
+  const list=data||[];
+  if(!list.length){$("revSummary").innerHTML="";
+    $("revList").innerHTML='<p class="muted">Ekhono review nai. Prothom review-ta tumi dao!</p>';return}
+  const avg=list.reduce((s,r)=>s+r.rating,0)/list.length;
+  $("revSummary").innerHTML='<div class="revsum"><div class="big">'+avg.toFixed(1)+'</div><div>'+
+    '<div class="stars">'+starStr(Math.round(avg))+'</div><small class="muted">'+list.length+" reviews</small></div></div>";
+  $("revList").innerHTML=list.map(r=>'<div class="rev"><b>'+esc(r.name||"Gamer")+'</b> '+
+    '<span class="stars">'+starStr(r.rating)+'</span><p>'+esc(r.comment)+"</p>"+
+    '<small class="muted">'+new Date(r.created_at).toLocaleDateString()+"</small></div>").join("");
+}
+function openReview(){
+  if(!user){openAuth();return}
+  $("revMsg").className="msg";$("reviewModal").classList.add("on");
+}
+async function submitReview(){
+  const text=$("revText").value.trim();
+  if(!text)return msg("revMsg","Review likho.","err");
+  const{error}=await sb.from("reviews").insert({user_id:user.id,
+    name:(user.email||"Gamer").split("@")[0],rating:Number($("revStars").value),comment:text.slice(0,600)});
+  if(error)return msg("revMsg","❌ "+esc(error.message),"err");
+  $("revText").value="";$("reviewModal").classList.remove("on");loadReviews();
+}
+
+/* ---------- auth / account ---------- */
+function openAuth(){$("authModal").classList.add("on")}
+function closeAuth(){$("authModal").classList.remove("on")}
+function authTab(m){authMode=m;$("tabLogin").classList.toggle("sel",m==="login");
+  $("tabSignup").classList.toggle("sel",m==="signup");
+  $("phoneRow").style.display=m==="signup"?"block":"none";
+  $("authGo").textContent=m==="login"?"Login":"Sign Up"}
+async function googleLogin(){
+  if(!sb)return msg("authMsg","Setup pending — Supabase config bosano hoyni.","err");
+  const{error}=await sb.auth.signInWithOAuth({provider:"google",
+    options:{redirectTo:location.href.split("#")[0]}});
+  if(error)msg("authMsg","❌ Google login ekhono enable kora nai. Email diye login koro, ba admin-ke Supabase-e Google provider enable korte bolo.","err");
+}
+async function doAuth(){
+  if(!sb)return msg("authMsg","Setup pending — Supabase config bosano hoyni.","err");
+  const email=$("authEmail").value.trim(),pass=$("authPass").value;
+  if(!email||!pass)return msg("authMsg","Email ar password dao.","err");
+  try{
+    if(authMode==="signup"){
+      const{data,error}=await sb.auth.signUp({email,password:pass});
+      if(error)throw error;
+      if(data.user&&$("authPhone").value.trim()&&data.session)
+        await sb.rpc("update_my_phone",{p_phone:$("authPhone").value.trim()});
+      msg("authMsg",data.session?"✅ Account ready!":"✅ Account banano hoyeche. Email confirm kore login koro.","good");
+      if(data.session){closeAuth();await refreshProfile()}
+    }else{
+      const{error}=await sb.auth.signInWithPassword({email,password:pass});
+      if(error)throw error;
+      closeAuth();await refreshProfile();
+      if(profile?.is_admin)show("admin");
+    }
+  }catch(e){msg("authMsg","❌ "+esc(e.message),"err")}
+}
+async function logout(){await sb.auth.signOut();user=null;profile=null;paintAuth();show("home")}
+async function refreshProfile(){
+  if(!sb)return;
+  const{data:{user:u}}=await sb.auth.getUser();user=u;
+  if(user){const{data}=await sb.from("profiles").select("*").eq("id",user.id).single();profile=data}
+  else profile=null;
+  paintAuth();
+}
+function paintAuth(){
+  $("authBtn").textContent=user?(profile?.is_admin?"👑 Admin":"👤 Account"):"Login";
+  $("authBtn").onclick=()=>user?show(profile?.is_admin?"admin":"wallet"):openAuth();
+  $("adminRow").style.display=profile?.is_admin?"flex":"none";
+  $("loginRow").style.display=user?"none":"flex";
+  $("logoutRow").style.display=user?"flex":"none";
+}
+function paintSettings(){
+  $("setInfo").textContent=user?("Logged in: "+user.email+(profile?.is_admin?" (Admin)":"")):"Login kora nai.";
+  $("accPhone").value=profile?.phone||"";
+}
+async function savePhone(){
+  if(!user){openAuth();return}
+  const{error}=await sb.rpc("update_my_phone",{p_phone:$("accPhone").value.trim()});
+  msg("sMsg",error?"❌ "+esc(error.message):"✅ Phone saved.",error?"err":"good");refreshProfile();
+}
+async function loadOrders(){
+  if(!user)return;
+  const{data}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(50);
+  $("myOrders").innerHTML=orderTable(data,false);
+}
+async function loadWallet(){
+  if(!user)return;
+  await refreshProfile();
+  $("accInfo").textContent=user.email;
+  $("accBal").textContent=taka(profile?.wallet_balance||0);
+  const nums=Object.values(PAY).filter(p=>p.key&&settings[p.key])
+    .map(p=>"<b>"+p.label+": "+esc(settings[p.key])+"</b>");
+  $("topupNumbers").innerHTML=nums.length
+    ?"📱 Age Send Money koro — "+nums.join(" · ")+"<br>Tarpor amount, sender number ar TrxID submit koro. Admin approve korlei balance add hobe."
+    :"⚠️ Payment number ekhono set kora hoyni.";
+  const{data:reqs}=await sb.from("wallet_requests").select("*").order("created_at",{ascending:false}).limit(30);
+  $("myReqs").innerHTML=reqTable(reqs,false);
+}
+function reqTable(list,admin){
+  if(!list?.length)return '<p class="muted">Kono request nai.</p>';
+  return "<table><tr><th>Amount</th><th>Method</th><th>TrxID / From</th><th>Status</th>"+(admin?"<th>Action</th>":"")+"</tr>"+
+  list.map(r=>"<tr><td>"+taka(r.amount)+"</td><td>"+esc(PAY[r.method]?.label||r.method)+"</td><td>"+esc(r.trxid)+
+    "<br><small class='muted'>"+esc(r.sender_number)+"</small></td><td>"+badge(r.status)+"</td>"+
+    (admin?"<td>"+(r.status==="pending"
+      ?'<button class="btn ok sm" onclick="approveReq(\''+r.id+'\')">✓ Approve</button> <button class="btn danger sm" onclick="rejectReq(\''+r.id+'\')">✗ Reject</button>':"—")+"</td>":"")+"</tr>").join("")+"</table>";
+}
+async function walletTopup(){
+  const amt=Number($("wAmt").value);
+  if(!amt||amt<10)return msg("aMsg","Amount kompokkhe ৳10 dao.","err");
+  if(!$("wSender").value.trim()||!$("wTrxid").value.trim())return msg("aMsg","Sender number ar TrxID dao.","err");
+  const{error}=await sb.from("wallet_requests").insert({user_id:user.id,amount:amt,method:$("wMethod").value,
+    sender_number:$("wSender").value.trim(),trxid:$("wTrxid").value.trim()});
+  if(error)return msg("aMsg","❌ "+esc(error.message.includes("trxid")?"Ei TrxID agei use hoyeche.":error.message),"err");
+  msg("aMsg","✅ Request pathano hoyeche. Admin approve korlei wallet-e taka add hobe.","good");
+  $("wTrxid").value="";loadWallet();
+}
+
+/* ---------- admin ---------- */
+async function loadAdmin(){
+  if(!profile?.is_admin)return;
+  const{data:orders}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(200);
+  const{data:reqs}=await sb.from("wallet_requests").select("*").order("created_at",{ascending:false}).limit(100);
+  const{data:revs}=await sb.from("reviews").select("*").order("created_at",{ascending:false}).limit(50);
+  const list=orders||[],done=list.filter(o=>o.status==="completed");
+  $("adStats").innerHTML=
+    '<div class="stat"><span class="muted">Total Orders</span><b>'+list.length+"</b></div>"+
+    '<div class="stat"><span class="muted">Completed</span><b>'+done.length+"</b></div>"+
+    '<div class="stat"><span class="muted">Pending Payment</span><b>'+list.filter(o=>o.payment_state==="payment_pending").length+"</b></div>"+
+    '<div class="stat"><span class="muted">Sales (completed)</span><b>'+taka(done.reduce((s,o)=>s+Number(o.amount_bdt),0))+"</b></div>";
+  $("adPending").innerHTML=orderTable(list.filter(o=>o.payment_state==="payment_pending"),true);
+  $("adReqs").innerHTML=reqTable((reqs||[]).filter(r=>r.status==="pending"),true);
+  $("adOrders").innerHTML=orderTable(list,true);
+  $("adReviews").innerHTML=(revs||[]).length?(revs||[]).map(r=>
+    '<div class="rev"><b>'+esc(r.name)+'</b> <span class="stars">'+starStr(r.rating)+"</span> "+
+    badge(r.approved?"approved":"rejected")+"<p>"+esc(r.comment)+"</p>"+
+    '<button class="btn ghost sm" onclick="toggleReview(\''+r.id+"',"+(!r.approved)+')">'+(r.approved?"Hide":"Show")+"</button> "+
+    '<button class="btn danger sm" onclick="deleteReview(\''+r.id+'\')">Delete</button></div>').join("")
+    :'<p class="muted">Kono review nai.</p>';
+  $("sName").value=settings.shop_name||"";$("sLogo").value=settings.logo_url||"";
+  $("sBanners").value=(settings.banner_images||[]).join("\n");$("sNotice").value=settings.notice||"";
+  $("sBkash").value=settings.bkash_number||"";$("sNagad").value=settings.nagad_number||"";
+  $("sRocket").value=settings.rocket_number||"";$("sUpay").value=settings.upay_number||"";
+  $("sRate").value=settings.usd_rate??120;$("sMarkup").value=settings.markup_percent??10;
+  $("sDiscount").value=settings.discount_percent??0;
+  $("sWa").value=settings.whatsapp||"";$("sFb").value=settings.facebook||"";
+  $("sHidden").value=(settings.hidden_categories||[]).join(",");
+  $("sOverrides").value=JSON.stringify(settings.price_overrides||{});
+  $("sAbout").value=settings.page_about||"";$("sTerms").value=settings.page_terms||"";
+  $("sPrivacy").value=settings.page_privacy||"";
+}
+async function adminCall(body,okText){
+  try{const r=await proxy(body);
+    if(!r.ok)throw new Error(r.error||"Failed");
+    msg("adMsg","✅ "+okText,"good");
+  }catch(e){msg("adMsg","❌ "+esc(e.message),"err")}
+  loadAdmin();
+}
+const approveManual=id=>{if(confirm("Payment verify korecho? Approve korlei real top-up jabe ar AjkerAPI balance theke taka katbe."))
+  adminCall({action:"approve_manual",order_id:id},"Order approved — top-up automatic process hocche.")};
+const rejectManual=id=>{if(confirm("Ei order reject korba?"))adminCall({action:"reject_manual",order_id:id},"Order rejected.")};
+const retryPlace=id=>adminCall({action:"retry_place",order_id:id},"Retry pathano hoyeche.");
+const syncOrder=id=>adminCall({action:"sync",order_id:id},"Status sync hoyeche.");
+async function approveReq(id){
+  const{error}=await sb.rpc("approve_wallet_topup",{p_id:id});
+  msg("adMsg",error?"❌ "+esc(error.message):"✅ Wallet balance add hoyeche.",error?"err":"good");loadAdmin();
+}
+async function rejectReq(id){
+  const{error}=await sb.rpc("reject_wallet_topup",{p_id:id});
+  msg("adMsg",error?"❌ "+esc(error.message):"Request rejected.",error?"err":"good");loadAdmin();
+}
+async function toggleReview(id,approved){
+  await sb.from("reviews").update({approved}).eq("id",id);loadAdmin();loadReviews();
+}
+async function deleteReview(id){
+  if(!confirm("Review delete korba?"))return;
+  await sb.from("reviews").delete().eq("id",id);loadAdmin();loadReviews();
+}
+async function apiBalance(){
+  $("apiBal").textContent="Checking…";
+  try{const r=await proxy({action:"balance"});
+    $("apiBal").textContent=r.ok?("AjkerAPI Balance: "+taka(r.balance)+" "+(r.currency||"BDT")):("❌ "+(r.error||"Failed"));
+  }catch(e){$("apiBal").textContent="❌ "+e.message}
+}
+async function saveSettings(){
+  let overrides;
+  try{overrides=JSON.parse($("sOverrides").value||"{}")}catch(e){return msg("adMsg","❌ Price override JSON vul ache.","err")}
+  const v={shop_name:$("sName").value.trim()||"Revamp Dias Shop",logo_url:$("sLogo").value.trim(),
+    banner_images:$("sBanners").value.split("\n").map(s=>s.trim()).filter(Boolean),
+    notice:$("sNotice").value.trim(),
+    bkash_number:$("sBkash").value.trim(),nagad_number:$("sNagad").value.trim(),
+    rocket_number:$("sRocket").value.trim(),upay_number:$("sUpay").value.trim(),
+    usd_rate:Number($("sRate").value)||120,markup_percent:Number($("sMarkup").value)||0,
+    discount_percent:Math.min(90,Math.max(0,Number($("sDiscount").value)||0)),
+    whatsapp:$("sWa").value.trim(),facebook:$("sFb").value.trim(),
+    hidden_categories:$("sHidden").value.split(",").map(s=>s.trim()).filter(Boolean),
+    price_overrides:overrides,
+    page_about:$("sAbout").value.trim(),page_terms:$("sTerms").value.trim(),page_privacy:$("sPrivacy").value.trim()};
+  const{error}=await sb.from("settings").upsert({key:"shop",value:v,updated_at:new Date().toISOString()});
+  if(error)return msg("adMsg","❌ "+esc(error.message),"err");
+  msg("adMsg","✅ Settings saved. Sob customer ekhon thekei notun setting dekhbe.","good");
+  await loadSettings();renderGames();
+}
+
+/* ---------- init ---------- */
+(async function init(){
+  $("yr").textContent=new Date().getFullYear();
+  paintTheme();
+  if(!CONFIGURED)msg("setupMsg","🛠️ <b>Setup pending:</b> index.html-er upore SUPABASE_URL ar SUPABASE_ANON_KEY bosao. SETUP-GUIDE.txt follow koro.","info");
+  await loadSettings();
+  await refreshProfile();
+  await loadGames();
+  loadReviews();
+  if(sb)sb.auth.onAuthStateChange(()=>refreshProfile());
+})();
+</script>
+</body></html>
