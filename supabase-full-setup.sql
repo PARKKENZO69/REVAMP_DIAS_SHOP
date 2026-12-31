@@ -1,4 +1,4 @@
--- Revamp Dias Shop (TopUp v11) — ONE total setup SQL (all old + new features).
+-- Revamp Dias Shop (TopUp v12) — ONE total setup SQL (all old + new features).
 -- Safe to re-run; never wipes data or overwrites admin settings.
 create extension if not exists pgcrypto;
 
@@ -384,3 +384,42 @@ revoke all on function public.claim_spin(uuid) from public,anon,authenticated;
 grant execute on function public.add_points(uuid,int) to service_role;
 grant execute on function public.redeem_points(uuid,int) to service_role;
 grant execute on function public.claim_spin(uuid) to service_role;
+
+-- v12: profit report cost, fraud TrxID block list, verified badge (re-runnable).
+-- orders.cost_bdt = supplier cost saved by the Edge Function at order time.
+-- Old orders keep cost_bdt null; the admin report estimates those from
+-- price_usd x quantity (price_usd is already BDT) and labels them estimated.
+alter table public.orders add column if not exists cost_bdt numeric(12,2);
+
+-- Fraud TrxID block list: admin-only table (NOT in public-readable settings).
+create table if not exists public.blocked_trxids(
+  trxid text primary key,
+  note text not null default '',
+  created_at timestamptz not null default now());
+alter table public.blocked_trxids enable row level security;
+drop policy if exists blocked_trxids_admin_all on public.blocked_trxids;
+create policy blocked_trxids_admin_all on public.blocked_trxids for all
+  using(public.is_admin()) with check(public.is_admin());
+revoke all on table public.blocked_trxids from public, anon;
+grant select, insert, update, delete on table public.blocked_trxids to authenticated;
+grant all on table public.blocked_trxids to service_role;
+
+-- Backstop: even a direct API insert cannot use a blocked TrxID.
+create or replace function public.reject_blocked_trxid() returns trigger
+language plpgsql security definer set search_path=public as $$
+begin
+  if new.trxid is not null and exists(
+    select 1 from public.blocked_trxids where trxid=upper(trim(new.trxid))) then
+    raise exception 'This TrxID is blocked. Please contact support.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists orders_blocked_trxid on public.orders;
+create trigger orders_blocked_trxid before insert on public.orders
+  for each row execute function public.reject_blocked_trxid();
+drop trigger if exists wallet_req_blocked_trxid on public.wallet_requests;
+create trigger wallet_req_blocked_trxid before insert on public.wallet_requests
+  for each row execute function public.reject_blocked_trxid();
+
+update public.settings set value='{"verified_badge":true}'::jsonb || value
+where key='shop';

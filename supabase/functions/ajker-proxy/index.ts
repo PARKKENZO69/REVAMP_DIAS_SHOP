@@ -33,6 +33,8 @@ function normOffers(d: any) {
 }
 let cache: { at: number; cats: any[] } = { at: 0, cats: [] };
 const offersCache = new Map<string, { at: number; data: any }>(); // display-only, 2 min TTL
+let lbCache: { at: number; data: any } = { at: 0, data: null }; // leaderboard, 5 min
+let statsCache: { at: number; data: any } = { at: 0, data: null }; // shop stats, 5 min
 async function categories() {
   if (Date.now() - cache.at < 300000 && cache.cats.length) return cache.cats;
   const { data } = await ajker("/v2/topups?limit=250&include_ui=true");
@@ -55,6 +57,17 @@ function priceBdt(s: any, cat: string, offer: any, markup?: number) {
 }
 const isResellerProfile = (p: any) =>
   !!(p?.reseller_until && new Date(p.reseller_until).getTime() > Date.now());
+// Supplier cost in BDT for profit report (AjkerAPI price_usd is already BDT).
+const supplierCost = (s: any, offer: any, qty: number) =>
+  Math.round(Number(offer.price_usd || 0) * (Number(s.usd_rate ?? 1) || 1) * qty * 100) / 100;
+// Fraud TrxID block list (admin-only table; DB trigger is the backstop).
+const normTrxid = (v: unknown) => String(v || "").trim().toUpperCase();
+async function isBlockedTrxid(v: unknown) {
+  const id = normTrxid(v);
+  if (!id) return false;
+  const { data } = await db.from("blocked_trxids").select("trxid").eq("trxid", id).maybeSingle();
+  return !!data;
+}
 async function caller(req: Request) {
   const tok = (req.headers.get("Authorization") || "").replace("Bearer ", "");
   if (!tok) return { user: null, admin: false };
@@ -304,7 +317,7 @@ Deno.serve(async (req) => {
       return json({ ok: true, note: "Nothing to verify" });
     }
     // Public read actions skip the auth lookup (faster); everything else verifies the caller.
-    const me = ["catalog", "offers", "validate", "validate_coupon", "recent_orders"].includes(b.action)
+    const me = ["catalog", "offers", "validate", "validate_coupon", "recent_orders", "leaderboard", "shop_stats"].includes(b.action)
       ? { user: null, admin: false, profile: null } : await caller(req);
     if (b.action === "verify_gateway") {
       if (!ZINI_KEY) return json({ ok: false, error: "ZINIPAY_API_KEY secret not set" }, 500);
@@ -335,6 +348,23 @@ Deno.serve(async (req) => {
       }
     }
 
+    if (b.action === "create_wallet_manual") { // manual Send Money wallet top-up (server-checked)
+      if (!me.user) return json({ ok: false, error: "Login required" }, 401);
+      if (me.profile?.banned) return json({ ok: false, error: "Your account is banned. Please contact support." }, 403);
+      const amount = Math.round(Number(b.amount) || 0);
+      if (!(amount >= 10) || amount > 50000) return json({ ok: false, error: "Amount must be ৳10–৳50000" }, 400);
+      if (!["bkash", "nagad", "rocket", "upay"].includes(b.method))
+        return json({ ok: false, error: "Bad payment method" }, 400);
+      const trxid = normTrxid(b.trxid), sender = String(b.sender_number || "").trim().slice(0, 20);
+      if (!trxid || !sender) return json({ ok: false, error: "Please enter your sender number and TrxID." }, 400);
+      if (await isBlockedTrxid(trxid))
+        return json({ ok: false, error: "🚫 This TrxID is blocked. Please contact support." }, 400);
+      const { error } = await db.from("wallet_requests").insert({
+        user_id: me.user.id, amount, method: b.method, sender_number: sender, trxid, status: "pending" });
+      if (error) return json({ ok: false, error: error.message.includes("trxid") || error.message.includes("duplicate")
+        ? "This TrxID has already been used." : error.message }, 400);
+      return json({ ok: true });
+    }
     if (b.action === "validate_coupon") {
       const s = await settings();
       const amount = Math.round(Number(b.amount) || 0);
@@ -423,7 +453,7 @@ Deno.serve(async (req) => {
         // reject before any order row / wallet charge — never charge for it.
         if ((Array.isArray(s.stock_out) ? s.stock_out : []).includes(`${b.category_id}|${offerId}`))
           return json({ ok: false, error: `❌ ${offer.name} is out of stock. Please remove it and try again.` }, 400);
-        lines.push({ offer, qty, lineTotal: priceBdt(s, b.category_id, offer, effMarkup) * qty });
+        lines.push({ offer, qty, cost: supplierCost(s, offer, qty), lineTotal: priceBdt(s, b.category_id, offer, effMarkup) * qty });
       }
       const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
       const coupon = await couponDiscount(s, b.coupon_code, subtotal);
@@ -448,6 +478,8 @@ Deno.serve(async (req) => {
       if (method === "zinipay" && !ZINI_KEY) return json({ ok: false, error: "Automatic payment is not set up yet" }, 500);
       if (!["wallet", "zinipay"].includes(method) && (!b.trxid || !b.sender_number))
         return json({ ok: false, error: "TrxID and sender number required" }, 400);
+      if (!["wallet", "zinipay"].includes(method) && await isBlockedTrxid(b.trxid))
+        return json({ ok: false, error: "🚫 This TrxID is blocked. Please contact support." }, 400);
       const cats = await categories();
       const catName = cats.find((c: any) => c.category_id === b.category_id)?.name || b.category_name || "";
       const groupId = crypto.randomUUID();
@@ -456,11 +488,11 @@ Deno.serve(async (req) => {
         user_id: me.user?.id || null, customer_name: String(b.customer_name || "").slice(0, 80),
         phone: String(b.phone).slice(0, 20), category_id: b.category_id, category_name: catName,
         offer_id: l.offer.offer_id, offer_name: l.offer.name, fields: b.fields, quantity: l.qty,
-        price_usd: l.offer.price_usd, amount_bdt: l.lineTotal - shares[i], payment_method: method,
+        price_usd: l.offer.price_usd, cost_bdt: l.cost, amount_bdt: l.lineTotal - shares[i], payment_method: method,
         payment_state: "payment_pending", status: "pending_payment", group_id: groupId,
         coupon_code: useFlash ? null : (coupon.code || null), discount_bdt: shares[i],
         // TrxID unique per row: only the leader row carries it, group shares sender.
-        trxid: i === 0 && !["wallet", "zinipay"].includes(method) ? String(b.trxid).trim() : null,
+        trxid: i === 0 && !["wallet", "zinipay"].includes(method) ? normTrxid(b.trxid) : null,
         sender_number: ["wallet", "zinipay"].includes(method) ? "" : String(b.sender_number).slice(0, 20) }));
       const { data: inserted, error } = await db.from("orders").insert(rows).select();
       if (error) return json({ ok: false, error: error.message.includes("trxid") ? "This TrxID was already used" : error.message }, 400);
@@ -512,6 +544,49 @@ Deno.serve(async (req) => {
         game: o.category_name, package: o.offer_name,
         minutes_ago: Math.max(0, Math.floor((Date.now() - new Date(o.created_at).getTime()) / 60000)) }));
       return json({ ok: true, orders: list });
+    }
+    if (b.action === "leaderboard" || b.action === "shop_stats") { // public trust stats, 5-min cache
+      const now = Date.now();
+      if (b.action === "shop_stats") {
+        if (now - statsCache.at < 300000 && statsCache.data) return json(statsCache.data);
+        const [{ count: doneCount }, { count: custCount }] = await Promise.all([
+          db.from("orders").select("id", { count: "exact", head: true }).eq("status", "completed"),
+          db.from("profiles").select("id", { count: "exact", head: true })]);
+        const out = { ok: true, total_completed: doneCount || 0, total_customers: custCount || 0 };
+        statsCache = { at: now, data: out };
+        return json(out);
+      }
+      if (now - lbCache.at < 300000 && lbCache.data) return json(lbCache.data);
+      // Current month in Asia/Dhaka (UTC+6, no DST).
+      const dh = new Date(now + 6 * 3600000);
+      const monthStart = new Date(Date.UTC(dh.getUTCFullYear(), dh.getUTCMonth(), 1) - 6 * 3600000).toISOString();
+      const { data: rows } = await db.from("orders")
+        .select("user_id,customer_name,amount_bdt").eq("status", "completed")
+        .gte("created_at", monthStart).order("created_at", { ascending: false }).limit(5000);
+      const agg = new Map<string, any>();
+      for (const o of rows || []) {
+        const key = o.user_id || ("guest:" + String(o.customer_name || "").trim().toLowerCase());
+        if (!o.user_id && !String(o.customer_name || "").trim()) continue;
+        const a = agg.get(key) || { user_id: o.user_id || null, name: String(o.customer_name || ""), orders: 0, spent: 0 };
+        a.orders++; a.spent += Number(o.amount_bdt) || 0;
+        if (!a.name && o.customer_name) a.name = String(o.customer_name);
+        agg.set(key, a);
+      }
+      const top = [...agg.values()].sort((x, y) => y.spent - x.spent).slice(0, 5);
+      const ids = top.map((x) => x.user_id).filter(Boolean);
+      if (ids.length) {
+        const { data: profs } = await db.from("profiles").select("id,full_name").in("id", ids);
+        const byId = new Map((profs || []).map((p: any) => [p.id, p.full_name]));
+        for (const x of top) if (x.user_id && byId.get(x.user_id)) x.name = String(byId.get(x.user_id));
+      }
+      const mask = (n: string) => {
+        const parts = String(n || "").trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return "A gamer";
+        return parts[0].slice(0, 20) + (parts.length > 1 ? " " + parts[parts.length - 1][0].toUpperCase() + "." : "");
+      };
+      const out = { ok: true, leaders: top.map((x) => ({ name: mask(x.name), orders: x.orders, spent: Math.round(x.spent) })) };
+      lbCache = { at: now, data: out };
+      return json(out);
     }
     if (b.action === "apply_referral") {
       if (!me.user) return json({ ok: false, error: "Login required" }, 401);
