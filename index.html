@@ -117,7 +117,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .badge.banned{background:#450a0a;color:#fca5a5}.badge.active{background:#14532d;color:#86efac}
 .setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;font-weight:800}
 
-/* ===== TopUp v5 ===== */
+/* ===== TopUp v5.1 ===== */
 .avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--orange);background:linear-gradient(135deg,var(--orange),var(--gold));color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
 .feats{display:flex;flex-direction:column;gap:11px}
 .whyrow{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
@@ -365,7 +365,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <button class="setrow" onclick="toggleTheme()"><span id="themeRowIcon">☀️</span><span class="grow" id="themeRowText">Light Mode</span><span>›</span></button>
   <button class="setrow" id="loginRow" onclick="openAuth()"><span>👤</span><span class="grow">Login / Sign Up</span><span>›</span></button>
   <button class="btn danger" id="logoutRow" style="display:none;width:100%;padding:15px;border-radius:16px;margin-top:14px" onclick="logout()">🚪 Sign Out</button>
-  <p class="muted" style="text-align:center;margin-top:20px">TopUp v5</p>
+  <p class="muted" style="text-align:center;margin-top:20px">TopUp v5.1</p>
 </section>
 
 <section class="view" id="v-admin">
@@ -485,7 +485,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: TopUp v5</small></p>
+  <small>Version: TopUp v5.1</small></p>
 </div></footer>
 
 <div class="floatbtns">
@@ -824,11 +824,20 @@ async function track(){
     '<div class="oprice"><b>'+taka(o.amount_bdt)+'</b><span>'+esc(PAY[o.payment_method]?.label||o.payment_method)+"</span></div>"+
     progressHtml(o)+"</div>";
 }
+const syncedOnce=new Set();
+async function autoSyncOrders(list){
+  const todo=(list||[]).filter(o=>o.status==="processing"&&o.api_order_id&&!syncedOnce.has(o.id)).slice(0,5);
+  let changed=false;
+  for(const o of todo){syncedOnce.add(o.id);
+    try{const r=await proxy({action:"sync",order_id:o.id});if(r.status&&r.status!==o.status)changed=true}catch(e){}}
+  return changed;
+}
 async function loadRecentOrders(){
   const box=$("recentOrders");if(!box)return;
   if(profile?.phone&&!$("tPhone").value)$("tPhone").value=profile.phone;
   if(!user||!sb){box.innerHTML="";return}
-  const{data}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(5);
+  let{data}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(5);
+  if(await autoSyncOrders(data)){const r=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(5);data=r.data}
   const list=data||[];
   box.innerHTML=list.length?'<h2 class="sec">Recent Orders</h2>'+list.map(o=>{
     const st=orderStatus(o);
@@ -1009,8 +1018,9 @@ async function savePhone(){
 let myOrdersCache=[],orderFilter="all";
 async function loadOrders(){
   if(!user)return;
-  const{data}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(50);
+  let{data}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(50);
   myOrdersCache=data||[];renderMyOrders();
+  if(await autoSyncOrders(data)){const r=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(50);myOrdersCache=r.data||[];renderMyOrders()}
 }
 function setOrderFilter(f){
   orderFilter=f;

@@ -313,8 +313,8 @@ Deno.serve(async (req) => {
       return await placeOrder(b.order_id);
     }
     if (b.action === "sync") {
-      if (!me.admin) return json({ ok: false, error: "Admin only" }, 403);
       const { data: o } = await db.from("orders").select("*").eq("id", b.order_id).single();
+      if (!me.admin && (!me.user || o?.user_id !== me.user.id)) return json({ ok: false, error: "Not your order" }, 403);
       if (!o?.api_order_id) return json({ ok: false, error: "No provider order yet" }, 400);
       await ajker(`/api/dashboard/orders/sync/${encodeURIComponent(o.api_order_id)}`, { method: "POST", body: "{}" });
       const { data } = await ajker("/api/dashboard/orders");
