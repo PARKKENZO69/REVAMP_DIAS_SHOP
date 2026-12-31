@@ -127,7 +127,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .badge.banned{background:#450a0a;color:#fca5a5}.badge.active{background:#14532d;color:#86efac}
 .setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;font-weight:800}
 
-/* ===== TopUp v9 ===== */
+/* ===== TopUp v9.1 ===== */
 .pkg{text-align:left;display:flex;flex-direction:column}
 .pkg.sel{border-color:var(--orange);background:linear-gradient(160deg,#3a2110,var(--card2));box-shadow:var(--shadow)}
 .pkg .pname{font-size:15.5px;line-height:1.35;min-height:42px}
@@ -146,7 +146,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .stickybar .stext small{display:block;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stickybar .samt{color:var(--orange);font-size:19px;font-weight:900;white-space:nowrap}
 .stickybar .btn{flex:none;padding:12px 20px}
-/* ===== TopUp v9 multi-pack + coupons ===== */
+/* ===== TopUp v9.1 multi-pack + coupons ===== */
 .pkg{position:relative}
 .pkg .selcheck{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;font-weight:900;font-size:13px;display:none;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .pkg.sel .selcheck{display:flex}
@@ -163,7 +163,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .couponbox{margin-top:14px;background:var(--card2);border:1px dashed var(--orange);border-radius:14px;padding:12px}
 .gbadge{background:#172554;color:#93c5fd;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
 .cpbadge{background:#14532d;color:#86efac;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
-/* ===== TopUp v9 ===== */
+/* ===== TopUp v9.1 ===== */
 .avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--orange);background:linear-gradient(135deg,var(--orange),var(--gold));color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
 .feats{display:flex;flex-direction:column;gap:11px}
 .whyrow{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
@@ -231,7 +231,7 @@ html.light .whyrow .wic{background:#ffedd5}
 details.manualbox{margin-top:16px;border:1px dashed var(--line);border-radius:15px;padding:13px 15px}
 details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
 
-/* ===== TopUp v9 professional home ===== */
+/* ===== TopUp v9.1 professional home ===== */
 .wrap{max-width:820px}
 h2.sec{align-items:center;color:var(--text)}
 h2.sec:before{content:"";width:5px;height:24px;border-radius:99px;background:linear-gradient(180deg,var(--orange),var(--gold));flex:none}
@@ -479,7 +479,7 @@ h2.sec .va{color:var(--orange)}
   <button class="setrow" onclick="toggleTheme()"><span id="themeRowIcon">☀️</span><span class="grow" id="themeRowText">Light Mode</span><span>›</span></button>
   <button class="setrow" id="loginRow" onclick="openAuth()"><span>👤</span><span class="grow">Login / Sign Up</span><span>›</span></button>
   <button class="btn danger" id="logoutRow" style="display:none;width:100%;padding:15px;border-radius:16px;margin-top:14px" onclick="logout()">🚪 Sign Out</button>
-  <p class="muted" style="text-align:center;margin-top:20px">TopUp v9</p>
+  <p class="muted" style="text-align:center;margin-top:20px">TopUp v9.1</p>
 </section>
 
 <section class="view" id="v-admin">
@@ -635,7 +635,7 @@ h2.sec .va{color:var(--orange)}
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: TopUp v9</small></p>
+  <small>Version: TopUp v9.1</small></p>
 </div></footer>
 
 <div class="floatbtns">
@@ -695,7 +695,7 @@ h2.sec .va{color:var(--orange)}
 <div class="modal" id="pageModal"><div class="mbox">
   <h3 id="pageTitle" style="font-size:19px"></h3>
   <div id="pageBody" class="muted" style="margin-top:12px;white-space:pre-line"></div>
-  <button class="btn ghost" style="width:100%;margin-top:16px" onclick="document.getElementById('pageModal').classList.remove('on')">Close</button>
+  <button class="btn ghost" style="width:100%;margin-top:16px" onclick="closePage()">Close</button>
 </div></div>
 <script>
 /* ================= CONFIG — put your Supabase info here =================
@@ -732,15 +732,76 @@ function toggleTheme(){
   paintTheme();
 }
 
-/* ---------- navigation ---------- */
-function show(v){
-  if((v==="orders"||v==="wallet")&&!user){openAuth();return}
-  if(v==="admin"&&!profile?.is_admin){alert("Admin only");return}
+/* ---------- navigation + hash routing (refresh/back keeps page) ---------- */
+let curView="home",expectedHash=null,pendingGameRoute=null;
+function routeFor(v){
+  if(v==="game")return curGame?"#/game/"+encodeURIComponent(curGame.category_id):"#/";
+  return v==="home"?"#/":"#/"+v;
+}
+function setHash(h){
+  if(location.hash===h)return;
+  expectedHash=h;location.hash=h;
+}
+function replaceHash(h){
+  expectedHash=h;
+  history.replaceState(null,"",location.pathname+location.search+h);
+}
+function parseRoute(hash){
+  const h=String(hash||"").replace(/^#\/?/,"");
+  if(!h)return{view:"home"};
+  const parts=h.split("/").filter(Boolean);
+  const head=parts[0];
+  if(head==="game"&&parts[1])return{view:"game",arg:decodeURIComponent(parts.slice(1).join("/"))};
+  if(head==="page"&&["about","terms","privacy","support"].includes(parts[1]))return{view:"page",arg:parts[1]};
+  if(head==="products")return{view:"products"};
+  if(["home","orders","wallet","track","settings","admin"].includes(head))return{view:head};
+  return{view:"unknown"};
+}
+function show(v,opts){
+  opts=opts||{};
+  if((v==="orders"||v==="wallet")&&!user){openAuth();return false}
+  if(v==="admin"&&!profile?.is_admin){alert("Admin only");return false}
+  if(!$("v-"+v))v="home";
+  curView=v;
   document.querySelectorAll(".view").forEach(e=>e.classList.remove("on"));
   $("v-"+v).classList.add("on");window.scrollTo(0,0);
   document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(!opts.keepHash)setHash(routeFor(v));
   if(v==="wallet")loadWallet();if(v==="orders")loadOrders();if(v==="admin")loadAdmin();if(v==="settings")paintSettings();if(v==="track")loadRecentOrders();
+  return true;
 }
+function applyRoute(){
+  const r=parseRoute(location.hash);
+  if(r.view!=="page")$("pageModal")?.classList.remove("on");
+  closeRegion();
+  if(r.view==="game"){
+    const hidden=new Set(settings.hidden_categories||[]);
+    if(games.length&&games.some(g=>g.category_id===r.arg)&&!hidden.has(r.arg)){
+      pendingGameRoute=null;openGame(r.arg);
+    }else if(!games.length){
+      pendingGameRoute=r.arg;show("home",{keepHash:true});
+    }else{
+      pendingGameRoute=null;replaceHash("#/");show("home",{keepHash:true});
+    }
+    return;
+  }
+  pendingGameRoute=null;
+  if(r.view==="page"){show("home",{keepHash:true});openPage(r.arg,true);return}
+  if(r.view==="products"){
+    show("home",{keepHash:true});
+    expandUid=true;expandLogin=true;renderGames();
+    setTimeout(()=>$("uidSection")?.scrollIntoView(),50);
+    return;
+  }
+  if(r.view==="unknown"){replaceHash("#/");show("home",{keepHash:true});return}
+  if((r.view==="orders"||r.view==="wallet")&&!user){show("home",{keepHash:true});openAuth();return}
+  if(r.view==="admin"&&!profile?.is_admin){replaceHash("#/");show("home",{keepHash:true});alert("Admin only");return}
+  show(r.view,{keepHash:true});
+}
+window.addEventListener("hashchange",()=>{
+  if(location.hash===expectedHash){expectedHash=null;return}
+  applyRoute();
+});
 function toggleSearch(){
   const b=$("searchBar");b.classList.toggle("on");
   if(b.classList.contains("on"))$("q").focus();
@@ -761,7 +822,7 @@ function priceBdt(offer){
 }
 
 /* ---------- fast-load cache (stale-while-revalidate) ---------- */
-const CACHE_KEY="rds-cache-v9";
+const CACHE_KEY="rds-cache-v9.1";
 function cacheGet(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||"null")}catch(e){return null}}
 function cacheSet(patch){try{localStorage.setItem(CACHE_KEY,JSON.stringify({...cacheGet(),...patch,at:Date.now()}))}catch(e){}}
 
@@ -822,7 +883,8 @@ function maybeNotice(){
   $("noticeModal").classList.add("on");
 }
 function closeNotice(){$("noticeModal").classList.remove("on")}
-function openPage(p){
+function openPage(p,fromRoute){
+  if(!fromRoute)setHash("#/page/"+p);
   const titles={about:"About Us",support:"Support",terms:"Terms & Conditions",privacy:"Privacy Policy"};
   const fallback={
     about:"Fast & safe game top-up in Bangladesh. Instant delivery, wallet & manual payment.",
@@ -832,6 +894,10 @@ function openPage(p){
   $("pageTitle").textContent=titles[p]||p;
   $("pageBody").textContent=settings["page_"+p]||fallback[p]||"";
   $("pageModal").classList.add("on");
+}
+function closePage(){
+  $("pageModal").classList.remove("on");
+  if(parseRoute(location.hash).view==="page")setHash(routeFor(curView));
 }
 
 /* ---------- catalog: grouping + region selector ---------- */
@@ -1394,7 +1460,8 @@ async function doAuth(){
       const{error}=await sb.auth.signInWithPassword({email,password:pass});
       if(error)throw error;
       closeAuth();await refreshProfile();
-      if(profile?.is_admin)show("admin");
+      if(profile?.is_admin&&parseRoute(location.hash).view==="home")show("admin");
+      else applyRoute();
     }
   }catch(e){msg("authMsg","❌ "+esc(e.message),"err")}
 }
@@ -1908,9 +1975,11 @@ if("serviceWorker" in navigator){
   if(bootCache?.games?.length){games=bootCache.games;try{renderGames()}catch(e){}}
   await loadSettings();
   if(games.length)renderGames();
-  maybeNotice();
-  refreshProfile();
+  await refreshProfile();
+  applyRoute();
+  if(parseRoute(location.hash).view==="home")maybeNotice();
   await loadGames();
+  if(pendingGameRoute)applyRoute();
   loadReviews();
   ziniReturn();
   if(sb)sb.auth.onAuthStateChange(()=>refreshProfile());

@@ -1,6 +1,6 @@
-/* Revamp Dias Shop service worker — TopUp v9
+/* Revamp Dias Shop service worker — TopUp v9.1
    App-shell cache only. NEVER caches Supabase API/auth/function calls. */
-const CACHE = "revamp-dias-v9";
+const CACHE = "revamp-dias-v9.1";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
