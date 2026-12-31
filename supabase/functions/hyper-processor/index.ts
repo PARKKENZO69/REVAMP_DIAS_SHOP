@@ -442,6 +442,27 @@ Deno.serve(async (req) => {
       }
       return json({ ok: results.some((r: any) => r.ok), orders: results });
     }
+    if (b.action === "refund_order") { // admin refund -> credit customer wallet
+      if (!me.admin) return json({ ok: false, error: "Admin only" }, 403);
+      const { data: o } = await db.from("orders").select("*").eq("id", b.order_id).single();
+      if (!o) return json({ ok: false, error: "Order not found" }, 404);
+      if (!o.user_id) return json({ ok: false, error: "Guest order has no wallet. Refund manually to the payment number." }, 400);
+      const rows = await groupOrders(o);
+      const paidStates = ["wallet_paid", "manual_approved", "gateway_paid"];
+      let total = 0, count = 0;
+      for (const r of rows) {
+        if (!paidStates.includes(r.payment_state)) continue;
+        // Atomic claim: only the first refund call can move paid -> refunded.
+        const { data: claimed } = await db.from("orders")
+          .update({ payment_state: "refunded", status: "refunded", updated_at: new Date().toISOString() })
+          .eq("id", r.id).in("payment_state", paidStates).select().single();
+        if (claimed) { total += Number(claimed.amount_bdt) || 0; count++; }
+      }
+      if (!count) return json({ ok: false, error: "Order is not in a paid state (already refunded/rejected or payment pending)." }, 400);
+      const { error: rerr } = await db.rpc("refund_wallet", { p_user: o.user_id, p_amount: total });
+      if (rerr) return json({ ok: false, error: "Wallet credit failed: " + rerr.message }, 500);
+      return json({ ok: true, refunded: count, amount: total });
+    }
     if (b.action === "reject_manual") {
       if (!me.admin) return json({ ok: false, error: "Admin only" }, 403);
       const { data: o } = await db.from("orders").select("*").eq("id", b.order_id).single();

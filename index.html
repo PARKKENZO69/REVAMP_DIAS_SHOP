@@ -120,7 +120,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .badge.banned{background:#450a0a;color:#fca5a5}.badge.active{background:#14532d;color:#86efac}
 .setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;font-weight:800}
 
-/* ===== TopUp v8.1 ===== */
+/* ===== TopUp v8.2 ===== */
 .pkg{text-align:left;display:flex;flex-direction:column}
 .pkg.sel{border-color:var(--orange);background:linear-gradient(160deg,#3a2110,var(--card2));box-shadow:var(--shadow)}
 .pkg .pname{font-size:15.5px;line-height:1.35;min-height:42px}
@@ -139,7 +139,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .stickybar .stext small{display:block;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stickybar .samt{color:var(--orange);font-size:19px;font-weight:900;white-space:nowrap}
 .stickybar .btn{flex:none;padding:12px 20px}
-/* ===== TopUp v8.1 multi-pack + coupons ===== */
+/* ===== TopUp v8.2 multi-pack + coupons ===== */
 .pkg{position:relative}
 .pkg .selcheck{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;font-weight:900;font-size:13px;display:none;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .pkg.sel .selcheck{display:flex}
@@ -156,7 +156,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .couponbox{margin-top:14px;background:var(--card2);border:1px dashed var(--orange);border-radius:14px;padding:12px}
 .gbadge{background:#172554;color:#93c5fd;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
 .cpbadge{background:#14532d;color:#86efac;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
-/* ===== TopUp v8.1 ===== */
+/* ===== TopUp v8.2 ===== */
 .avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--orange);background:linear-gradient(135deg,var(--orange),var(--gold));color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
 .feats{display:flex;flex-direction:column;gap:11px}
 .whyrow{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
@@ -421,7 +421,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <button class="setrow" onclick="toggleTheme()"><span id="themeRowIcon">☀️</span><span class="grow" id="themeRowText">Light Mode</span><span>›</span></button>
   <button class="setrow" id="loginRow" onclick="openAuth()"><span>👤</span><span class="grow">Login / Sign Up</span><span>›</span></button>
   <button class="btn danger" id="logoutRow" style="display:none;width:100%;padding:15px;border-radius:16px;margin-top:14px" onclick="logout()">🚪 Sign Out</button>
-  <p class="muted" style="text-align:center;margin-top:20px">TopUp v8.1</p>
+  <p class="muted" style="text-align:center;margin-top:20px">TopUp v8.2</p>
 </section>
 
 <section class="view" id="v-admin">
@@ -568,7 +568,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: TopUp v8.1</small></p>
+  <small>Version: TopUp v8.2</small></p>
 </div></footer>
 
 <div class="floatbtns">
@@ -1111,6 +1111,8 @@ function adminActions(o){
   const gn=o.group_id?adOrdersCache.filter(x=>x.group_id===o.group_id).length:1;
   if(o.payment_state==="payment_pending")
     h+='<button class="btn ok sm" onclick="approveManual(\''+o.id+'\')">✓ Approve'+(gn>1?" Group ×"+gn:"")+' &amp; Top-Up</button> <button class="btn danger sm" onclick="rejectManual(\''+o.id+'\')">✗ Reject'+(gn>1?" Group":"")+'</button>';
+  if(["wallet_paid","manual_approved","gateway_paid"].includes(o.payment_state))
+    h+=' <button class="btn danger sm" onclick="refundOrder(\''+o.id+'\')">↩ Refund to Wallet'+(gn>1?" Group ×"+gn:"")+'</button>';
   if(o.api_order_id)h+=' <button class="btn ghost sm" onclick="syncOrder(\''+o.id+'\')">↻ Sync</button>';
   else if(["wallet_paid","manual_approved","gateway_paid"].includes(o.payment_state))
     h+=' <button class="btn ghost sm" onclick="retryPlace(\''+o.id+'\')">↻ Retry Top-Up</button>';
@@ -1509,6 +1511,7 @@ async function adminCall(body,okText){
 const approveManual=id=>{if(confirm("Have you verified the payment? On approval, the real top-up will be sent and money will be deducted from your AjkerAPI balance."))
   adminCall({action:"approve_manual",order_id:id},"Order approved — the top-up is being processed automatically.")};
 const rejectManual=id=>{if(confirm("Reject this order?"))adminCall({action:"reject_manual",order_id:id},"Order rejected.")};
+const refundOrder=id=>{if(confirm("Refund this order? The amount will be added to the customer wallet balance."))adminCall({action:"refund_order",order_id:id},"Refunded — amount added to customer wallet.")};
 const retryPlace=id=>adminCall({action:"retry_place",order_id:id},"Retry sent.");
 const syncOrder=id=>adminCall({action:"sync",order_id:id},"Status synced.");
 async function approveReq(id){
