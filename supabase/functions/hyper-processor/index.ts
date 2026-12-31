@@ -5,6 +5,10 @@ const AJKER = "https://api.ajkerapi.com";
 const KEY = (Deno.env.get("AJKER_API_KEY") || "").trim();
 const ZINI_KEY = (Deno.env.get("ZINIPAY_API_KEY") || "").trim();
 const ZINI = "https://api.zinipay.com";
+// Optional secrets (never in settings/code): Telegram admin alerts + email receipt.
+const TG_TOKEN = (Deno.env.get("TELEGRAM_BOT_TOKEN") || "").trim();
+const RESEND_KEY = (Deno.env.get("RESEND_API_KEY") || "").trim();
+const VAPID_PRIVATE = (Deno.env.get("VAPID_PRIVATE_KEY") || "").trim(); // base64url raw P-256 private key
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const db = createClient(SB_URL, SERVICE);
@@ -35,6 +39,8 @@ let cache: { at: number; cats: any[] } = { at: 0, cats: [] };
 const offersCache = new Map<string, { at: number; data: any }>(); // display-only, 2 min TTL
 let lbCache: { at: number; data: any } = { at: 0, data: null }; // leaderboard, 5 min
 let statsCache: { at: number; data: any } = { at: 0, data: null }; // shop stats, 5 min
+const priceHistDone = new Set<string>(); // category|day already recorded
+let trendCache: { at: number; data: any } = { at: 0, data: null }; // trending, 5 min
 async function categories() {
   if (Date.now() - cache.at < 300000 && cache.cats.length) return cache.cats;
   const { data } = await ajker("/v2/topups?limit=250&include_ui=true");
@@ -44,6 +50,19 @@ async function categories() {
 async function settings() {
   const { data } = await db.from("settings").select("value").eq("key", "shop").single();
   return data?.value || {};
+}
+// Fire-and-forget Telegram alert to the owner. Only when the bot token secret
+// AND settings.telegram_chat_id are set; never fails the order/ticket.
+async function notifyTelegram(text: string) {
+  try {
+    if (!TG_TOKEN) return;
+    const s = await settings();
+    const chat = String(s.telegram_chat_id || "").trim();
+    if (!chat) return;
+    await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chat, text: text.slice(0, 3500) }) });
+  } catch { /* alerts must never break checkout */ }
 }
 function priceBdt(s: any, cat: string, offer: any, markup?: number) {
   const ov = s.price_overrides?.[`${cat}|${offer.offer_id}`];
@@ -60,6 +79,79 @@ const isResellerProfile = (p: any) =>
 // Supplier cost in BDT for profit report (AjkerAPI price_usd is already BDT).
 const supplierCost = (s: any, offer: any, qty: number) =>
   Math.round(Number(offer.price_usd || 0) * (Number(s.usd_rate ?? 1) || 1) * qty * 100) / 100;
+// Optional 4-digit order PIN: stored only as sha256(pin:phone) hex,
+// matching public.track_order in SQL. Plain PIN never stored/logged.
+async function pinHash(pin: unknown, phone: unknown) {
+  const p = String(pin || "").trim();
+  if (!p) return null;
+  if (!/^\d{4}$/.test(p)) return "invalid";
+  const buf = await crypto.subtle.digest("SHA-256",
+    new TextEncoder().encode(`${p}:${String(phone || "").trim()}`));
+  return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+const sha256Hex = async (s: string) => {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
+};
+// Reseller API: X-API-Key header, keys stored only as SHA-256 hash.
+const apiRate = new Map<string, { n: number; reset: number }>();
+async function apiKeyCaller(req: Request) {
+  const key = (req.headers.get("x-api-key") || "").trim();
+  if (!key) return null;
+  const hash = await sha256Hex(key);
+  const { data: row } = await db.from("api_keys").select("*")
+    .eq("key_hash", hash).eq("active", true).maybeSingle();
+  if (!row) return null;
+  const now = Date.now(), rl = apiRate.get(row.id) || { n: 0, reset: now + 60000 };
+  if (now > rl.reset) { rl.n = 0; rl.reset = now + 60000; }
+  rl.n++; apiRate.set(row.id, rl);
+  if (rl.n > 60) return { rateLimited: true };
+  const { data: prof } = await db.from("profiles")
+    .select("id,email,is_admin,role,wallet_balance,banned,reseller_until,full_name")
+    .eq("id", row.user_id).single();
+  if (!prof || prof.banned) return null;
+  db.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", row.id)
+    .then(() => {}, () => {});
+  return { keyRow: row, profile: prof };
+}
+const b64url = (buf: ArrayBuffer | Uint8Array) => {
+  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  let s = ""; bytes.forEach((x) => s += String.fromCharCode(x));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+const b64urlDecode = (s: string) => {
+  const pad = "=".repeat((4 - s.length % 4) % 4);
+  const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/") + pad);
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+};
+// Web Push (payload-less): VAPID-signed empty push; service worker shows a
+// default notification. Private key only from VAPID_PRIVATE_KEY secret,
+// public key from settings.vapid_public_key (public by design).
+async function sendWebPush(sub: any, pubKey: string) {
+  const endpoint = String(sub.endpoint || "");
+  if (!endpoint.startsWith("https://")) return false;
+  const aud = new URL(endpoint).origin;
+  const pub = b64urlDecode(pubKey); // 65-byte uncompressed point
+  if (pub.length !== 65) return false;
+  const jwk = { kty: "EC", crv: "P-256",
+    x: b64url(pub.slice(1, 33)), y: b64url(pub.slice(33, 65)),
+    d: VAPID_PRIVATE };
+  const key = await crypto.subtle.importKey("jwk", jwk,
+    { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const header = b64url(new TextEncoder().encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const payload = b64url(new TextEncoder().encode(JSON.stringify(
+    { aud, exp: Math.floor(Date.now() / 1000) + 3600, sub: "mailto:admin@revampdias.shop" })));
+  const unsigned = header + "." + payload;
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key,
+    new TextEncoder().encode(unsigned));
+  const jwt = unsigned + "." + b64url(sig);
+  const r = await fetch(endpoint, { method: "POST",
+    headers: { TTL: "86400", Urgency: "normal",
+      Authorization: `vapid t=${jwt}, k=${pubKey}` } });
+  if (r.status === 404 || r.status === 410)
+    await db.from("push_subscriptions").delete().eq("id", sub.id);
+  return r.ok || r.status === 201;
+}
 // Fraud TrxID block list (admin-only table; DB trigger is the backstop).
 const normTrxid = (v: unknown) => String(v || "").trim().toUpperCase();
 async function isBlockedTrxid(v: unknown) {
@@ -73,8 +165,8 @@ async function caller(req: Request) {
   if (!tok) return { user: null, admin: false };
   const { data } = await db.auth.getUser(tok);
   if (!data?.user) return { user: null, admin: false };
-  const { data: p } = await db.from("profiles").select("is_admin,wallet_balance,banned,reseller_until,full_name,referral_code,referred_by,referral_rewarded,points,last_spin_at").eq("id", data.user.id).single();
-  return { user: data.user, admin: !!p?.is_admin, profile: p };
+  const { data: p } = await db.from("profiles").select("is_admin,role,wallet_balance,banned,reseller_until,full_name,referral_code,referred_by,referral_rewarded,points,last_spin_at").eq("id", data.user.id).single();
+  return { user: data.user, admin: !!p?.is_admin, helper: p?.role === "helper", profile: p };
 }
 
 // All order rows of a checkout group (single orders have group_id null / one row).
@@ -317,7 +409,7 @@ Deno.serve(async (req) => {
       return json({ ok: true, note: "Nothing to verify" });
     }
     // Public read actions skip the auth lookup (faster); everything else verifies the caller.
-    const me = ["catalog", "offers", "validate", "validate_coupon", "recent_orders", "leaderboard", "shop_stats"].includes(b.action)
+    const me = ["catalog", "offers", "validate", "validate_coupon", "recent_orders", "leaderboard", "shop_stats", "trending"].includes(b.action)
       ? { user: null, admin: false, profile: null } : await caller(req);
     if (b.action === "verify_gateway") {
       if (!ZINI_KEY) return json({ ok: false, error: "ZINIPAY_API_KEY secret not set" }, 500);
@@ -363,6 +455,7 @@ Deno.serve(async (req) => {
         user_id: me.user.id, amount, method: b.method, sender_number: sender, trxid, status: "pending" });
       if (error) return json({ ok: false, error: error.message.includes("trxid") || error.message.includes("duplicate")
         ? "This TrxID has already been used." : error.message }, 400);
+      notifyTelegram(`👛 Wallet top-up request\nAmount: ৳${amount} (${b.method})\nTrxID: ${trxid}\nFrom: ${sender}\nUser: ${me.user.email || ""}`);
       return json({ ok: true });
     }
     if (b.action === "validate_coupon") {
@@ -383,6 +476,19 @@ Deno.serve(async (req) => {
       if (data?.ok === false) return json(data, 502);
       const out = { ok: true, ...normOffers(data) };
       offersCache.set(ck, { at: Date.now(), data: out });
+      // Price history (light, fire-and-forget): today's cheapest pack price.
+      try {
+        const day = new Date().toISOString().slice(0, 10), hk = ck + "|" + day;
+        const prices = out.offers.map((o: any) => Number(o.price_usd)).filter((x: number) => x > 0);
+        if (ck && prices.length && !priceHistDone.has(hk)) {
+          priceHistDone.add(hk);
+          const s = await settings();
+          const minBdt = Math.ceil(Math.min(...prices) * (Number(s.usd_rate ?? 1) || 1) *
+            (1 + Number(s.markup_percent ?? 5) / 100));
+          db.from("price_history").upsert(
+            { category_id: ck, day, min_price_bdt: minBdt }).then(() => {}, () => {});
+        }
+      } catch { /* never slow/break offers */ }
       return json(out);
     }
     if (b.action === "validate") {
@@ -430,6 +536,8 @@ Deno.serve(async (req) => {
       if (me.user && me.profile?.banned)
         return json({ ok: false, error: "Your account is banned. Contact support." }, 403);
       const s = await settings();
+      if (s.maintenance_enabled === true && !me.admin)
+        return json({ ok: false, error: "🛠️ " + (String(s.maintenance_message || "").trim() || "Shop is under maintenance. Please come back soon.") }, 503);
       if ((s.hidden_categories || []).includes(b.category_id)) return json({ ok: false, error: "Game unavailable" }, 400);
       const { data } = await ajker(`/v2/topups/offers?category_id=${encodeURIComponent(b.category_id)}&include_ui=true`);
       const { offers } = normOffers(data);
@@ -482,6 +590,16 @@ Deno.serve(async (req) => {
         return json({ ok: false, error: "🚫 This TrxID is blocked. Please contact support." }, 400);
       const cats = await categories();
       const catName = cats.find((c: any) => c.category_id === b.category_id)?.name || b.category_name || "";
+      const pinH = await pinHash(b.order_pin, b.phone);
+      // Reseller storefront attribution (?shop=CODE): validated, no price change.
+      let resellerCode: string | null = null;
+      const shopCode = String(b.reseller_code || "").trim().toUpperCase().slice(0, 32);
+      if (shopCode) {
+        const { data: shopOwner } = await db.from("profiles")
+          .select("referral_code").eq("referral_code", shopCode).maybeSingle();
+        if (shopOwner) resellerCode = shopCode;
+      }
+      if (pinH === "invalid") return json({ ok: false, error: "Order PIN must be exactly 4 digits" }, 400);
       const groupId = crypto.randomUUID();
       const shares = distributeDiscount(lines.map((l) => l.lineTotal), discount);
       const rows = lines.map((l, i) => ({
@@ -490,7 +608,7 @@ Deno.serve(async (req) => {
         offer_id: l.offer.offer_id, offer_name: l.offer.name, fields: b.fields, quantity: l.qty,
         price_usd: l.offer.price_usd, cost_bdt: l.cost, amount_bdt: l.lineTotal - shares[i], payment_method: method,
         payment_state: "payment_pending", status: "pending_payment", group_id: groupId,
-        coupon_code: useFlash ? null : (coupon.code || null), discount_bdt: shares[i],
+        coupon_code: useFlash ? null : (coupon.code || null), discount_bdt: shares[i], pin_hash: pinH, reseller_code: resellerCode,
         // TrxID unique per row: only the leader row carries it, group shares sender.
         trxid: i === 0 && !["wallet", "zinipay"].includes(method) ? normTrxid(b.trxid) : null,
         sender_number: ["wallet", "zinipay"].includes(method) ? "" : String(b.sender_number).slice(0, 20) }));
@@ -517,7 +635,10 @@ Deno.serve(async (req) => {
           return json({ ok: false, error: String((e as Error).message || e), order_id: order.id }, 502);
         }
       }
-      if (method !== "wallet") return json({ ok: true, order, orders, ...summary, note: "Waiting for admin payment approval" });
+      if (method !== "wallet") {
+        notifyTelegram(`🧾 New manual order\n${catName} — ${lines.map((l: any) => `${l.offer.name} ×${l.qty}`).join(", ")}\nTotal: ৳${amount} (${method})\nTrxID: ${normTrxid(b.trxid)}\nPhone: ${String(b.phone).slice(0, 20)}\nOrder: ${order.id}`);
+        return json({ ok: true, order, orders, ...summary, note: "Waiting for admin payment approval" });
+      }
       const { data: paid } = await db.rpc("deduct_wallet", { p_user: me.user!.id, p_amount: amount });
       if (!paid) {
         await failGroup();
@@ -584,9 +705,177 @@ Deno.serve(async (req) => {
         if (!parts.length) return "A gamer";
         return parts[0].slice(0, 20) + (parts.length > 1 ? " " + parts[parts.length - 1][0].toUpperCase() + "." : "");
       };
-      const out = { ok: true, leaders: top.map((x) => ({ name: mask(x.name), orders: x.orders, spent: Math.round(x.spent) })) };
+      const ls = await settings();
+      const lvl = (spent: number) => spent >= Number(ls.level_diamond ?? 20000) ? "💎 Diamond"
+        : spent >= Number(ls.level_gold ?? 5000) ? "🥇 Gold"
+        : spent >= Number(ls.level_silver ?? 1000) ? "🥈 Silver" : "🥉 Bronze";
+      const out = { ok: true, leaders: top.map((x) => ({ name: mask(x.name), orders: x.orders, spent: Math.round(x.spent), level: lvl(x.spent) })) };
       lbCache = { at: now, data: out };
       return json(out);
+    }
+    if (b.action === "trending") { // public aggregate only, 5-min cache
+      const now = Date.now();
+      if (now - trendCache.at < 300000 && trendCache.data) return json(trendCache.data);
+      const since = new Date(now - 30 * 86400000).toISOString();
+      const { data: rows } = await db.from("orders")
+        .select("category_id,category_name").eq("status", "completed")
+        .gte("created_at", since).order("created_at", { ascending: false }).limit(5000);
+      const agg = new Map<string, any>();
+      for (const o of rows || []) {
+        if (!o.category_id) continue;
+        const a = agg.get(o.category_id) || { category_id: o.category_id, category_name: o.category_name || "", orders: 0 };
+        a.orders++; agg.set(o.category_id, a);
+      }
+      const out = { ok: true, trending: [...agg.values()].sort((x, y) => y.orders - x.orders).slice(0, 10) };
+      trendCache = { at: now, data: out };
+      return json(out);
+    }
+    if (b.action === "create_ticket") {
+      if (!me.user) return json({ ok: false, error: "Login required" }, 401);
+      if (me.profile?.banned) return json({ ok: false, error: "Your account is banned." }, 403);
+      const subject = String(b.subject || "").trim().slice(0, 160);
+      const message = String(b.message || "").trim().slice(0, 2000);
+      if (!subject || !message) return json({ ok: false, error: "Subject and message required" }, 400);
+      const orderId = /^[0-9a-f-]{36}$/i.test(String(b.order_id || "")) ? String(b.order_id) : null;
+      const { data: tk, error: terr } = await db.from("support_tickets").insert({
+        user_id: me.user.id, customer_email: me.user.email || "", subject, order_id: orderId })
+        .select().single();
+      if (terr) return json({ ok: false, error: terr.message }, 400);
+      const { error: merr } = await db.from("support_messages").insert({
+        ticket_id: tk.id, user_id: me.user.id, is_admin: false, message });
+      if (merr) return json({ ok: false, error: merr.message }, 400);
+      notifyTelegram(`🎫 New support ticket\n${subject}\n${message.slice(0, 500)}\nUser: ${me.user.email || ""}${orderId ? "\nOrder: " + orderId : ""}`);
+      return json({ ok: true, ticket: tk });
+    }
+    if (b.action === "send_receipt") { // optional, zero-cost only via owner's Resend key secret
+      if (!me.user) return json({ ok: false, error: "Login required" }, 401);
+      const s = await settings();
+      if (s.email_receipt_enabled !== true || !RESEND_KEY)
+        return json({ ok: false, error: "Email receipt is not set up yet" }, 400);
+      const { data: o } = await db.from("orders").select("*").eq("id", String(b.order_id || "")).maybeSingle();
+      if (!o || o.user_id !== me.user.id) return json({ ok: false, error: "Order not found" }, 404);
+      const rows = o.group_id
+        ? (await db.from("orders").select("*").eq("group_id", o.group_id)).data || [o] : [o];
+      const total = rows.reduce((sum: number, x: any) => sum + Number(x.amount_bdt || 0), 0);
+      const shop = String(s.shop_name || "Revamp Dias Shop");
+      const items = rows.map((x: any) =>
+        `<tr><td>${String(x.offer_name || "Package")} × ${x.quantity || 1}</td><td style="text-align:right">৳${Number(x.amount_bdt).toLocaleString("en-IN")}</td></tr>`).join("");
+      const html = `<div style="font-family:sans-serif;max-width:560px;margin:auto">` +
+        `<h2>🧾 ${shop}</h2><p>Order #${String(o.id).slice(0, 8).toUpperCase()}<br>` +
+        `Order ID: ${o.id}<br>Date: ${new Date(o.created_at).toLocaleString()}</p>` +
+        `<p>Game: <b>${o.category_name || ""}</b></p><table style="width:100%">${items}</table>` +
+        `<p style="font-size:18px">Total: <b>৳${total.toLocaleString("en-IN")}</b></p>` +
+        `<p>Payment: ${o.payment_method}<br>Status: <b>${String(o.status).toUpperCase()}</b></p>` +
+        `<p>Thank you for shopping with ${shop}! 🎮</p></div>`;
+      const from = String(s.receipt_from_email || "").trim() || "Revamp Dias Shop <onboarding@resend.dev>";
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${RESEND_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: [me.user.email],
+          subject: `🧾 Receipt — Order #${String(o.id).slice(0, 8).toUpperCase()} (${shop})`, html }) });
+      if (!r.ok) {
+        const e = await r.json().catch(() => ({}));
+        return json({ ok: false, error: "Email failed: " + (e?.message || r.status) }, 502);
+      }
+      return json({ ok: true, email: me.user.email });
+    }
+    if (b.action === "api_catalog" || b.action === "api_order") {
+      const api = await apiKeyCaller(req);
+      if (!api) return json({ ok: false, error: "Invalid API key" }, 401);
+      if ((api as any).rateLimited) return json({ ok: false, error: "Rate limit: max 60 requests/minute" }, 429);
+      const prof = (api as any).profile;
+      if (!isResellerProfile(prof) && !prof.is_admin)
+        return json({ ok: false, error: "Active Reseller Program required for API access" }, 403);
+      const s = await settings();
+      if (b.action === "api_catalog") {
+        if (b.category_id) {
+          const { data } = await ajker(`/v2/topups/offers?category_id=${encodeURIComponent(b.category_id)}&include_ui=true`);
+          const { offers, fields } = normOffers(data);
+          const markup = Number(s.reseller_markup_percent ?? 3);
+          return json({ ok: true, category_id: b.category_id, fields,
+            offers: offers.map((o: any) => ({ offer_id: o.offer_id, name: o.name,
+              price_bdt: priceBdt(s, String(b.category_id), o, markup),
+              stock_out: (Array.isArray(s.stock_out) ? s.stock_out : [])
+                .includes(`${b.category_id}|${o.offer_id}`) })) });
+        }
+        return json({ ok: true, categories: await categories() });
+      }
+      // api_order: wallet-charged at reseller price, server-priced like create_order.
+      if (s.maintenance_enabled === true)
+        return json({ ok: false, error: "Shop is under maintenance" }, 503);
+      if (!b.category_id || !b.phone || !b.fields ||
+          !Object.values(b.fields).every((v) => String(v).trim()))
+        return json({ ok: false, error: "category_id, phone and fields required" }, 400);
+      const { data } = await ajker(`/v2/topups/offers?category_id=${encodeURIComponent(b.category_id)}&include_ui=true`);
+      const { offers } = normOffers(data);
+      const rawItems = Array.isArray(b.items) && b.items.length
+        ? b.items : [{ offer_id: b.offer_id, quantity: b.quantity }];
+      if (rawItems.length > 20) return json({ ok: false, error: "Too many packages" }, 400);
+      const markup = Number(s.reseller_markup_percent ?? 3);
+      const lines: any[] = [];
+      for (const it of rawItems) {
+        const offer = offers.find((x: any) => x.offer_id === String(it?.offer_id || ""));
+        if (!offer) return json({ ok: false, error: "Package not found" }, 400);
+        if ((Array.isArray(s.stock_out) ? s.stock_out : []).includes(`${b.category_id}|${offer.offer_id}`))
+          return json({ ok: false, error: `${offer.name} is out of stock` }, 400);
+        const qty = Math.min(10, Math.max(1, Number(it.quantity) || 1));
+        lines.push({ offer, qty, cost: supplierCost(s, offer, qty),
+          lineTotal: priceBdt(s, String(b.category_id), offer, markup) * qty });
+      }
+      const amount = lines.reduce((sum, l) => sum + l.lineTotal, 0);
+      const cats = await categories();
+      const catName = cats.find((c: any) => c.category_id === b.category_id)?.name || "";
+      const groupId = crypto.randomUUID();
+      const rows = lines.map((l) => ({
+        user_id: prof.id, customer_name: String(b.customer_name || prof.full_name || "").slice(0, 80),
+        phone: String(b.phone).slice(0, 20), category_id: b.category_id, category_name: catName,
+        offer_id: l.offer.offer_id, offer_name: l.offer.name, fields: b.fields, quantity: l.qty,
+        price_usd: l.offer.price_usd, cost_bdt: l.cost, amount_bdt: l.lineTotal,
+        payment_method: "wallet", payment_state: "payment_pending", status: "pending_payment",
+        group_id: groupId, reseller_code: null }));
+      const { data: inserted, error } = await db.from("orders").insert(rows).select();
+      if (error) return json({ ok: false, error: error.message }, 400);
+      const orders = inserted || [];
+      const { data: paid } = await db.rpc("deduct_wallet", { p_user: prof.id, p_amount: amount });
+      if (!paid) {
+        await db.from("orders").update({ status: "failed", payment_state: "rejected" }).eq("group_id", groupId);
+        return json({ ok: false, error: "Insufficient wallet balance", total: amount }, 400);
+      }
+      await db.from("orders").update({ payment_state: "wallet_paid" }).eq("group_id", groupId);
+      const results = [];
+      for (const r of orders) {
+        const res = await placeOrder(r.id);
+        results.push({ order_id: r.id, ...(await res.json().catch(() => ({}))) });
+      }
+      const anyOk = results.some((r: any) => r.ok);
+      return json({ ok: anyOk, total: amount, orders: results,
+        error: anyOk ? undefined : (results[0]?.error || "Order failed") }, anyOk ? 200 : 502);
+    }
+    if (b.action === "generate_api_key") {
+      if (!me.user) return json({ ok: false, error: "Login required" }, 401);
+      if (!isResellerProfile(me.profile) && !me.admin)
+        return json({ ok: false, error: "Active Reseller Program required for API access" }, 403);
+      const raw = new Uint8Array(24); crypto.getRandomValues(raw);
+      const plain = "rdk_" + b64url(raw);
+      const { data: row, error } = await db.from("api_keys").insert({
+        user_id: me.user.id, key_hash: await sha256Hex(plain),
+        label: String(b.label || "Reseller API").slice(0, 60) }).select("id,label,active,created_at").single();
+      if (error) return json({ ok: false, error: error.message }, 400);
+      // Plain key returned ONCE here; only its hash is stored.
+      return json({ ok: true, api_key: plain, key: row });
+    }
+    if (b.action === "send_push") { // admin broadcast, only if VAPID secret + public key set
+      if (!me.admin) return json({ ok: false, error: "Admin only" }, 403);
+      const s = await settings();
+      const pub = String(s.vapid_public_key || "").trim();
+      if (!VAPID_PRIVATE || !pub)
+        return json({ ok: false, error: "Push is not set up yet (VAPID keys missing)" }, 400);
+      const { data: subs } = await db.from("push_subscriptions").select("*").limit(1000);
+      let sent = 0;
+      for (const sub of subs || []) {
+        try { if (await sendWebPush(sub, pub)) sent++; } catch { /* skip bad sub */ }
+      }
+      return json({ ok: true, sent, total: (subs || []).length });
     }
     if (b.action === "apply_referral") {
       if (!me.user) return json({ ok: false, error: "Login required" }, 401);
@@ -698,7 +987,7 @@ Deno.serve(async (req) => {
       return json({ ok: true, reseller_until: until });
     }
     if (b.action === "approve_manual") {
-      if (!me.admin) return json({ ok: false, error: "Admin only" }, 403);
+      if (!me.admin && !me.helper) return json({ ok: false, error: "Admin only" }, 403);
       const { data: o } = await db.from("orders").select("*").eq("id", b.order_id).single();
       if (!o) return json({ ok: false, error: "Order not found" }, 404);
       const rows = await groupOrders(o);
@@ -737,7 +1026,7 @@ Deno.serve(async (req) => {
       return json({ ok: true, refunded: count, amount: total });
     }
     if (b.action === "reject_manual") {
-      if (!me.admin) return json({ ok: false, error: "Admin only" }, 403);
+      if (!me.admin && !me.helper) return json({ ok: false, error: "Admin only" }, 403);
       const { data: o } = await db.from("orders").select("*").eq("id", b.order_id).single();
       if (!o) return json({ ok: false, error: "Order not found" }, 404);
       const rows = await groupOrders(o);

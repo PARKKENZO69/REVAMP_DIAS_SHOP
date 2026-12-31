@@ -1,6 +1,6 @@
-/* Revamp Dias Shop service worker — TopUp v12
+/* Revamp Dias Shop service worker — TopUp v13
    App-shell cache only. NEVER caches Supabase API/auth/function calls. */
-const CACHE = "revamp-dias-v12";
+const CACHE = "revamp-dias-v13";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -33,4 +33,18 @@ self.addEventListener("fetch", (e) => {
       return cached || network;
     })
   );
+});
+
+self.addEventListener("push", (e) => {
+  let title = "Revamp Dias Shop", body = "New update from Revamp Dias Shop 🎮";
+  try { const d = e.data && e.data.json(); if (d) { title = d.title || title; body = d.body || body; } } catch (err) {}
+  e.waitUntil(self.registration.showNotification(title, {
+    body, icon: "./icon-192.png", badge: "./icon-192.png" }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: "window" }).then((list) => {
+    for (const c of list) if ("focus" in c) return c.focus();
+    return clients.openWindow("./");
+  }));
 });

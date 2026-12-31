@@ -448,9 +448,11 @@ create index if not exists support_messages_ticket_idx on public.support_message
 -- Helper (admin-lite): can view orders + approve manual + reply tickets.
 -- Settings/fees/users stay owner-admin only (is_admin) everywhere.
 alter table public.profiles add column if not exists role text not null default '';
+-- Existing DBs may have profiles.role as enum user_role: allow helper + compare as text.
+do $$ begin if exists(select 1 from pg_type where typname='user_role') then alter type public.user_role add value if not exists 'helper'; end if; end $$;
 create or replace function public.is_helper() returns boolean
 language sql stable security definer set search_path=public as $$
-  select coalesce((select role='helper' from public.profiles where id=auth.uid()),false) $$;
+  select coalesce((select role::text='helper' from public.profiles where id=auth.uid()),false) $$;
 alter table public.support_tickets enable row level security;
 alter table public.support_messages enable row level security;
 drop policy if exists tickets_select on public.support_tickets;
@@ -525,7 +527,7 @@ language sql stable security definer set search_path=public as $$
   from public.orders o
   where o.id=p_id and o.phone=trim(p_phone)
     and (o.pin_hash is null or o.pin_hash=
-      encode(digest(coalesce(trim(p_pin),'')||':'||o.phone,'sha256'),'hex')) $$;
+      encode(extensions.digest(coalesce(trim(p_pin),'')||':'||o.phone,'sha256'),'hex')) $$;
 grant execute on function public.track_order(uuid,text,text) to anon, authenticated;
 update public.settings set value='{"telegram_chat_id":"","maintenance_enabled":false,"maintenance_message":"","email_receipt_enabled":false,"festival_theme":"none","festival_greeting":"","level_silver":1000,"level_gold":5000,"level_diamond":20000}'::jsonb || value
 where key='shop';
