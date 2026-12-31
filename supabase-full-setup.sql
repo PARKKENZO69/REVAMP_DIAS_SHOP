@@ -643,3 +643,8 @@ alter table public.wallet_requests add constraint wallet_requests_method_check
   check(method in('bkash','nagad','rocket','upay','zinipay','binance'));
 update public.settings set value='{"binance_enabled":false,"binance_id":"","binance_address":"","binance_network":"BEP20","binance_qr_url":""}'::jsonb || value
 where key='shop';
+
+-- v13.2 fix: is_admin must check profiles.is_admin (owner), not role enum.
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path=public as $$
+  select coalesce((select is_admin or role::text='admin' from public.profiles where id=auth.uid()),false) $$;
