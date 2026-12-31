@@ -12,6 +12,6 @@ jobs:
       - run: |
           export SUPABASE_ACCESS_TOKEN="$(printf %s "$SUPABASE_ACCESS_TOKEN" | tr -d '[:space:]')"
           case "$SUPABASE_ACCESS_TOKEN" in sbp_*) echo "token format ok length ${#SUPABASE_ACCESS_TOKEN}";; *) echo "token format WRONG length ${#SUPABASE_ACCESS_TOKEN}"; exit 1;; esac
-          supabase functions deploy hyper-processor --project-ref sqemcbgodgxnjwaeawjp --no-verify-jwt
+          supabase functions deploy hyper-processor --project-ref sqemcbgodgxnjwaeawjp --no-verify-jwt --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
