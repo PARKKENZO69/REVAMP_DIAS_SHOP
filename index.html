@@ -127,7 +127,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .badge.banned{background:#450a0a;color:#fca5a5}.badge.active{background:#14532d;color:#86efac}
 .setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;font-weight:800}
 
-/* ===== TopUp v9.1 ===== */
+/* ===== TopUp v9.2 ===== */
 .pkg{text-align:left;display:flex;flex-direction:column}
 .pkg.sel{border-color:var(--orange);background:linear-gradient(160deg,#3a2110,var(--card2));box-shadow:var(--shadow)}
 .pkg .pname{font-size:15.5px;line-height:1.35;min-height:42px}
@@ -146,7 +146,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .stickybar .stext small{display:block;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stickybar .samt{color:var(--orange);font-size:19px;font-weight:900;white-space:nowrap}
 .stickybar .btn{flex:none;padding:12px 20px}
-/* ===== TopUp v9.1 multi-pack + coupons ===== */
+/* ===== TopUp v9.2 multi-pack + coupons ===== */
 .pkg{position:relative}
 .pkg .selcheck{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;font-weight:900;font-size:13px;display:none;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .pkg.sel .selcheck{display:flex}
@@ -163,7 +163,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .couponbox{margin-top:14px;background:var(--card2);border:1px dashed var(--orange);border-radius:14px;padding:12px}
 .gbadge{background:#172554;color:#93c5fd;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
 .cpbadge{background:#14532d;color:#86efac;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
-/* ===== TopUp v9.1 ===== */
+/* ===== TopUp v9.2 ===== */
 .avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--orange);background:linear-gradient(135deg,var(--orange),var(--gold));color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
 .feats{display:flex;flex-direction:column;gap:11px}
 .whyrow{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
@@ -231,7 +231,7 @@ html.light .whyrow .wic{background:#ffedd5}
 details.manualbox{margin-top:16px;border:1px dashed var(--line);border-radius:15px;padding:13px 15px}
 details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
 
-/* ===== TopUp v9.1 professional home ===== */
+/* ===== TopUp v9.2 professional home ===== */
 .wrap{max-width:820px}
 h2.sec{align-items:center;color:var(--text)}
 h2.sec:before{content:"";width:5px;height:24px;border-radius:99px;background:linear-gradient(180deg,var(--orange),var(--gold));flex:none}
@@ -479,7 +479,7 @@ h2.sec .va{color:var(--orange)}
   <button class="setrow" onclick="toggleTheme()"><span id="themeRowIcon">☀️</span><span class="grow" id="themeRowText">Light Mode</span><span>›</span></button>
   <button class="setrow" id="loginRow" onclick="openAuth()"><span>👤</span><span class="grow">Login / Sign Up</span><span>›</span></button>
   <button class="btn danger" id="logoutRow" style="display:none;width:100%;padding:15px;border-radius:16px;margin-top:14px" onclick="logout()">🚪 Sign Out</button>
-  <p class="muted" style="text-align:center;margin-top:20px">TopUp v9.1</p>
+  <p class="muted" style="text-align:center;margin-top:20px">TopUp v9.2</p>
 </section>
 
 <section class="view" id="v-admin">
@@ -635,7 +635,7 @@ h2.sec .va{color:var(--orange)}
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: TopUp v9.1</small></p>
+  <small>Version: TopUp v9.2</small></p>
 </div></footer>
 
 <div class="floatbtns">
@@ -822,7 +822,7 @@ function priceBdt(offer){
 }
 
 /* ---------- fast-load cache (stale-while-revalidate) ---------- */
-const CACHE_KEY="rds-cache-v9.1";
+const CACHE_KEY="rds-cache-v9.2";
 function cacheGet(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||"null")}catch(e){return null}}
 function cacheSet(patch){try{localStorage.setItem(CACHE_KEY,JSON.stringify({...cacheGet(),...patch,at:Date.now()}))}catch(e){}}
 
@@ -1302,10 +1302,10 @@ async function track(){
 }
 const syncedOnce=new Set();
 async function autoSyncOrders(list){
-  const todo=(list||[]).filter(o=>o.status==="processing"&&o.api_order_id&&!syncedOnce.has(o.id)).slice(0,5);
+  const todo=(list||[]).filter(o=>((o.status==="processing"&&o.api_order_id)||(o.status==="refunded"&&o.payment_state!=="refunded"))&&!syncedOnce.has(o.id)).slice(0,5);
   let changed=false;
   for(const o of todo){syncedOnce.add(o.id);
-    try{const r=await proxy({action:"sync",order_id:o.id});if(r.status&&r.status!==o.status)changed=true}catch(e){}}
+    try{const r=await proxy({action:"sync",order_id:o.id});if((r.status&&r.status!==o.status)||r.wallet_credited)changed=true}catch(e){}}
   return changed;
 }
 async function loadRecentOrders(){
@@ -1563,6 +1563,7 @@ async function loadWallet(){
     :"⚠️ Payment numbers are not set yet.";
   const{data:reqs}=await sb.from("wallet_requests").select("*").order("created_at",{ascending:false}).limit(50);
   const{data:ords}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(50);
+  if((ords||[]).some(o=>o.status==="refunded"&&o.payment_state!=="refunded")&&await autoSyncOrders(ords)){loadWallet();return}
   histCache=[];
   (reqs||[]).forEach(r=>histCache.push({type:"deposits",icon:"⬇️",
     title:"Wallet Deposit · "+(PAY[r.method]?.label||r.method),date:r.created_at,

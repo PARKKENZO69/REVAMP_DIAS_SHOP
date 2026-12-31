@@ -95,6 +95,19 @@ function distributeDiscount(lines: number[], discount: number) {
   return shares;
 }
 
+
+// Provider/admin refund -> credit customer wallet exactly once (atomic claim).
+async function creditRefund(o: any) {
+  const paid = ["wallet_paid", "manual_approved", "gateway_paid"];
+  if (!o?.user_id || !paid.includes(o.payment_state)) return false;
+  const { data: claimed } = await db.from("orders")
+    .update({ payment_state: "refunded", status: "refunded", updated_at: new Date().toISOString() })
+    .eq("id", o.id).in("payment_state", paid).select().single();
+  if (!claimed) return false;
+  await db.rpc("refund_wallet", { p_user: o.user_id, p_amount: claimed.amount_bdt });
+  return true;
+}
+
 // Place the AjkerAPI order for an already-paid order row. Guarded + idempotent.
 async function placeOrder(orderId: string) {
   const { data: o } = await db.from("orders").select("*").eq("id", orderId).single();
@@ -112,6 +125,7 @@ async function placeOrder(orderId: string) {
       api_order_id: String(data.order.id), api_status: String(data.order.status || st),
       status: st === "pending" ? "processing" : st, api_response: data, updated_at: new Date().toISOString() })
       .eq("id", o.id).select().single();
+    if (st === "refunded") await creditRefund(upd);
     return json({ ok: true, order: upd });
   }
   const err = data?.error || `Provider error (${status})`;
@@ -480,6 +494,7 @@ Deno.serve(async (req) => {
     if (b.action === "sync") {
       const { data: o } = await db.from("orders").select("*").eq("id", b.order_id).single();
       if (!me.admin && (!me.user || o?.user_id !== me.user.id)) return json({ ok: false, error: "Not your order" }, 403);
+      if (o?.status === "refunded") { const c = await creditRefund(o); return json({ ok: true, status: "refunded", wallet_credited: c }); }
       if (!o?.api_order_id) return json({ ok: false, error: "No provider order yet" }, 400);
       await ajker(`/api/dashboard/orders/sync/${encodeURIComponent(o.api_order_id)}`, { method: "POST", body: "{}" });
       const { data } = await ajker("/api/dashboard/orders");
@@ -488,7 +503,9 @@ Deno.serve(async (req) => {
       if (found) {
         const st = ["processing", "completed", "failed", "refunded"].includes(found.status) ? found.status : o.status;
         await db.from("orders").update({ api_status: String(found.status || ""), status: st, updated_at: new Date().toISOString() }).eq("id", o.id);
-        return json({ ok: true, status: st });
+        let credited = false;
+        if (st === "refunded") credited = await creditRefund(o);
+        return json({ ok: true, status: st, wallet_credited: credited });
       }
       return json({ ok: true, status: o.status, note: "Not in provider list yet" });
     }
