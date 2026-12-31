@@ -1307,7 +1307,7 @@ if(sb)sb.auth.onAuthStateChange(async(e,s)=>{if(e==="SIGNED_IN"&&s){await refres
   const at=hp.get("access_token"),rt=hp.get("refresh_token");
   if(sb&&at&&rt){const{error}=await sb.auth.setSession({access_token:at,refresh_token:rt});
     if(error)alert("Login error: "+error.message);
-    else{await refreshProfile();closeAuth();toast("✅ Logged in")}
+    else{await refreshProfile();closeAuth();alert("✅ Logged in")}
     replaceHash("#/");}
 }catch(e){}})();
 function msg(id,text,type){const e=$(id);e.className="msg "+(type||"info");e.innerHTML=text}
