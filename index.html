@@ -117,7 +117,26 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .badge.banned{background:#450a0a;color:#fca5a5}.badge.active{background:#14532d;color:#86efac}
 .setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;font-weight:800}
 
-/* ===== TopUp v6 ===== */
+/* ===== TopUp v7 ===== */
+.pkg{text-align:left;display:flex;flex-direction:column}
+.pkg.sel{border-color:var(--orange);background:linear-gradient(160deg,#3a2110,var(--card2));box-shadow:var(--shadow)}
+.pkg .pname{font-size:15.5px;line-height:1.35;min-height:42px}
+.pkg .bonus{color:var(--green);font-weight:800;font-size:13px;margin-top:2px}
+.pkg .oldline{color:var(--muted);text-decoration:line-through;font-size:12.5px;font-weight:600;margin-top:8px;min-height:16px}
+.pkg .prow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:2px}
+.pkg .pr{margin-top:0;color:var(--green)}
+.discbadge{background:var(--red);color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:7px}
+.notebtn{margin-left:auto;background:#14532d;color:#86efac;border:0;font-size:11px;font-weight:900;padding:5px 10px;border-radius:99px;cursor:pointer}
+.feathead{font-size:17px;font-weight:900;margin:4px 0 2px}
+.pkgtabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none}.pkgtabs::-webkit-scrollbar{display:none}
+.pkgtab{flex:none;padding:10px 17px;border-radius:13px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:14px;color:var(--text)}
+.pkgtab.on{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border-color:transparent}
+.stickybar{position:sticky;bottom:78px;z-index:40;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:14px 0;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.stickybar .stext{flex:1;min-width:0;font-weight:800;font-size:14px}
+.stickybar .stext small{display:block;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stickybar .samt{color:var(--orange);font-size:19px;font-weight:900;white-space:nowrap}
+.stickybar .btn{flex:none;padding:12px 20px}
+/* ===== TopUp v7 ===== */
 .avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--orange);background:linear-gradient(135deg,var(--orange),var(--gold));color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
 .feats{display:flex;flex-direction:column;gap:11px}
 .whyrow{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
@@ -248,7 +267,10 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
     <div class="row" style="margin-top:13px"><button class="btn ghost sm" onclick="checkId()">✓ Check ID</button><span id="idResult" class="muted"></span></div>
   </div>
   <div class="stepcard"><h3><i>2</i> Select Package</h3>
+    <div id="gFeatured"></div>
+    <div class="pkgtabs" id="gTabs"></div>
     <div class="pkgs" id="gPkgs"><div class="spin">Loading packages…</div></div>
+    <div id="pkgNote" class="msg"></div>
     <label>Quantity</label><input id="gQty" type="number" min="1" max="10" value="1" style="max-width:120px" oninput="summary()">
   </div>
   <div class="stepcard"><h3><i>3</i> Select Payment Method</h3>
@@ -267,6 +289,11 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
     <div class="row" style="margin-top:12px"><span class="grow muted" id="sumText">Select a package</span>
     <b id="sumAmt" style="color:var(--orange);font-size:22px"></b></div>
     <button class="btn buybtn" id="orderBtn" onclick="placeOrder()">Buy Now</button>
+  </div>
+  <div class="stickybar" id="stickyBar">
+    <div class="stext" id="stickyText">↑ Select a package above</div>
+    <span class="samt" id="stickyAmt"></span>
+    <button class="btn" id="stickyBtn" onclick="stickyBuy()" style="display:none">Buy</button>
   </div>
 </section>
 
@@ -365,7 +392,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <button class="setrow" onclick="toggleTheme()"><span id="themeRowIcon">☀️</span><span class="grow" id="themeRowText">Light Mode</span><span>›</span></button>
   <button class="setrow" id="loginRow" onclick="openAuth()"><span>👤</span><span class="grow">Login / Sign Up</span><span>›</span></button>
   <button class="btn danger" id="logoutRow" style="display:none;width:100%;padding:15px;border-radius:16px;margin-top:14px" onclick="logout()">🚪 Sign Out</button>
-  <p class="muted" style="text-align:center;margin-top:20px">TopUp v6</p>
+  <p class="muted" style="text-align:center;margin-top:20px">TopUp v7</p>
 </section>
 
 <section class="view" id="v-admin">
@@ -485,7 +512,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: TopUp v6</small></p>
+  <small>Version: TopUp v7</small></p>
 </div></footer>
 
 <div class="floatbtns">
@@ -549,7 +576,7 @@ const PAY={zinipay:{label:"Automatic Payment",icon:"⚡"},wallet:{label:"Wallet 
   nagad:{label:"Nagad",icon:"📱",key:"nagad_number"},rocket:{label:"Rocket",icon:"🚀",key:"rocket_number"},
   upay:{label:"Upay",icon:"📱",key:"upay_number"}};
 let sb=null,user=null,profile=null,settings={},games=[],curGame=null,offers=[],fields=[],selOffer=null,
-  payMethod="zinipay",authMode="login",bannerTimer=null,pill="all",viewAll=false;
+  payMethod="zinipay",authMode="login",bannerTimer=null,pill="all",viewAll=false,pkgTab="main";
 if(CONFIGURED&&window.supabase)sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 function msg(id,text,type){const e=$(id);e.className="msg "+(type||"info");e.innerHTML=text}
 
@@ -701,7 +728,7 @@ async function openGame(catId){
   selOffer=null;$("gName").textContent=curGame.name;
   $("gThumb").innerHTML=thumb(curGame,"");
   $("gMsg").className="msg";$("idResult").textContent="";
-  $("gPkgs").innerHTML='<div class="spin">Loading packages…</div>';$("gFields").innerHTML="";
+  $("gPkgs").innerHTML='<div class="spin">Loading packages…</div>';$("gFields").innerHTML="";$("gFeatured").innerHTML="";$("gTabs").innerHTML="";$("pkgNote").className="msg";pkgTab="main";summary();
   if(profile?.phone)$("cPhone").value=profile.phone;
   $("gBanner").innerHTML=settings.game_banner_url
     ?'<img src="'+esc(settings.game_banner_url)+'" alt="banner" style="width:100%;height:130px;object-fit:cover;border-radius:16px;margin-top:14px">':"";
@@ -714,18 +741,80 @@ async function openGame(catId){
       if(f.options&&f.options.length)return "<div"+wide+"><label>"+esc(f.label)+'</label><select id="fld_'+esc(f.key)+'">'+
         f.options.map(o=>'<option value="'+esc(o.value??o)+'">'+esc(o.label??o)+"</option>").join("")+"</select></div>";
       return "<div"+wide+"><label>"+esc(f.label)+'</label><input id="fld_'+esc(f.key)+'" placeholder="'+esc(f.label)+'"></div>'}).join("");
-    const disc=Number(settings.discount_percent||0);
-    $("gPkgs").innerHTML=offers.length?offers.map((o,i)=>{
-      const pr=priceBdt(o),old=disc>0&&disc<100?Math.ceil(pr/(1-disc/100)):0;
-      return '<div class="pkg" id="pkg'+i+'" onclick="selPkg('+i+')">'+
-        (old?'<div class="ribbon">Discounted</div>':"")+
-        "<div><b>"+esc(o.name)+'</b></div><div class="pr">'+taka(pr)+
-        (old?'<span class="old">'+taka(old)+"</span>":"")+"</div></div>"}).join("")
-      :'<p class="muted">No packages available for this game right now.</p>';
-    summary();
+    renderPkgs();
   }catch(e){msg("gMsg","❌ "+esc(e.message),"err");$("gPkgs").innerHTML=""}
 }
-function selPkg(i){selOffer=offers[i];document.querySelectorAll(".pkg").forEach((e,j)=>e.classList.toggle("sel",j===i));summary()}
+function pkgCat(o){
+  const n=String(o.name||"").toLowerCase();
+  if(/(first|1st)[\s-]*(recharge|top[\s-]?up|purchase|bonus)/.test(n)||n.includes("first purchase"))return "first";
+  if(/weekly|monthly|pass|subscription|membership/.test(n))return "pass";
+  if(/bundle|pack|exclusive|special|combo|box|crate/.test(n))return "bundle";
+  return "main";
+}
+function pkgParts(name){
+  let clean=String(name||"").trim(),bonus="";
+  let m=clean.match(/^(\d[\d,]*)\s*\+\s*(\d[\d,]*)\s+(.+)$/);
+  if(m){bonus="+"+m[2]+" Bonus";clean=(m[1]+" "+m[3].replace(/\s*\((?:first|1st)[^)]*\)\s*$/i,"")).trim()}
+  else{m=clean.match(/\+\s*(\d[\d,]*)\s*bonus/i);
+    if(m){bonus="+"+m[1]+" Bonus";clean=clean.replace(/\s*\+\s*\d[\d,]*\s*bonus/i,"").trim()}}
+  return{name:clean,bonus};
+}
+function currencyLabel(){
+  const hay=(curGame?curGame.name+" ":"")+offers.map(o=>o.name).join(" ");
+  const map=[[/diamond/i,"💎 Diamonds"],[/\buc\b/i,"🎮 UC"],[/\bcp\b/i,"🎮 CP"],[/crystal/i,"🔮 Crystals"],
+    [/coin/i,"🪙 Coins"],[/gem/i,"💎 Gems"],[/robux/i,"🎮 Robux"],[/v-?bucks/i,"🎮 V-Bucks"],
+    [/token/i,"🪙 Tokens"],[/gold/i,"🪙 Gold"],[/point/i,"⭐ Points"]];
+  for(const[re,label]of map)if(re.test(hay))return label;
+  return "📦 Packages";
+}
+function pkgCard(o,i){
+  const disc=Number(settings.discount_percent||0),pr=priceBdt(o),
+    old=disc>0&&disc<100?Math.ceil(pr/(1-disc/100)):0,parts=pkgParts(o.name);
+  return '<div class="pkg'+(selOffer===o?" sel":"")+'" data-pkg="'+i+'" onclick="selPkg('+i+')">'+
+    '<div class="pname"><b>'+esc(parts.name)+"</b></div>"+
+    (parts.bonus?'<div class="bonus">'+esc(parts.bonus)+"</div>":"")+
+    '<div class="oldline">'+(old?taka(old):"")+"</div>"+
+    '<div class="prow"><span class="pr">'+taka(pr)+"</span>"+
+    (old?'<span class="discbadge">-'+Math.round(disc)+"%</span>":"")+
+    '<button class="notebtn" onclick="event.stopPropagation();pkgNote('+i+')">ⓘ NOTE</button></div></div>';
+}
+function featuredIdx(){
+  if(offers.length<=2)return[];
+  const byPrice=(a,b)=>priceBdt(offers[b])-priceBdt(offers[a]);
+  const special=offers.map((o,i)=>i).filter(i=>["pass","bundle"].includes(pkgCat(offers[i]))).sort(byPrice);
+  const main=offers.map((o,i)=>i).filter(i=>pkgCat(offers[i])==="main").sort(byPrice);
+  let feat=special.slice(0,3);
+  if(main.length&&feat.length<4)feat.push(main[0]);
+  if(!feat.length)feat=main.slice(0,2);
+  return feat.slice(0,4);
+}
+function renderPkgs(){
+  if(!offers.length){$("gFeatured").innerHTML="";$("gTabs").innerHTML="";
+    $("gPkgs").innerHTML='<p class="muted">No packages available for this game right now.</p>';summary();return}
+  const feat=featuredIdx();
+  $("gFeatured").innerHTML=feat.length
+    ?'<div class="feathead">⭐ Featured</div><div class="pkgs">'+feat.map(i=>pkgCard(offers[i],i)).join("")+"</div>":"";
+  const defs=[["main",currencyLabel()],["first","⚡ 1st Recharge"],["pass","🎟 Pass"],["bundle","📦 Bundle / Exclusive"]];
+  const avail=defs.filter(([k])=>offers.some(o=>pkgCat(o)===k));
+  if(!avail.some(([k])=>k===pkgTab))pkgTab=avail[0][0];
+  $("gTabs").innerHTML=avail.map(([k,label])=>
+    '<button class="pkgtab'+(k===pkgTab?" on":"")+'" onclick="setPkgTab(\''+k+'\')">'+label+"</button>").join("");
+  $("gPkgs").innerHTML=offers.map((o,i)=>pkgCat(o)===pkgTab?pkgCard(o,i):"").join("");
+  summary();
+}
+function setPkgTab(k){pkgTab=k;renderPkgs()}
+function pkgNote(i){
+  const o=offers[i],cat=pkgCat(o);
+  const extra=cat==="first"?" First-recharge bonus usually applies once per account."
+    :cat==="pass"?" Pass benefits are added to your account after delivery.":"";
+  msg("pkgNote","ⓘ <b>"+esc(o.name)+"</b> — instant delivery after payment is confirmed. Please check your Player ID carefully before buying."+extra,"info");
+}
+function selPkg(i){selOffer=offers[i];
+  document.querySelectorAll(".pkg").forEach(e=>e.classList.toggle("sel",Number(e.dataset.pkg)===i));summary()}
+function stickyBuy(){
+  if(selOffer){placeOrder();return}
+  $("gPkgs").scrollIntoView({behavior:"smooth",block:"center"});
+}
 function fieldValues(){const o={};fields.forEach(f=>o[f.key]=($("fld_"+f.key)?.value||"").trim());return o}
 async function checkId(){
   const fv=fieldValues();
@@ -757,12 +846,17 @@ function setPay(m){
 }
 function summary(){
   if(!selOffer){$("sumText").textContent="Select a package";$("sumAmt").textContent="";
-    $("orderBtn").textContent="Buy Now";return}
+    $("orderBtn").textContent="Buy Now";
+    $("stickyText").textContent="↑ Select a package above";$("stickyAmt").textContent="";
+    $("stickyBtn").style.display="none";return}
   const qty=Math.min(10,Math.max(1,Number($("gQty").value)||1));
   const total=priceBdt(selOffer)*qty;
   $("sumText").textContent=curGame.name+" — "+selOffer.name+" × "+qty+" ("+PAY[payMethod].label+")";
   $("sumAmt").textContent=taka(total);
   $("orderBtn").textContent="Buy Now · "+taka(total);
+  $("stickyText").innerHTML=esc(selOffer.name)+" × "+qty+"<small>"+esc(curGame.name)+" · "+esc(PAY[payMethod].label)+"</small>";
+  $("stickyAmt").textContent=taka(total);
+  $("stickyBtn").style.display="";$("stickyBtn").textContent="Buy";
 }
 async function placeOrder(){
   if(profile?.banned)return msg("gMsg","🚫 Your account is banned. Please contact support.","err");
