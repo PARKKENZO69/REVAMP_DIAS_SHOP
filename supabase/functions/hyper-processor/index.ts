@@ -60,7 +60,7 @@ async function caller(req: Request) {
   if (!tok) return { user: null, admin: false };
   const { data } = await db.auth.getUser(tok);
   if (!data?.user) return { user: null, admin: false };
-  const { data: p } = await db.from("profiles").select("is_admin,wallet_balance,banned,reseller_until,full_name").eq("id", data.user.id).single();
+  const { data: p } = await db.from("profiles").select("is_admin,wallet_balance,banned,reseller_until,full_name,referral_code,referred_by,referral_rewarded,points,last_spin_at").eq("id", data.user.id).single();
   return { user: data.user, admin: !!p?.is_admin, profile: p };
 }
 
@@ -113,6 +113,42 @@ async function creditRefund(o: any) {
   return true;
 }
 
+
+// ---- v11: flash sale + loyalty points + referral reward ----
+function flashInfo(s: any) {
+  const pct = Math.min(90, Math.max(0, Number(s.flash_sale_percent) || 0));
+  const ends = s.flash_sale_ends_at ? new Date(s.flash_sale_ends_at).getTime() : 0;
+  const active = s.flash_sale_enabled === true && pct > 0 && (!ends || ends > Date.now());
+  return { active, pct, ends };
+}
+// Called whenever an order reaches completed (place/sync/reconcile).
+// Points + referral reward are each claimed atomically, so they pay once only.
+async function onOrderCompleted(o: any) {
+  try {
+    if (!o?.user_id || o.status !== "completed") return;
+    const s = await settings();
+    const pct = Math.max(0, Number(s.points_percent ?? 1));
+    if (pct > 0) {
+      const pts = Math.floor(Number(o.amount_bdt || 0) * pct / 100);
+      const { data: claimed } = await db.from("orders").update({ points_awarded: true })
+        .eq("id", o.id).eq("points_awarded", false).select().single();
+      if (claimed && pts > 0) await db.rpc("add_points", { p_user: o.user_id, p_points: pts });
+    }
+    const reward = Math.round(Number(s.referral_reward) || 0);
+    const minOrder = Math.max(0, Number(s.referral_min_order) || 0);
+    if (reward > 0 && Number(o.amount_bdt || 0) >= minOrder) {
+      const { data: buyer } = await db.from("profiles")
+        .select("referred_by,referral_rewarded").eq("id", o.user_id).single();
+      if (buyer?.referred_by && !buyer.referral_rewarded) {
+        const { data: claimed } = await db.from("profiles").update({ referral_rewarded: true })
+          .eq("id", o.user_id).eq("referral_rewarded", false).not("referred_by", "is", null)
+          .select().single();
+        if (claimed) await db.rpc("refund_wallet", { p_user: buyer.referred_by, p_amount: reward });
+      }
+    }
+  } catch (e) { /* rewards never block order flow; next sync retries */ }
+}
+
 // Place the AjkerAPI order for an already-paid order row. Guarded + idempotent.
 async function placeOrder(orderId: string) {
   const { data: o } = await db.from("orders").select("*").eq("id", orderId).single();
@@ -136,6 +172,7 @@ async function placeOrder(orderId: string) {
       status: st === "pending" ? "processing" : st, api_response: data, updated_at: new Date().toISOString() })
       .eq("id", o.id).select().single();
     if (st === "refunded") await creditRefund(upd);
+    if (st === "completed" && upd) await onOrderCompleted(upd);
     return json({ ok: true, order: upd });
   }
   if (data?.ok) { // ok but unknown shape: keep processing, auto-sync will resolve; do not refund
@@ -267,7 +304,7 @@ Deno.serve(async (req) => {
       return json({ ok: true, note: "Nothing to verify" });
     }
     // Public read actions skip the auth lookup (faster); everything else verifies the caller.
-    const me = ["catalog", "offers", "validate", "validate_coupon"].includes(b.action)
+    const me = ["catalog", "offers", "validate", "validate_coupon", "recent_orders"].includes(b.action)
       ? { user: null, admin: false, profile: null } : await caller(req);
     if (b.action === "verify_gateway") {
       if (!ZINI_KEY) return json({ ok: false, error: "ZINIPAY_API_KEY secret not set" }, 500);
@@ -387,7 +424,11 @@ Deno.serve(async (req) => {
       const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
       const coupon = await couponDiscount(s, b.coupon_code, subtotal);
       if (coupon.error) return json({ ok: false, error: coupon.error }, 400);
-      const discount = coupon.discount || 0;
+      // Flash sale vs coupon: whichever discount is bigger wins (no stacking).
+      const flash = flashInfo(s);
+      const flashDiscount = flash.active ? Math.floor(subtotal * flash.pct / 100) : 0;
+      const useFlash = flashDiscount > (coupon.discount || 0);
+      const discount = useFlash ? flashDiscount : (coupon.discount || 0);
       const amount = subtotal - discount; // group total actually payable
       const minOrder = Number(s.min_order ?? 10), maxOrder = Number(s.max_order ?? 50000);
       if (minOrder > 0 && amount < minOrder)
@@ -413,7 +454,7 @@ Deno.serve(async (req) => {
         offer_id: l.offer.offer_id, offer_name: l.offer.name, fields: b.fields, quantity: l.qty,
         price_usd: l.offer.price_usd, amount_bdt: l.lineTotal - shares[i], payment_method: method,
         payment_state: "payment_pending", status: "pending_payment", group_id: groupId,
-        coupon_code: coupon.code || null, discount_bdt: shares[i],
+        coupon_code: useFlash ? null : (coupon.code || null), discount_bdt: shares[i],
         // TrxID unique per row: only the leader row carries it, group shares sender.
         trxid: i === 0 && !["wallet", "zinipay"].includes(method) ? String(b.trxid).trim() : null,
         sender_number: ["wallet", "zinipay"].includes(method) ? "" : String(b.sender_number).slice(0, 20) }));
@@ -424,11 +465,11 @@ Deno.serve(async (req) => {
       const failGroup = async () => {
         await db.from("orders").update({ status: "failed", payment_state: "rejected" }).eq("group_id", groupId);
       };
-      if (coupon.code) { // consume one use per group, atomically (max_uses race-safe)
+      if (coupon.code && !useFlash) { // consume one use per group, atomically (max_uses race-safe)
         const { data: used } = await db.rpc("use_coupon", { p_code: coupon.code });
         if (!used) { await failGroup(); return json({ ok: false, error: "This coupon is no longer available", order_id: order.id }, 400); }
       }
-      const summary = { group_id: groupId, subtotal, discount, total: amount, coupon_code: coupon.code || null };
+      const summary = { group_id: groupId, subtotal, discount, total: amount, coupon_code: useFlash ? null : (coupon.code || null), flash_discount: useFlash ? flashDiscount : 0, discount_type: useFlash ? "flash" : (coupon.code ? "coupon" : null) };
       if (method === "zinipay") {
         try {
           const inv = await ziniInvoice(amount, String(b.customer_name || ""), me.user?.email || "",
@@ -456,6 +497,91 @@ Deno.serve(async (req) => {
       const anyOk = results.some((r: any) => r.ok);
       return json({ ok: anyOk, order, orders: results, ...summary,
         error: anyOk ? undefined : (results[0]?.error || "Order failed") }, anyOk ? 200 : 502);
+    }
+
+    if (b.action === "recent_orders") { // public, masked live-order feed
+      const { data: rows } = await db.from("orders")
+        .select("customer_name,category_name,offer_name,created_at")
+        .eq("status", "completed").order("created_at", { ascending: false }).limit(10);
+      const list = (rows || []).map((o: any) => ({
+        name: (String(o.customer_name || "").trim().split(/\s+/)[0] || "A gamer").slice(0, 20),
+        game: o.category_name, package: o.offer_name,
+        minutes_ago: Math.max(0, Math.floor((Date.now() - new Date(o.created_at).getTime()) / 60000)) }));
+      return json({ ok: true, orders: list });
+    }
+    if (b.action === "apply_referral") {
+      if (!me.user) return json({ ok: false, error: "Login required" }, 401);
+      const code = String(b.code || "").trim().toUpperCase();
+      if (!code) return json({ ok: false, error: "Referral code required" }, 400);
+      if (me.profile?.referred_by) return json({ ok: true, note: "already referred" });
+      const { data: ref } = await db.from("profiles").select("id").eq("referral_code", code).maybeSingle();
+      if (!ref) return json({ ok: false, error: "Invalid referral code" }, 400);
+      if (ref.id === me.user.id) return json({ ok: false, error: "You cannot refer yourself" }, 400);
+      const { data: claimed } = await db.from("profiles").update({ referred_by: ref.id })
+        .eq("id", me.user.id).is("referred_by", null).select().single();
+      return json({ ok: true, applied: !!claimed });
+    }
+    if (b.action === "referral_stats") {
+      if (!me.user) return json({ ok: false, error: "Login required" }, 401);
+      let code = me.profile?.referral_code || "";
+      for (let i = 0; !code && i < 5; i++) {
+        const cand = "RD" + Math.random().toString(36).slice(2, 8).toUpperCase();
+        const { data: upd, error } = await db.from("profiles").update({ referral_code: cand })
+          .eq("id", me.user.id).is("referral_code", null).select().single();
+        if (!error && upd) code = cand;
+        else { const { data: cur } = await db.from("profiles").select("referral_code").eq("id", me.user.id).single(); code = cur?.referral_code || ""; }
+      }
+      const { count } = await db.from("profiles").select("id", { count: "exact", head: true }).eq("referred_by", me.user.id);
+      const s = await settings();
+      return json({ ok: true, code, referrals: count || 0,
+        reward: Math.round(Number(s.referral_reward) || 0),
+        points: Number(me.profile?.points || 0) });
+    }
+    if (b.action === "redeem_points") {
+      if (!me.user) return json({ ok: false, error: "Login required" }, 401);
+      if (me.profile?.banned) return json({ ok: false, error: "Your account is banned." }, 403);
+      const s = await settings();
+      const per100 = Math.max(0, Number(s.points_value ?? 10));
+      if (!(per100 > 0)) return json({ ok: false, error: "Points redemption is off" }, 400);
+      const want = Math.floor((Number(b.points) || 0) / 100) * 100;
+      if (want < 100) return json({ ok: false, error: "Minimum redeem is 100 points" }, 400);
+      const { data: done } = await db.rpc("redeem_points", { p_user: me.user.id, p_points: want });
+      if (!done) return json({ ok: false, error: "Not enough points" }, 400);
+      const amount = Math.floor(want / 100) * per100;
+      await db.rpc("refund_wallet", { p_user: me.user.id, p_amount: amount });
+      return json({ ok: true, points_used: want, amount });
+    }
+    if (b.action === "spin_wheel") {
+      if (!me.user) return json({ ok: false, error: "Login required" }, 401);
+      if (me.profile?.banned) return json({ ok: false, error: "Your account is banned." }, 403);
+      const s = await settings();
+      if (s.spin_enabled === false) return json({ ok: false, error: "Spin wheel is off" }, 400);
+      const { data: claimed } = await db.rpc("claim_spin", { p_user: me.user.id });
+      if (!claimed) return json({ ok: false, error: "You already spun today — come back after 24 hours!" }, 400);
+      // 8 segments, must match the wheel UI order.
+      const prizes = [
+        { type: "coupon", value: 10, label: "10% OFF Coupon", weight: 8 },
+        { type: "wallet", value: 5, label: "৳5 Wallet", weight: 20 },
+        { type: "points", value: 50, label: "50 Points", weight: 22 },
+        { type: "none", value: 0, label: "Try Again", weight: 25 },
+        { type: "wallet", value: 10, label: "৳10 Wallet", weight: 10 },
+        { type: "coupon", value: 5, label: "5% OFF Coupon", weight: 12 },
+        { type: "points", value: 100, label: "100 Points", weight: 2 },
+        { type: "wallet", value: 50, label: "৳50 Wallet", weight: 1 }];
+      const totalW = prizes.reduce((a, x) => a + x.weight, 0);
+      let roll = Math.random() * totalW, idx = 0;
+      for (let i = 0; i < prizes.length; i++) { roll -= prizes[i].weight; if (roll <= 0) { idx = i; break; } }
+      const prize = prizes[idx];
+      let code = "";
+      if (prize.type === "wallet") await db.rpc("refund_wallet", { p_user: me.user.id, p_amount: prize.value });
+      else if (prize.type === "points") await db.rpc("add_points", { p_user: me.user.id, p_points: prize.value });
+      else if (prize.type === "coupon") {
+        code = "SPIN-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+        await db.from("coupons").insert({ code, discount_type: "percent", discount_value: prize.value,
+          min_order: 0, max_uses: 1, active: true,
+          expires_at: new Date(Date.now() + 7 * 86400000).toISOString() });
+      }
+      return json({ ok: true, segment: idx, prize: { type: prize.type, value: prize.value, label: prize.label }, code });
     }
     if (b.action === "buy_reseller") {
       if (!me.user) return json({ ok: false, error: "Login required" }, 401);
@@ -561,6 +687,7 @@ Deno.serve(async (req) => {
           await db.from("orders").update({ api_status: String(found.status || ""), status: st, updated_at: new Date().toISOString() }).eq("id", o.id);
           synced++;
           if (st === "refunded" && await creditRefund(o)) credited++;
+          if (st === "completed") await onOrderCompleted({ ...o, status: "completed" });
         } catch (e) { /* next run retries */ }
       }
       // Reconcile past mistakes: failed/refunded order whose provider response
@@ -581,6 +708,7 @@ Deno.serve(async (req) => {
           if (!paid) { // balance too low: keep completed (delivered) but flag for admin
             await db.from("orders").update({ payment_state: "refunded" }).eq("id", o.id);
           }
+          await onOrderCompleted({ ...claimed, status: "completed" });
           credited++;
         } catch (e) { /* next run retries */ }
       }
@@ -600,6 +728,7 @@ Deno.serve(async (req) => {
         await db.from("orders").update({ api_status: String(found.status || ""), status: st, updated_at: new Date().toISOString() }).eq("id", o.id);
         let credited = false;
         if (st === "refunded") credited = await creditRefund(o);
+        if (st === "completed") await onOrderCompleted({ ...o, status: "completed" });
         return json({ ok: true, status: st, wallet_credited: credited });
       }
       return json({ ok: true, status: o.status, note: "Not in provider list yet" });

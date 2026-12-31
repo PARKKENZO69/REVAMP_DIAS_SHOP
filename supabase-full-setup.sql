@@ -1,4 +1,4 @@
--- Revamp Dias Shop (TopUp v10) — ONE total setup SQL (all old + new features).
+-- Revamp Dias Shop (TopUp v11) — ONE total setup SQL (all old + new features).
 -- Safe to re-run; never wipes data or overwrites admin settings.
 create extension if not exists pgcrypto;
 
@@ -344,3 +344,43 @@ alter table public.profiles add column if not exists reseller_until timestamptz;
 update public.settings
 set value='{"reseller_fee":0,"reseller_markup_percent":3}'::jsonb || value
 where key='shop';
+
+-- v11: flash sale, referral, loyalty points, spin wheel (re-runnable).
+alter table public.profiles add column if not exists referral_code text;
+create unique index if not exists profiles_referral_code_idx
+  on public.profiles(referral_code) where referral_code is not null;
+alter table public.profiles add column if not exists referred_by uuid references public.profiles(id) on delete set null;
+alter table public.profiles add column if not exists referral_rewarded boolean not null default false;
+alter table public.profiles add column if not exists points int not null default 0 check(points>=0);
+alter table public.profiles add column if not exists last_spin_at timestamptz;
+alter table public.orders add column if not exists points_awarded boolean not null default false;
+update public.settings set value='{"flash_sale_enabled":false,"flash_sale_percent":0,"flash_sale_ends_at":"","flash_sale_title":"Flash Sale","referral_reward":0,"referral_min_order":0,"points_percent":1,"points_value":10,"spin_enabled":true,"low_balance_alert":500,"page_faq":""}'::jsonb || value
+where key='shop';
+
+-- RPCs used ONLY by the Edge Function (service role): atomic points/spin.
+create or replace function public.add_points(p_user uuid, p_points int) returns void
+language plpgsql security definer set search_path=public as $$
+begin
+  update public.profiles set points=points+greatest(p_points,0) where id=p_user;
+end $$;
+create or replace function public.redeem_points(p_user uuid, p_points int) returns boolean
+language plpgsql security definer set search_path=public as $$
+begin
+  update public.profiles set points=points-p_points
+    where id=p_user and p_points>0 and points>=p_points and not banned;
+  return found;
+end $$;
+create or replace function public.claim_spin(p_user uuid) returns boolean
+language plpgsql security definer set search_path=public as $$
+begin
+  update public.profiles set last_spin_at=now()
+    where id=p_user and not banned
+      and (last_spin_at is null or last_spin_at < now() - interval '24 hours');
+  return found;
+end $$;
+revoke all on function public.add_points(uuid,int) from public,anon,authenticated;
+revoke all on function public.redeem_points(uuid,int) from public,anon,authenticated;
+revoke all on function public.claim_spin(uuid) from public,anon,authenticated;
+grant execute on function public.add_points(uuid,int) to service_role;
+grant execute on function public.redeem_points(uuid,int) to service_role;
+grant execute on function public.claim_spin(uuid) to service_role;
