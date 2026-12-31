@@ -117,7 +117,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .badge.banned{background:#450a0a;color:#fca5a5}.badge.active{background:#14532d;color:#86efac}
 .setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;font-weight:800}
 
-/* ===== TopUp v5.1 ===== */
+/* ===== TopUp v6 ===== */
 .avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--orange);background:linear-gradient(135deg,var(--orange),var(--gold));color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
 .feats{display:flex;flex-direction:column;gap:11px}
 .whyrow{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
@@ -216,17 +216,17 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   </div>
   <h2 class="sec">Why Choose <span id="whyName">Revampdias</span>?</h2>
   <div class="feats">
-    <div class="whyrow"><div class="wic">⚡</div><div><b>Instant Delivery</b><p>Payment confirm holei top-up automatic chole jay, beshir bhag order koyek minute-e done.</p></div></div>
-    <div class="whyrow"><div class="wic">🛡️</div><div><b>Safe &amp; Secure</b><p>Official top-up only. Prottek payment verify kore tarpor-i delivery hoy.</p></div></div>
-    <div class="whyrow"><div class="wic">🏷️</div><div><b>Best Price</b><p>Kom dame package, majhe majhe discount offer-o thake.</p></div></div>
-    <div class="whyrow"><div class="wic">🎧</div><div><b>24/7 Support</b><p>Kono problem hole WhatsApp ba Facebook-e message dao, help peye jaba.</p></div></div>
+    <div class="whyrow"><div class="wic">⚡</div><div><b>Instant Delivery</b><p>Once payment is confirmed, your top-up is sent automatically — most orders are done within a few minutes.</p></div></div>
+    <div class="whyrow"><div class="wic">🛡️</div><div><b>Safe &amp; Secure</b><p>Official top-up only. Every payment is verified before delivery.</p></div></div>
+    <div class="whyrow"><div class="wic">🏷️</div><div><b>Best Price</b><p>Low-priced packages, with discount offers from time to time.</p></div></div>
+    <div class="whyrow"><div class="wic">🎧</div><div><b>24/7 Support</b><p>If you face any problem, message us on WhatsApp or Facebook and we will help you.</p></div></div>
   </div>
   <h2 class="sec">How To Top Up</h2>
   <div class="steps">
-    <div class="step"><i>1</i><b>Select a Game</b><p>List theke tomar game-ta choose koro.</p></div>
-    <div class="step"><i>2</i><b>Pick a Package</b><p>Diamond / UC / CP package select koro.</p></div>
-    <div class="step"><i>3</i><b>Enter Player ID</b><p>Player ID diye Check ID chap diye name verify koro.</p></div>
-    <div class="step"><i>4</i><b>Pay &amp; Done</b><p>bKash/Nagad/Rocket/Upay ba Wallet-e pay koro, top-up done!</p></div>
+    <div class="step"><i>1</i><b>Select a Game</b><p>Choose your game from the list.</p></div>
+    <div class="step"><i>2</i><b>Pick a Package</b><p>Select a Diamond / UC / CP package.</p></div>
+    <div class="step"><i>3</i><b>Enter Player ID</b><p>Enter your Player ID and tap Check ID to verify your name.</p></div>
+    <div class="step"><i>4</i><b>Pay &amp; Done</b><p>Pay with bKash/Nagad/Rocket/Upay or Wallet — top-up done!</p></div>
   </div>
   <h2 class="sec" id="reviewsAnchor">What Gamers Say
     <button class="va" onclick="openReview()">✍️ Write a Review</button></h2>
@@ -261,10 +261,10 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
         <div><label>TrxID</label><input id="cTrxid" placeholder="e.g. 9HX7K2LMNP"></div>
       </div>
     </div>
-    <label>Your Phone (order tracking-er jonno)</label><input id="cPhone" placeholder="01XXXXXXXXX">
+    <label>Your Phone (for order tracking)</label><input id="cPhone" placeholder="01XXXXXXXXX">
   </div>
   <div class="stepcard"><h3><i>4</i> Order Summary</h3>
-    <div class="row" style="margin-top:12px"><span class="grow muted" id="sumText">Package select koro</span>
+    <div class="row" style="margin-top:12px"><span class="grow muted" id="sumText">Select a package</span>
     <b id="sumAmt" style="color:var(--orange);font-size:22px"></b></div>
     <button class="btn buybtn" id="orderBtn" onclick="placeOrder()">Buy Now</button>
   </div>
@@ -304,7 +304,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
     <button class="btn paybig" id="wPayBtn" onclick="walletGateway()">⚡ Pay ৳0</button>
     <p class="secnote">🔒 Secured automated payment · bKash / Nagad / Rocket / Upay</p>
     <details class="manualbox">
-      <summary>Manual payment diye add koro (Send Money + TrxID)</summary>
+      <summary>Add via manual payment (Send Money + TrxID)</summary>
       <p class="muted" id="topupNumbers" style="margin-top:9px"></p>
       <div class="fgrid">
         <div><label>Method</label><select id="wMethod">
@@ -330,7 +330,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <h2 class="sec">📦 Track Your Order</h2>
   <div class="panel">
     <div id="tMsg" class="msg"></div>
-    <label>Order ID</label><input id="tId" placeholder="Order ID paste koro">
+    <label>Order ID</label><input id="tId" placeholder="Paste your Order ID">
     <label>Phone Number</label><input id="tPhone" placeholder="01XXXXXXXXX">
     <button class="btn" style="width:100%;margin-top:16px;padding:14px" onclick="track()">🔍 Track Order</button>
     <div id="tResult" style="margin-top:14px"></div>
@@ -343,20 +343,20 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <div class="panel" style="text-align:center">
     <div class="accava" id="accAva">👤</div>
     <h3 id="accName" style="font-size:19px">Guest</h3>
-    <p class="muted" id="accEmail">Login kora nai</p>
+    <p class="muted" id="accEmail">Not logged in</p>
     <p class="muted" id="accSince"></p>
     <div class="stats" style="margin-top:16px;text-align:left">
       <div class="stat"><span class="muted">🧾 Total Orders</span><b id="accOrders">0</b></div>
       <div class="stat"><span class="muted">💸 Total Spent</span><b id="accSpent">৳0</b></div>
     </div>
   </div>
-  <button class="accmenu" onclick="show('wallet')"><span class="aic">👛</span><span class="grow"><b>My Wallet</b><small>Balance dekho, taka add koro</small></span><span>›</span></button>
-  <button class="accmenu" onclick="show('orders')"><span class="aic">🧾</span><span class="grow"><b>My Orders</b><small>Sob order ar status</small></span><span>›</span></button>
-  <button class="accmenu" onclick="show('track')"><span class="aic">📦</span><span class="grow"><b>Track Order</b><small>Order ID diye status check</small></span><span>›</span></button>
+  <button class="accmenu" onclick="show('wallet')"><span class="aic">👛</span><span class="grow"><b>My Wallet</b><small>View balance, add money</small></span><span>›</span></button>
+  <button class="accmenu" onclick="show('orders')"><span class="aic">🧾</span><span class="grow"><b>My Orders</b><small>All your orders and their status</small></span><span>›</span></button>
+  <button class="accmenu" onclick="show('track')"><span class="aic">📦</span><span class="grow"><b>Track Order</b><small>Check status with your Order ID</small></span><span>›</span></button>
   <button class="accmenu" onclick="document.getElementById('accPhone').focus()"><span class="aic">⚙️</span><span class="grow"><b>Settings</b><small>Phone number, dark/light mode</small></span><span>›</span></button>
   <button class="accmenu" id="adminRow" style="display:none" onclick="show('admin')"><span class="aic">👑</span><span class="grow"><b>Admin Panel</b><small>Shop control — owner only</small></span><span>›</span></button>
   <div class="panel">
-    <p class="muted" id="setInfo">Login kora nai.</p>
+    <p class="muted" id="setInfo">Not logged in.</p>
     <label>Phone</label>
     <div class="row"><input id="accPhone" class="grow" placeholder="01XXXXXXXXX">
     <button class="btn sm" onclick="savePhone()">Save</button></div>
@@ -365,7 +365,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <button class="setrow" onclick="toggleTheme()"><span id="themeRowIcon">☀️</span><span class="grow" id="themeRowText">Light Mode</span><span>›</span></button>
   <button class="setrow" id="loginRow" onclick="openAuth()"><span>👤</span><span class="grow">Login / Sign Up</span><span>›</span></button>
   <button class="btn danger" id="logoutRow" style="display:none;width:100%;padding:15px;border-radius:16px;margin-top:14px" onclick="logout()">🚪 Sign Out</button>
-  <p class="muted" style="text-align:center;margin-top:20px">TopUp v5.1</p>
+  <p class="muted" style="text-align:center;margin-top:20px">TopUp v6</p>
 </section>
 
 <section class="view" id="v-admin">
@@ -390,14 +390,14 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
 
   <div class="adsec" id="adsec-banners"><div class="panel">
     <h3>🖼️ Homepage Banners</h3>
-    <p class="muted" style="margin-top:6px">Photo upload koro (recommended 1200×450) ba niche URL bosao. Proti line-e ekta banner, homepage-e auto-slide hobe.</p>
+    <p class="muted" style="margin-top:6px">Upload a photo (recommended 1200×450) or paste a URL below. One banner per line; they auto-slide on the homepage.</p>
     <label>Banner Photo Upload</label>
     <div class="row"><input type="file" id="bannerFile" accept="image/*" class="grow">
     <button class="btn sm" onclick="uploadImage('bannerFile','banner')">⬆ Upload</button></div>
     <div id="adBannerList"></div>
-    <label>Banner Images (proti line-e ekta URL)</label><textarea id="sBanners" rows="3"></textarea>
+    <label>Banner Images (one URL per line)</label><textarea id="sBanners" rows="3"></textarea>
     <h3 style="margin-top:22px">🎮 Game Page Banner</h3>
-    <p class="muted" style="margin-top:6px">Game page-er upore dekhabe (recommended 1200×300).</p>
+    <p class="muted" style="margin-top:6px">Shown at the top of the game page (recommended 1200×300).</p>
     <div class="row" style="margin-top:10px"><input type="file" id="gBannerFile" accept="image/*" class="grow">
     <button class="btn sm" onclick="uploadImage('gBannerFile','game')">⬆ Upload</button></div>
     <label>Game Banner URL</label><input id="sGameBanner" placeholder="https://…/banner.jpg">
@@ -406,7 +406,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
 
   <div class="adsec" id="adsec-payments"><div class="panel">
     <h3>📱 Payment Numbers (Personal)</h3>
-    <p class="muted" style="margin-top:6px">Customer-ra ei number-e Send Money korbe. Number na bosale oi method cholbe na.</p>
+    <p class="muted" style="margin-top:6px">Customers will Send Money to these numbers. A method will not work if its number is not set.</p>
     <div class="fgrid">
       <div><label>bKash Number</label><input id="sBkash" placeholder="01XXXXXXXXX"></div>
       <div><label>Nagad Number</label><input id="sNagad" placeholder="01XXXXXXXXX"></div>
@@ -416,7 +416,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
     <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="sZinipay" style="width:auto"> ⚡ Automatic Payment (ZiniPay) ON</label>
     <button class="btn" style="margin-top:14px" onclick="saveSettings()">Save Numbers</button>
     <h3 style="margin-top:24px">⏳ Pending Manual Orders</h3>
-    <p class="muted">Payment verify kore Approve dao — approve korlei top-up automatic jabe.</p>
+    <p class="muted">Verify the payment, then Approve — the top-up is sent automatically on approval.</p>
     <div id="adPending" style="overflow-x:auto"></div>
     <h3 style="margin-top:22px">👛 Wallet Top-Up Requests</h3><div id="adReqs" style="overflow-x:auto"></div>
   </div></div>
@@ -434,7 +434,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
 
   <div class="adsec" id="adsec-reviews"><div class="panel">
     <h3>⭐ Reviews Monitor</h3>
-    <p class="muted" style="margin-top:6px">Hide korle review website-e dekhabe na.</p>
+    <p class="muted" style="margin-top:6px">Hidden reviews will not appear on the website.</p>
     <div id="adReviews" style="margin-top:8px"></div>
   </div></div>
 
@@ -443,12 +443,12 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
     <div class="stats" id="adRevenue" style="margin-top:12px"></div>
     <div class="fgrid">
       <div><label>Markup % (profit)</label><input id="sMarkup" type="number" step="0.1"></div>
-      <div><label>Rate (1 rakho — API dam takay-i ashe)</label><input id="sRate" type="number" step="0.01"></div>
-      <div><label>Discount % (kete deya dam dekhabe)</label><input id="sDiscount" type="number" step="1" min="0" max="90"></div>
+      <div><label>Rate (keep 1 — API prices are already in BDT)</label><input id="sRate" type="number" step="0.01"></div>
+      <div><label>Discount % (shows a crossed-out price)</label><input id="sDiscount" type="number" step="1" min="0" max="90"></div>
       <div><label>Min Order (৳)</label><input id="sMin" type="number" step="1" min="0"></div>
       <div><label>Max Order (৳)</label><input id="sMax" type="number" step="1" min="0"></div>
     </div>
-    <p class="muted" style="margin-top:10px">Package dam = API dam × Rate × (1 + Markup%). Rate 1 mane API-r takar dam-er upore shudhu markup profit jog hobe.</p>
+    <p class="muted" style="margin-top:10px">Package price = API price × Rate × (1 + Markup%). With Rate 1, only the markup profit is added on top of the API price in BDT.</p>
     <button class="btn" style="margin-top:14px" onclick="saveSettings()">Save Fees</button>
   </div></div>
 
@@ -462,7 +462,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
     <label>Notice Bar Text</label><input id="sNotice">
     <label>WhatsApp Link</label><input id="sWa" placeholder="https://wa.me/8801…">
     <label>Facebook Link</label><input id="sFb" placeholder="https://facebook.com/…">
-    <label>Hidden Game Category IDs (comma diye alada)</label><textarea id="sHidden" rows="2"></textarea>
+    <label>Hidden Game Category IDs (comma-separated)</label><textarea id="sHidden" rows="2"></textarea>
     <label>Custom Price Override JSON — {"category_id|offer_id": 150} (BDT)</label><textarea id="sOverrides" rows="2"></textarea>
     <label>About Page Text</label><textarea id="sAbout" rows="3"></textarea>
     <label>Terms Page Text</label><textarea id="sTerms" rows="3"></textarea>
@@ -485,7 +485,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: TopUp v5.1</small></p>
+  <small>Version: TopUp v6</small></p>
 </div></footer>
 
 <div class="floatbtns">
@@ -502,9 +502,9 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
 
 <div class="modal" id="authModal"><div class="mbox">
   <h3 style="font-size:19px">Welcome 👋</h3>
-  <p class="muted" style="margin:5px 0 14px">Login kore wallet diye instant top-up koro.</p>
+  <p class="muted" style="margin:5px 0 14px">Log in and top up instantly with your wallet.</p>
   <button class="gbtn" onclick="googleLogin()">🇬&nbsp; Continue with Google</button>
-  <div class="or">or email diye</div>
+  <div class="or">or with email</div>
   <div class="tabs"><button id="tabLogin" class="sel" onclick="authTab('login')">Login</button>
   <button id="tabSignup" onclick="authTab('signup')">Sign Up</button></div>
   <div id="authMsg" class="msg"></div>
@@ -521,7 +521,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <label>Rating</label>
   <select id="revStars"><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option>
   <option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select>
-  <label>Review</label><textarea id="revText" rows="4" placeholder="Top-up experience kemon chilo?"></textarea>
+  <label>Review</label><textarea id="revText" rows="4" placeholder="How was your top-up experience?"></textarea>
   <button class="btn" style="width:100%;margin-top:16px;padding:14px" onclick="submitReview()">Submit Review</button>
   <button class="btn ghost" style="width:100%;margin-top:9px" onclick="document.getElementById('reviewModal').classList.remove('on')">Close</button>
 </div></div>
@@ -532,12 +532,12 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <button class="btn ghost" style="width:100%;margin-top:16px" onclick="document.getElementById('pageModal').classList.remove('on')">Close</button>
 </div></div>
 <script>
-/* ================= CONFIG — ekhane tomar Supabase info bosao =================
-   Supabase Dashboard -> Project Settings -> API theke copy koro.
+/* ================= CONFIG — put your Supabase info here =================
+   Copy it from Supabase Dashboard -> Project Settings -> API.
    SUPABASE_URL      = Project URL (https://xxxx.supabase.co)
-   SUPABASE_ANON_KEY = anon / publishable key (eta public, safe)
-   ⚠️ AjkerAPI secret key ekhane KOKHONO bosabe na — ota shudhu
-      Supabase Edge Function secret (AJKER_API_KEY) e thakbe.            */
+   SUPABASE_ANON_KEY = anon / publishable key (this is public, safe)
+   ⚠️ NEVER put the AjkerAPI secret key here — it belongs only in the
+      Supabase Edge Function secret (AJKER_API_KEY).            */
 const SUPABASE_URL = "https://sqemcbgodgxnjwaeawjp.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_6CsQ-frVmEvvCWuooUeiyA_0d1Z2jxG";
 /* ======================================================================== */
@@ -628,7 +628,7 @@ async function loadSettings(){
 function renderBanner(){
   const imgs=(settings.banner_images||[]).filter(Boolean),b=$("banner");
   clearInterval(bannerTimer);
-  if(!imgs.length){b.innerHTML='<div class="btext"><h1>🎮 '+esc(settings.shop_name)+'</h1><p>Free Fire, PUBG, Mobile Legends shoho sob game-er top-up — instant delivery, bKash/Nagad payment.</p></div>';return}
+  if(!imgs.length){b.innerHTML='<div class="btext"><h1>🎮 '+esc(settings.shop_name)+'</h1><p>Top up Free Fire, PUBG, Mobile Legends and all your favourite games — instant delivery, bKash/Nagad payment.</p></div>';return}
   let i=0;const draw=()=>{b.innerHTML='<img src="'+esc(imgs[i])+'" alt="banner"><div class="dots">'+imgs.map((_,j)=>'<span class="'+(j===i?"on":"")+'"></span>').join("")+"</div>"};
   draw();if(imgs.length>1)bannerTimer=setInterval(()=>{i=(i+1)%imgs.length;draw()},4000);
 }
@@ -636,9 +636,9 @@ function openPage(p){
   const titles={about:"About Us",support:"Support",terms:"Terms & Conditions",privacy:"Privacy Policy"};
   const fallback={
     about:"Fast & safe game top-up in Bangladesh. Instant delivery, wallet & manual payment.",
-    support:"Problem hole WhatsApp / Facebook-e message dao.\n"+[settings.whatsapp,settings.facebook].filter(Boolean).join("\n"),
-    terms:"1. Vul Player ID dile delivery hole refund possible na — order-er age Check ID diye name miliye nao.\n2. Payment verify holei top-up process hoy.\n3. Provider problem hole wallet payment auto-refund hobe.",
-    privacy:"Tomar phone/email shudhu order ar support-er jonno use hoy. Karo sathe share kora hoy na."};
+    support:"If you have a problem, message us on WhatsApp / Facebook.\n"+[settings.whatsapp,settings.facebook].filter(Boolean).join("\n"),
+    terms:"1. If you enter a wrong Player ID and delivery is completed, no refund is possible — verify your name with Check ID before ordering.\n2. Top-ups are processed once payment is verified.\n3. If there is a provider problem, wallet payments are auto-refunded.",
+    privacy:"Your phone/email is used only for orders and support. It is never shared with anyone."};
   $("pageTitle").textContent=titles[p]||p;
   $("pageBody").textContent=settings["page_"+p]||fallback[p]||"";
   $("pageModal").classList.add("on");
@@ -672,7 +672,7 @@ function renderGames(){
   $("mlSection").style.display=showML?"block":"none";
   $("otherSection").style.display=showOther?"block":"none";
   if(showML)$("mlGames").innerHTML=ml.length?ml.map(mlCard).join("")
-    :'<p class="muted">Mobile Legends package ekhon nai.</p>';
+    :'<p class="muted">No Mobile Legends packages available right now.</p>';
   if(showOther){
     let rows=q?list:other;
     if(!q&&pill==="all"&&!viewAll){
@@ -684,15 +684,15 @@ function renderGames(){
     $("viewAllBtn").textContent=viewAll?"Show less ↑":"View all →";
     $("viewAllBtn").style.display=q?"none":"block";
     $("games").innerHTML=rows.length?rows.map(mlCard).join("")
-      :'<p class="muted">Kono game pawa jayni.</p>';
+      :'<p class="muted">No games found.</p>';
   }
 }
 async function loadGames(){
-  if(!sb){$("mlGames").innerHTML="";$("games").innerHTML='<p class="muted">Setup pending — Supabase config bosale sob game asbe.</p>';return}
+  if(!sb){$("mlGames").innerHTML="";$("games").innerHTML='<p class="muted">Setup pending — all games will appear once the Supabase config is added.</p>';return}
   try{const r=await proxy({action:"catalog"});
     if(!r.ok)throw new Error(r.error||"Catalog load failed");
     games=r.categories||[];renderGames();
-  }catch(e){$("mlGames").innerHTML="";$("games").innerHTML='<p class="muted">Game list load hoyni: '+esc(e.message)+'<br>Edge Function deploy + AJKER_API_KEY secret check koro.</p>'}
+  }catch(e){$("mlGames").innerHTML="";$("games").innerHTML='<p class="muted">Could not load the game list: '+esc(e.message)+'<br>Check the Edge Function deployment and the AJKER_API_KEY secret.</p>'}
 }
 
 /* ---------- game / order ---------- */
@@ -721,7 +721,7 @@ async function openGame(catId){
         (old?'<div class="ribbon">Discounted</div>':"")+
         "<div><b>"+esc(o.name)+'</b></div><div class="pr">'+taka(pr)+
         (old?'<span class="old">'+taka(old)+"</span>":"")+"</div></div>"}).join("")
-      :'<p class="muted">Ei game-e ekhon package nai.</p>';
+      :'<p class="muted">No packages available for this game right now.</p>';
     summary();
   }catch(e){msg("gMsg","❌ "+esc(e.message),"err");$("gPkgs").innerHTML=""}
 }
@@ -729,19 +729,19 @@ function selPkg(i){selOffer=offers[i];document.querySelectorAll(".pkg").forEach(
 function fieldValues(){const o={};fields.forEach(f=>o[f.key]=($("fld_"+f.key)?.value||"").trim());return o}
 async function checkId(){
   const fv=fieldValues();
-  if(Object.values(fv).some(v=>!v)){$("idResult").textContent="Age player info dao.";return}
+  if(Object.values(fv).some(v=>!v)){$("idResult").textContent="Please enter your player info first.";return}
   $("idResult").textContent="Checking…";
   try{const r=await proxy({action:"validate",category_id:curGame.category_id,fields:fv});
     $("idResult").innerHTML=r.valid?("✅ Player: <b>"+esc(r.player_name||"Verified")+"</b>")
-      :("❌ ID valid na"+(r.error?": "+esc(r.error):""));
-  }catch(e){$("idResult").textContent="Check hoyni: "+e.message}
+      :("❌ ID is not valid"+(r.error?": "+esc(r.error):""));
+  }catch(e){$("idResult").textContent="Check failed: "+e.message}
 }
 function renderPayRows(){
   $("payRows").innerHTML=Object.entries(PAY).filter(([m])=>m!=="zinipay"||settings.zinipay_enabled!==false).map(([m,p])=>{
-    const sub=m==="zinipay"?"bKash/Nagad/Rocket/Upay · pay korlei automatic verify + instant top-up"
+    const sub=m==="zinipay"?"bKash/Nagad/Rocket/Upay · automatic verification + instant top-up after payment"
       :m==="wallet"
-      ?(user?"Balance: "+taka(profile?.wallet_balance||0)+" · instant automatic":"Login lagbe · instant automatic")
-      :(settings[p.key]?"Send Money: "+esc(settings[p.key]):"Number ekhono set kora nai");
+      ?(user?"Balance: "+taka(profile?.wallet_balance||0)+" · instant automatic":"Login required · instant & automatic")
+      :(settings[p.key]?"Send Money: "+esc(settings[p.key]):"Number not set yet");
     return '<button class="payrow" id="pay-'+m+'" onclick="setPay(\''+m+'\')"><span class="dot"></span>'+
       "<span>"+p.icon+" "+p.label+"<small>"+sub+"</small></span></button>"}).join("");
 }
@@ -751,12 +751,12 @@ function setPay(m){
   $("manualBox").style.display=(m==="wallet"||m==="zinipay")?"none":"block";
   if(m!=="wallet"&&m!=="zinipay"){const num=settings[PAY[m].key];
     $("payNumber").innerHTML=num
-      ?("📱 <b>"+PAY[m].label+" Send Money: "+esc(num)+"</b><br>Age ei number-e total amount pathao, tarpor niche sender number + TrxID dao.")
-      :"⚠️ "+PAY[m].label+" number ekhono set kora hoyni. Onno method ba wallet use koro."}
+      ?("📱 <b>"+PAY[m].label+" Send Money: "+esc(num)+"</b><br>First send the total amount to this number, then enter your sender number + TrxID below.")
+      :"⚠️ "+PAY[m].label+" number is not set yet. Please use another method or your wallet."}
   summary();
 }
 function summary(){
-  if(!selOffer){$("sumText").textContent="Package select koro";$("sumAmt").textContent="";
+  if(!selOffer){$("sumText").textContent="Select a package";$("sumAmt").textContent="";
     $("orderBtn").textContent="Buy Now";return}
   const qty=Math.min(10,Math.max(1,Number($("gQty").value)||1));
   const total=priceBdt(selOffer)*qty;
@@ -765,15 +765,15 @@ function summary(){
   $("orderBtn").textContent="Buy Now · "+taka(total);
 }
 async function placeOrder(){
-  if(profile?.banned)return msg("gMsg","🚫 Tomar account banned. Support-e jogajog koro.","err");
-  if(!selOffer)return msg("gMsg","Age package select koro.","err");
+  if(profile?.banned)return msg("gMsg","🚫 Your account is banned. Please contact support.","err");
+  if(!selOffer)return msg("gMsg","Please select a package first.","err");
   const fv=fieldValues();
-  if(Object.values(fv).some(v=>!v))return msg("gMsg","Player info sob dao.","err");
-  if(!$("cPhone").value.trim())return msg("gMsg","Phone number dao (tracking-er jonno).","err");
-  if(payMethod==="wallet"&&!user){openAuth();return msg("gMsg","Wallet payment-er jonno login koro.","err")}
+  if(Object.values(fv).some(v=>!v))return msg("gMsg","Please fill in all player info.","err");
+  if(!$("cPhone").value.trim())return msg("gMsg","Please enter your phone number (for tracking).","err");
+  if(payMethod==="wallet"&&!user){openAuth();return msg("gMsg","Please log in to pay with your wallet.","err")}
   if(payMethod!=="wallet"&&payMethod!=="zinipay"){
-    if(!settings[PAY[payMethod].key])return msg("gMsg",PAY[payMethod].label+" number set kora nai — onno method use koro.","err");
-    if(!$("cSender").value.trim()||!$("cTrxid").value.trim())return msg("gMsg","Sender number ar TrxID dao.","err");
+    if(!settings[PAY[payMethod].key])return msg("gMsg",PAY[payMethod].label+" number is not set — please use another method.","err");
+    if(!$("cSender").value.trim()||!$("cTrxid").value.trim())return msg("gMsg","Please enter your sender number and TrxID.","err");
   }
   const btn=$("orderBtn");btn.disabled=true;btn.textContent="Processing…";
   try{const r=await proxy({action:"create_order",category_id:curGame.category_id,category_name:curGame.name,
@@ -781,11 +781,11 @@ async function placeOrder(){
       payment_method:payMethod,customer_name:$("cName").value.trim(),phone:$("cPhone").value.trim(),
       sender_number:$("cSender").value.trim(),trxid:$("cTrxid").value.trim(),return_url:location.origin+location.pathname});
     if(!r.ok)throw new Error(r.error||"Order failed");
-    if(r.payment_url){msg("gMsg","⚡ Payment page-e niye jacche… pay sesh hole automatic top-up hobe.","info");
+    if(r.payment_url){msg("gMsg","⚡ Redirecting to the payment page… your top-up will be sent automatically after payment.","info");
       location.href=r.payment_url;return}
     const o=r.order;
-    msg("gMsg","✅ <b>Order placed!</b><br>Order ID: <b>"+esc(o.id)+"</b> (copy kore rakho)<br>Status: <b>"+esc(o.status)+"</b>"+
-      (o.payment_state==="payment_pending"?"<br>Payment verify holei top-up automatic process hobe. Track diye status dekho.":""),"good");
+    msg("gMsg","✅ <b>Order placed!</b><br>Order ID: <b>"+esc(o.id)+"</b> (save a copy)<br>Status: <b>"+esc(o.status)+"</b>"+
+      (o.payment_state==="payment_pending"?"<br>Your top-up will be processed automatically once payment is verified. Check the status in Track.":""),"good");
     $("cTrxid").value="";await refreshProfile();renderPayRows();setPay(payMethod);
   }catch(e){msg("gMsg","❌ "+esc(e.message),"err")}
   btn.disabled=false;summary();
@@ -799,7 +799,7 @@ function orderStatus(o){
 }
 function progressHtml(o){
   const st=orderStatus(o).key;
-  if(st==="failed")return '<p style="color:#f87171;font-weight:800;margin-top:10px">❌ Order failed / rejected — problem hole support-e message dao.</p>';
+  if(st==="failed")return '<p style="color:#f87171;font-weight:800;margin-top:10px">❌ Order failed / rejected — if there is a problem, message support.</p>';
   const done=st==="completed"?4:st==="processing"?3:1;
   const steps=["Placed","Processing","Sending","Done"];
   return '<div class="progress">'+steps.map((t,i)=>
@@ -811,10 +811,10 @@ function playerLine(o){
 }
 async function track(){
   const id=$("tId").value.trim(),ph=$("tPhone").value.trim();
-  if(!id||!ph)return msg("tMsg","Order ID ar phone dao.","err");
+  if(!id||!ph)return msg("tMsg","Please enter your Order ID and phone number.","err");
   if(!sb)return msg("tMsg","Setup pending.","err");
   const{data,error}=await sb.rpc("track_order",{p_id:id,p_phone:ph});
-  if(error||!data?.length){$("tResult").innerHTML="";return msg("tMsg","❌ Order pawa jayni — ID ar phone miliye dekho.","err")}
+  if(error||!data?.length){$("tResult").innerHTML="";return msg("tMsg","❌ Order not found — please check your ID and phone number.","err")}
   const o=data[0];$("tMsg").className="msg";
   const st=orderStatus(o);
   $("tResult").innerHTML='<div class="ocard" style="margin-top:0"><div class="otop"><span class="oid">ORDER #'+esc(String(o.id).slice(0,8).toUpperCase())+
@@ -849,7 +849,7 @@ async function loadRecentOrders(){
 }
 function badge(s){return '<span class="badge '+esc(s)+'">'+esc(String(s).replace(/_/g," "))+"</span>"}
 function orderTable(list,admin){
-  if(!list?.length)return '<p class="muted">Kono order nai.</p>';
+  if(!list?.length)return '<p class="muted">No orders yet.</p>';
   return "<table><tr><th>Order</th><th>Game / Package</th><th>Player</th><th>Amount</th><th>Payment</th><th>Status</th>"+(admin?"<th>Action</th>":"")+"</tr>"+
   list.map(o=>"<tr><td><small>"+esc(o.id.slice(0,8))+"…</small><br><small class='muted'>"+new Date(o.created_at).toLocaleString()+"</small></td>"+
     "<td>"+esc(o.category_name)+"<br>"+esc(o.offer_name)+" × "+o.quantity+"</td>"+
@@ -871,10 +871,10 @@ function adminActions(o){
 
 async function walletGateway(){
   const amount=Number($("wAmt").value)||0;
-  if(amount<10)return msg("aMsg","Amount dao (kompokkhe ৳10).","err");
+  if(amount<10)return msg("aMsg","Please enter an amount (minimum ৳10).","err");
   try{const r=await proxy({action:"create_wallet_gateway",amount,return_url:location.origin+location.pathname});
     if(!r.ok)throw new Error(r.error||"Failed");
-    msg("aMsg","⚡ Payment page-e niye jacche…","info");location.href=r.payment_url;
+    msg("aMsg","⚡ Redirecting to the payment page…","info");location.href=r.payment_url;
   }catch(e){msg("aMsg","❌ "+esc(e.message),"err")}
 }
 async function ziniReturn(){
@@ -882,24 +882,24 @@ async function ziniReturn(){
   if(!q.get("zini"))return;
   const order=q.get("order"),wallet=q.get("wallet");
   history.replaceState(null,"",location.pathname);
-  if(q.get("zini")==="cancel"){alert("Payment cancel hoyeche. Abar try koro.");return}
+  if(q.get("zini")==="cancel"){alert("Payment was cancelled. Please try again.");return}
   for(let i=0;i<6;i++){
     try{const r=await proxy({action:"verify_gateway",order_id:order||undefined,wallet_request_id:wallet||undefined});
       if(r.paid||r.order?.api_order_id||["processing","completed"].includes(r.order?.status)){
-        alert("✅ Payment verified! "+(wallet?"Wallet-e taka add hoyeche.":"Top-up process hocche — Track/My Orders-e status dekho."));
+        alert("✅ Payment verified! "+(wallet?"Money has been added to your wallet.":"Your top-up is being processed — check the status in Track / My Orders."));
         await refreshProfile();return}
       if(r.ok===false&&r.error)break;
     }catch(e){}
     await new Promise(res=>setTimeout(res,3000));
   }
-  alert("Payment check hocche — kichukkhon por Track/My Orders-e status dekho. Na hole support-e message dao.");
+  alert("Payment is being checked — please check the status in Track / My Orders after a short while. If it does not update, message support.");
 }
 
 /* ---------- reviews ---------- */
 const starStr=n=>"★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n);
 let revCache=[],revFilter=0;
 async function loadReviews(){
-  if(!sb){$("revList").innerHTML='<p class="muted">Ekhono review nai. Prothom review-ta tumi dao!</p>';$("revSummary").innerHTML="";$("revFilters").innerHTML="";return}
+  if(!sb){$("revList").innerHTML='<p class="muted">No reviews yet. Be the first to write one!</p>';$("revSummary").innerHTML="";$("revFilters").innerHTML="";return}
   const{data}=await sb.from("reviews").select("*").eq("approved",true)
     .order("created_at",{ascending:false}).limit(100);
   revCache=data||[];renderReviews();
@@ -908,7 +908,7 @@ function setRevFilter(n){revFilter=n;renderReviews()}
 function renderReviews(){
   const list=revCache;
   if(!list.length){$("revSummary").innerHTML="";$("revFilters").innerHTML="";
-    $("revList").innerHTML='<p class="muted">Ekhono review nai. Prothom review-ta tumi dao!</p>';return}
+    $("revList").innerHTML='<p class="muted">No reviews yet. Be the first to write one!</p>';return}
   const avg=list.reduce((t,r)=>t+r.rating,0)/list.length;
   const counts=[5,4,3,2,1].map(n=>list.filter(r=>r.rating===n).length);
   $("revSummary").innerHTML='<div class="revsum"><div class="revtop"><div style="text-align:center">'+
@@ -928,7 +928,7 @@ function renderReviews(){
       '<span class="stars">'+starStr(r.rating)+'</span> <small class="muted">'+
       new Date(r.created_at).toLocaleDateString()+"</small></div></div>"+
       "<p>"+esc(r.comment)+"</p></div>"}).join("")
-    :'<p class="muted">Ei rating-er review nai.</p>';
+    :'<p class="muted">No reviews with this rating.</p>';
 }
 function openReview(){
   if(!user){openAuth();return}
@@ -936,7 +936,7 @@ function openReview(){
 }
 async function submitReview(){
   const text=$("revText").value.trim();
-  if(!text)return msg("revMsg","Review likho.","err");
+  if(!text)return msg("revMsg","Please write your review.","err");
   const{error}=await sb.from("reviews").insert({user_id:user.id,
     name:(user.email||"Gamer").split("@")[0],rating:Number($("revStars").value),comment:text.slice(0,600)});
   if(error)return msg("revMsg","❌ "+esc(error.message),"err");
@@ -951,22 +951,22 @@ function authTab(m){authMode=m;$("tabLogin").classList.toggle("sel",m==="login")
   $("phoneRow").style.display=m==="signup"?"block":"none";
   $("authGo").textContent=m==="login"?"Login":"Sign Up"}
 async function googleLogin(){
-  if(!sb)return msg("authMsg","Setup pending — Supabase config bosano hoyni.","err");
+  if(!sb)return msg("authMsg","Setup pending — Supabase config has not been added yet.","err");
   const{error}=await sb.auth.signInWithOAuth({provider:"google",
     options:{redirectTo:location.href.split("#")[0]}});
-  if(error)msg("authMsg","❌ Google login ekhono enable kora nai. Email diye login koro, ba admin-ke Supabase-e Google provider enable korte bolo.","err");
+  if(error)msg("authMsg","❌ Google login is not enabled yet. Please log in with email, or ask the admin to enable the Google provider in Supabase.","err");
 }
 async function doAuth(){
-  if(!sb)return msg("authMsg","Setup pending — Supabase config bosano hoyni.","err");
+  if(!sb)return msg("authMsg","Setup pending — Supabase config has not been added yet.","err");
   const email=$("authEmail").value.trim(),pass=$("authPass").value;
-  if(!email||!pass)return msg("authMsg","Email ar password dao.","err");
+  if(!email||!pass)return msg("authMsg","Please enter your email and password.","err");
   try{
     if(authMode==="signup"){
       const{data,error}=await sb.auth.signUp({email,password:pass});
       if(error)throw error;
       if(data.user&&$("authPhone").value.trim()&&data.session)
         await sb.rpc("update_my_phone",{p_phone:$("authPhone").value.trim()});
-      msg("authMsg",data.session?"✅ Account ready!":"✅ Account banano hoyeche. Email confirm kore login koro.","good");
+      msg("authMsg",data.session?"✅ Account ready!":"✅ Account created. Please confirm your email, then log in.","good");
       if(data.session){closeAuth();await refreshProfile()}
     }else{
       const{error}=await sb.auth.signInWithPassword({email,password:pass});
@@ -996,10 +996,10 @@ async function paintSettings(){
   const nm=profile?.full_name||(user?.email||"").split("@")[0]||"Guest";
   $("accAva").textContent=user?nm.charAt(0).toUpperCase():"👤";
   $("accName").textContent=user?nm:"Guest";
-  $("accEmail").textContent=user?user.email:"Login kora nai";
+  $("accEmail").textContent=user?user.email:"Not logged in";
   $("accSince").textContent=user&&profile?.created_at
     ?("Member since "+new Date(profile.created_at).toLocaleDateString("en-GB",{month:"long",year:"numeric"})):"";
-  $("setInfo").textContent=user?("Logged in: "+user.email+(profile?.is_admin?" (Admin)":"")+(profile?.banned?" — 🚫 BANNED":"")):"Login kora nai.";
+  $("setInfo").textContent=user?("Logged in: "+user.email+(profile?.is_admin?" (Admin)":"")+(profile?.banned?" — 🚫 BANNED":"")):"Not logged in.";
   $("accPhone").value=profile?.phone||"";
   $("accOrders").textContent="0";$("accSpent").textContent=taka(0);
   if(user&&sb){
@@ -1042,7 +1042,7 @@ function renderMyOrders(){
       '<div class="oprice"><b>'+taka(o.amount_bdt)+'</b><span>'+esc(PAY[o.payment_method]?.label||o.payment_method)+"</span></div>"+
       '<div class="obtns"><button class="btn sm" onclick="trackThis(\''+o.id+'\')">📦 Track</button>'+
       '<button class="btn ghost sm" onclick="copyOrderId(\''+o.id+'\')">📋 Copy ID</button></div></div>'}).join("")
-    :'<p class="muted" style="margin-top:14px">Ei filter-e kono order nai.</p>';
+    :'<p class="muted" style="margin-top:14px">No orders in this filter.</p>';
 }
 function trackThis(id){
   show("track");$("tId").value=id;
@@ -1050,8 +1050,8 @@ function trackThis(id){
   if($("tPhone").value)track();
 }
 async function copyOrderId(id){
-  try{await navigator.clipboard.writeText(id);alert("✅ Order ID copy hoyeche:\n"+id)}
-  catch(e){prompt("Order ID copy koro:",id)}
+  try{await navigator.clipboard.writeText(id);alert("✅ Order ID copied:\n"+id)}
+  catch(e){prompt("Copy your Order ID:",id)}
 }
 let histCache=[],histFilter="all";
 function paintPayBtn(){
@@ -1070,8 +1070,8 @@ async function loadWallet(){
   const nums=Object.values(PAY).filter(p=>p.key&&settings[p.key])
     .map(p=>"<b>"+p.label+": "+esc(settings[p.key])+"</b>");
   $("topupNumbers").innerHTML=nums.length
-    ?"📱 Age Send Money koro — "+nums.join(" · ")+"<br>Tarpor amount, sender number ar TrxID submit koro. Admin approve korlei balance add hobe."
-    :"⚠️ Payment number ekhono set kora hoyni.";
+    ?"📱 First Send Money — "+nums.join(" · ")+"<br>Then submit the amount, sender number and TrxID. Your balance will be added once the admin approves."
+    :"⚠️ Payment numbers are not set yet.";
   const{data:reqs}=await sb.from("wallet_requests").select("*").order("created_at",{ascending:false}).limit(50);
   const{data:ords}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(50);
   histCache=[];
@@ -1105,10 +1105,10 @@ function renderHistory(){
       "</b><small>"+new Date(h.date).toLocaleString()+"</small></div>"+
       '<div class="hamt"><b class="'+(h.amount>=0?"plus":"minus")+'">'+(h.amount>=0?"+":"−")+taka(Math.abs(h.amount))+
       '</b><br><span class="sbadge '+stCls+'" style="margin:4px 0 0;display:inline-block">'+h.status.toUpperCase()+"</span></div></div>"}).join("")
-    :'<p class="muted" style="margin-top:14px">Ekhono kono transaction nai.</p>';
+    :'<p class="muted" style="margin-top:14px">No transactions yet.</p>';
 }
 function reqTable(list,admin){
-  if(!list?.length)return '<p class="muted">Kono request nai.</p>';
+  if(!list?.length)return '<p class="muted">No requests yet.</p>';
   return "<table><tr><th>Amount</th><th>Method</th><th>TrxID / From</th><th>Status</th>"+(admin?"<th>Action</th>":"")+"</tr>"+
   list.map(r=>"<tr><td>"+taka(r.amount)+"</td><td>"+esc(PAY[r.method]?.label||r.method)+"</td><td>"+esc(r.trxid)+
     "<br><small class='muted'>"+esc(r.sender_number)+"</small></td><td>"+badge(r.status)+"</td>"+
@@ -1116,14 +1116,14 @@ function reqTable(list,admin){
       ?'<button class="btn ok sm" onclick="approveReq(\''+r.id+'\')">✓ Approve</button> <button class="btn danger sm" onclick="rejectReq(\''+r.id+'\')">✗ Reject</button>':"—")+"</td>":"")+"</tr>").join("")+"</table>";
 }
 async function walletTopup(){
-  if(profile?.banned)return msg("aMsg","🚫 Tomar account banned. Support-e jogajog koro.","err");
+  if(profile?.banned)return msg("aMsg","🚫 Your account is banned. Please contact support.","err");
   const amt=Number($("wAmt").value);
-  if(!amt||amt<10)return msg("aMsg","Amount kompokkhe ৳10 dao.","err");
-  if(!$("wSender").value.trim()||!$("wTrxid").value.trim())return msg("aMsg","Sender number ar TrxID dao.","err");
+  if(!amt||amt<10)return msg("aMsg","Please enter at least ৳10.","err");
+  if(!$("wSender").value.trim()||!$("wTrxid").value.trim())return msg("aMsg","Please enter your sender number and TrxID.","err");
   const{error}=await sb.from("wallet_requests").insert({user_id:user.id,amount:amt,method:$("wMethod").value,
     sender_number:$("wSender").value.trim(),trxid:$("wTrxid").value.trim()});
-  if(error)return msg("aMsg","❌ "+esc(error.message.includes("trxid")?"Ei TrxID agei use hoyeche.":error.message),"err");
-  msg("aMsg","✅ Request pathano hoyeche. Admin approve korlei wallet-e taka add hobe.","good");
+  if(error)return msg("aMsg","❌ "+esc(error.message.includes("trxid")?"This TrxID has already been used.":error.message),"err");
+  msg("aMsg","✅ Request sent. Money will be added to your wallet once the admin approves.","good");
   $("wTrxid").value="";loadWallet();
 }
 
@@ -1169,7 +1169,7 @@ async function loadAdmin(){
     '<small class="muted">'+new Date(r.created_at).toLocaleString()+"</small><br>"+
     '<button class="btn ghost sm" onclick="toggleReview(\''+r.id+"',"+(!r.approved)+')">'+(r.approved?"Hide":"Show")+"</button> "+
     '<button class="btn danger sm" onclick="deleteReview(\''+r.id+'\')">Delete</button></div>').join("")
-    :'<p class="muted">Kono review nai.</p>';
+    :'<p class="muted">No reviews yet.</p>';
   $("sName").value=settings.shop_name||"";$("sLogo").value=settings.logo_url||"";
   $("sBanners").value=(settings.banner_images||[]).join("\n");$("sNotice").value=settings.notice||"";
   $("sGameBanner").value=settings.game_banner_url||"";
@@ -1203,19 +1203,19 @@ function renderUsers(){
       '<button class="btn ghost sm" onclick="adjustWallet(\''+u.id+"','"+esc(u.email||"")+'\')">＋/− Add/Cut Money</button>'+
       (u.is_admin?"":'<button class="btn '+(u.banned?"ok":"danger")+' sm" onclick="setBanned(\''+u.id+"',"+(!u.banned)+')">'+(u.banned?"Unban":"Ban")+"</button>")+
       "</div></div>"}).join("")
-    :'<p class="muted" style="margin-top:12px">Kono user pawa jayni.</p>';
+    :'<p class="muted" style="margin-top:12px">No users found.</p>';
 }
 async function adjustWallet(id,email){
-  const raw=prompt(email+"\nKoto taka add (+) ba cut (−) korba? Jemon: 500 ba -200");
+  const raw=prompt(email+"\nHow much money do you want to add (+) or cut (−)? Example: 500 or -200");
   if(raw===null)return;
   const amt=Number(raw);
-  if(!amt)return msg("adMsg","❌ Thik amount dao.","err");
+  if(!amt)return msg("adMsg","❌ Please enter a valid amount.","err");
   const{data,error}=await sb.rpc("admin_adjust_wallet",{p_user:id,p_amount:amt});
-  msg("adMsg",error?"❌ "+esc(error.message):"✅ Wallet update hoyeche. Notun balance: "+taka(data),error?"err":"good");
+  msg("adMsg",error?"❌ "+esc(error.message):"✅ Wallet updated. New balance: "+taka(data),error?"err":"good");
   loadAdmin();
 }
 async function setBanned(id,banned){
-  if(!confirm(banned?"Ei user-ke ban korba? Se order/wallet use korte parbe na.":"Ei user-ke unban korba?"))return;
+  if(!confirm(banned?"Ban this user? They will not be able to place orders or use the wallet.":"Unban this user?"))return;
   const{error}=await sb.rpc("admin_set_banned",{p_user:id,p_banned:banned});
   msg("adMsg",error?"❌ "+esc(error.message):(banned?"🚫 User banned.":"✅ User unbanned."),error?"err":"good");
   loadAdmin();
@@ -1226,21 +1226,21 @@ function renderBannerList(){
     '<div class="banthumb"><img src="'+esc(u)+'" alt="banner"><span class="grow"><b>Banner '+(i+1)+
     '</b><br><small class="muted">'+esc(u.slice(0,60))+'</small></span>'+
     '<button class="btn danger sm" onclick="deleteBanner('+i+')">Delete</button></div>').join("")
-    :'<p class="muted" style="margin-top:10px">Ekhono banner nai — upload koro ba URL bosao.</p>';
+    :'<p class="muted" style="margin-top:10px">No banners yet — upload one or paste a URL.</p>';
 }
 async function deleteBanner(i){
-  if(!confirm("Banner "+(i+1)+" delete korba?"))return;
+  if(!confirm("Banner "+(i+1)+" — delete it?"))return;
   const imgs=(settings.banner_images||[]).filter(Boolean);imgs.splice(i,1);
   $("sBanners").value=imgs.join("\n");await saveSettings();renderBannerList();
 }
 async function uploadImage(inputId,target){
   const f=$(inputId).files?.[0];
-  if(!f)return msg("adMsg","Age photo select koro.","err");
-  if(f.size>5*1024*1024)return msg("adMsg","❌ Photo 5MB-er beshi hobe na.","err");
-  msg("adMsg","⬆ Upload hocche…","info");
+  if(!f)return msg("adMsg","Please select a photo first.","err");
+  if(f.size>5*1024*1024)return msg("adMsg","❌ Photo must not be larger than 5MB.","err");
+  msg("adMsg","⬆ Uploading…","info");
   const path=target+"-"+Date.now()+"-"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
   const{error}=await sb.storage.from("banners").upload(path,f,{upsert:false});
-  if(error)return msg("adMsg","❌ Upload hoyni: "+esc(error.message)+"<br>SQL run korecho kina check koro (banners bucket).","err");
+  if(error)return msg("adMsg","❌ Upload failed: "+esc(error.message)+"<br>Check whether you ran the SQL (banners bucket).","err");
   const{data}=sb.storage.from("banners").getPublicUrl(path);
   const url=data.publicUrl;
   if(target==="banner")$("sBanners").value=($("sBanners").value.trim()?$("sBanners").value.trim()+"\n":"")+url;
@@ -1256,14 +1256,14 @@ async function adminCall(body,okText){
   }catch(e){msg("adMsg","❌ "+esc(e.message),"err")}
   loadAdmin();
 }
-const approveManual=id=>{if(confirm("Payment verify korecho? Approve korlei real top-up jabe ar AjkerAPI balance theke taka katbe."))
-  adminCall({action:"approve_manual",order_id:id},"Order approved — top-up automatic process hocche.")};
-const rejectManual=id=>{if(confirm("Ei order reject korba?"))adminCall({action:"reject_manual",order_id:id},"Order rejected.")};
-const retryPlace=id=>adminCall({action:"retry_place",order_id:id},"Retry pathano hoyeche.");
-const syncOrder=id=>adminCall({action:"sync",order_id:id},"Status sync hoyeche.");
+const approveManual=id=>{if(confirm("Have you verified the payment? On approval, the real top-up will be sent and money will be deducted from your AjkerAPI balance."))
+  adminCall({action:"approve_manual",order_id:id},"Order approved — the top-up is being processed automatically.")};
+const rejectManual=id=>{if(confirm("Reject this order?"))adminCall({action:"reject_manual",order_id:id},"Order rejected.")};
+const retryPlace=id=>adminCall({action:"retry_place",order_id:id},"Retry sent.");
+const syncOrder=id=>adminCall({action:"sync",order_id:id},"Status synced.");
 async function approveReq(id){
   const{error}=await sb.rpc("approve_wallet_topup",{p_id:id});
-  msg("adMsg",error?"❌ "+esc(error.message):"✅ Wallet balance add hoyeche.",error?"err":"good");loadAdmin();
+  msg("adMsg",error?"❌ "+esc(error.message):"✅ Wallet balance added.",error?"err":"good");loadAdmin();
 }
 async function rejectReq(id){
   const{error}=await sb.rpc("reject_wallet_topup",{p_id:id});
@@ -1273,7 +1273,7 @@ async function toggleReview(id,approved){
   await sb.from("reviews").update({approved}).eq("id",id);loadAdmin();loadReviews();
 }
 async function deleteReview(id){
-  if(!confirm("Review delete korba?"))return;
+  if(!confirm("Delete this review?"))return;
   await sb.from("reviews").delete().eq("id",id);loadAdmin();loadReviews();
 }
 async function apiBalance(){
@@ -1284,7 +1284,7 @@ async function apiBalance(){
 }
 async function saveSettings(){
   let overrides;
-  try{overrides=JSON.parse($("sOverrides").value||"{}")}catch(e){return msg("adMsg","❌ Price override JSON vul ache.","err")}
+  try{overrides=JSON.parse($("sOverrides").value||"{}")}catch(e){return msg("adMsg","❌ Price override JSON is invalid.","err")}
   const num=(id,def)=>{const v=Number($(id).value);return $(id).value.trim()===""||isNaN(v)?def:v};
   const v={shop_name:$("sName").value.trim()||"Revamp Dias Shop",logo_url:$("sLogo").value.trim(),
     banner_images:$("sBanners").value.split("\n").map(s=>s.trim()).filter(Boolean),
@@ -1301,7 +1301,7 @@ async function saveSettings(){
     page_about:$("sAbout").value.trim(),page_terms:$("sTerms").value.trim(),page_privacy:$("sPrivacy").value.trim()};
   const{error}=await sb.from("settings").upsert({key:"shop",value:v,updated_at:new Date().toISOString()});
   if(error)return msg("adMsg","❌ "+esc(error.message),"err");
-  msg("adMsg","✅ Settings saved. Sob customer ekhon thekei notun setting dekhbe.","good");
+  msg("adMsg","✅ Settings saved. All customers will see the new settings right away.","good");
   await loadSettings();renderGames();
 }
 
@@ -1309,7 +1309,7 @@ async function saveSettings(){
 (async function init(){
   $("yr").textContent=new Date().getFullYear();
   paintTheme();
-  if(!CONFIGURED)msg("setupMsg","🛠️ <b>Setup pending:</b> index.html-er upore SUPABASE_URL ar SUPABASE_ANON_KEY bosao. SETUP-GUIDE.txt follow koro.","info");
+  if(!CONFIGURED)msg("setupMsg","🛠️ <b>Setup pending:</b> Add SUPABASE_URL and SUPABASE_ANON_KEY at the top of index.html. Follow SETUP-GUIDE.txt.","info");
   await loadSettings();
   await refreshProfile();
   await loadGames();
