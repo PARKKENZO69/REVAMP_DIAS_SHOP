@@ -32,6 +32,7 @@ function normOffers(d: any) {
   return { offers, fields: fields.length ? fields : [{ key: "player_id", label: "Player ID / UID", type: "text", options: [] }] };
 }
 let cache: { at: number; cats: any[] } = { at: 0, cats: [] };
+const offersCache = new Map<string, { at: number; data: any }>(); // display-only, 2 min TTL
 async function categories() {
   if (Date.now() - cache.at < 300000 && cache.cats.length) return cache.cats;
   const { data } = await ajker("/v2/topups?limit=250&include_ui=true");
@@ -235,7 +236,9 @@ Deno.serve(async (req) => {
       }
       return json({ ok: true, note: "Nothing to verify" });
     }
-    const me = await caller(req);
+    // Public read actions skip the auth lookup (faster); everything else verifies the caller.
+    const me = ["catalog", "offers", "validate", "validate_coupon"].includes(b.action)
+      ? { user: null, admin: false, profile: null } : await caller(req);
     if (b.action === "verify_gateway") {
       if (!ZINI_KEY) return json({ ok: false, error: "ZINIPAY_API_KEY secret not set" }, 500);
       return b.wallet_request_id
@@ -275,9 +278,15 @@ Deno.serve(async (req) => {
     }
     if (b.action === "catalog") return json({ ok: true, categories: await categories() });
     if (b.action === "offers") {
+      // Cached for display only — create_order always re-fetches fresh offers for pricing.
+      const ck = String(b.category_id || "");
+      const hit = offersCache.get(ck);
+      if (hit && Date.now() - hit.at < 120000) return json(hit.data);
       const { data } = await ajker(`/v2/topups/offers?category_id=${encodeURIComponent(b.category_id)}&include_ui=true`);
       if (data?.ok === false) return json(data, 502);
-      return json({ ok: true, ...normOffers(data) });
+      const out = { ok: true, ...normOffers(data) };
+      offersCache.set(ck, { at: Date.now(), data: out });
+      return json(out);
     }
     if (b.action === "validate") {
       const { data } = await ajker("/v2/topups/validate-id", { method: "POST",

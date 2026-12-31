@@ -3,6 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Revamp Dias Shop — Game Top-Up</title>
 <meta name="description" content="Fast & safe game top-up in Bangladesh. Instant delivery, bKash/Nagad/Rocket/Upay & wallet payment.">
+<link rel="preconnect" href="https://sqemcbgodgxnjwaeawjp.supabase.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>try{if(localStorage.getItem("rds-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <style>
@@ -85,6 +87,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--orange)}
 .msg.good{display:block;background:#052e16;color:#86efac}html.light .msg.good{background:#dcfce7;color:#166534}
 .msg.info{display:block;background:#431407;color:#fed7aa}html.light .msg.info{background:#ffedd5;color:#9a3412}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cprow{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.cprow .grow{flex:1;min-width:150px}.cprow input{width:110px;flex:none}.cpgame{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:8px;font-weight:700}.badge.custom{background:var(--orange);color:#fff}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:800;background:var(--card2);color:var(--muted)}
 .badge.completed,.badge.approved,.badge.wallet_paid,.badge.manual_approved{background:#14532d;color:#86efac}
 .badge.failed,.badge.rejected,.badge.refunded{background:#450a0a;color:#fca5a5}
@@ -117,7 +120,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .badge.banned{background:#450a0a;color:#fca5a5}.badge.active{background:#14532d;color:#86efac}
 .setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;font-weight:800}
 
-/* ===== TopUp v8 ===== */
+/* ===== TopUp v8.1 ===== */
 .pkg{text-align:left;display:flex;flex-direction:column}
 .pkg.sel{border-color:var(--orange);background:linear-gradient(160deg,#3a2110,var(--card2));box-shadow:var(--shadow)}
 .pkg .pname{font-size:15.5px;line-height:1.35;min-height:42px}
@@ -136,7 +139,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .stickybar .stext small{display:block;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stickybar .samt{color:var(--orange);font-size:19px;font-weight:900;white-space:nowrap}
 .stickybar .btn{flex:none;padding:12px 20px}
-/* ===== TopUp v8 multi-pack + coupons ===== */
+/* ===== TopUp v8.1 multi-pack + coupons ===== */
 .pkg{position:relative}
 .pkg .selcheck{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;font-weight:900;font-size:13px;display:none;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .pkg.sel .selcheck{display:flex}
@@ -153,7 +156,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .couponbox{margin-top:14px;background:var(--card2);border:1px dashed var(--orange);border-radius:14px;padding:12px}
 .gbadge{background:#172554;color:#93c5fd;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
 .cpbadge{background:#14532d;color:#86efac;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
-/* ===== TopUp v8 ===== */
+/* ===== TopUp v8.1 ===== */
 .avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--orange);background:linear-gradient(135deg,var(--orange),var(--gold));color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
 .feats{display:flex;flex-direction:column;gap:11px}
 .whyrow{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
@@ -418,7 +421,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <button class="setrow" onclick="toggleTheme()"><span id="themeRowIcon">☀️</span><span class="grow" id="themeRowText">Light Mode</span><span>›</span></button>
   <button class="setrow" id="loginRow" onclick="openAuth()"><span>👤</span><span class="grow">Login / Sign Up</span><span>›</span></button>
   <button class="btn danger" id="logoutRow" style="display:none;width:100%;padding:15px;border-radius:16px;margin-top:14px" onclick="logout()">🚪 Sign Out</button>
-  <p class="muted" style="text-align:center;margin-top:20px">TopUp v8</p>
+  <p class="muted" style="text-align:center;margin-top:20px">TopUp v8.1</p>
 </section>
 
 <section class="view" id="v-admin">
@@ -524,6 +527,13 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
     </div>
     <p class="muted" style="margin-top:10px">Package price = API price × Rate × (1 + Markup%). With Rate 1, only the markup profit is added on top of the API price in BDT.</p>
     <button class="btn" style="margin-top:14px" onclick="saveSettings()">Save Fees</button>
+    <h3 style="margin-top:26px">🏷️ Custom Pricings</h3>
+    <p class="muted">Override per-package prices for any category. Custom prices skip the global platform fee (markup) entirely — the customer pays exactly your custom price.</p>
+    <label>Search Game</label>
+    <input id="cpQ" placeholder="Search game or product (e.g. Free Fire)…" oninput="cpSearch()">
+    <p class="muted" id="cpCount" style="margin-top:6px"></p>
+    <div id="cpGames"></div>
+    <div id="cpBox"></div>
   </div></div>
 
   <div class="adsec" id="adsec-general"><div class="panel">
@@ -537,7 +547,6 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
     <label>WhatsApp Link</label><input id="sWa" placeholder="https://wa.me/8801…">
     <label>Facebook Link</label><input id="sFb" placeholder="https://facebook.com/…">
     <label>Hidden Game Category IDs (comma-separated)</label><textarea id="sHidden" rows="2"></textarea>
-    <label>Custom Price Override JSON — {"category_id|offer_id": 150} (BDT)</label><textarea id="sOverrides" rows="2"></textarea>
     <label>About Page Text</label><textarea id="sAbout" rows="3"></textarea>
     <label>Terms Page Text</label><textarea id="sTerms" rows="3"></textarea>
     <label>Privacy Page Text</label><textarea id="sPrivacy" rows="3"></textarea>
@@ -559,7 +568,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: TopUp v8</small></p>
+  <small>Version: TopUp v8.1</small></p>
 </div></footer>
 
 <div class="floatbtns">
@@ -668,6 +677,11 @@ function priceBdt(offer){
   return Math.ceil(offer.price_usd*(Number(settings.usd_rate??1)||1)*(1+Number(settings.markup_percent??5)/100));
 }
 
+/* ---------- fast-load cache (stale-while-revalidate) ---------- */
+const CACHE_KEY="rds-cache-v8.1";
+function cacheGet(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||"null")}catch(e){return null}}
+function cacheSet(patch){try{localStorage.setItem(CACHE_KEY,JSON.stringify({...cacheGet(),...patch,at:Date.now()}))}catch(e){}}
+
 /* ---------- settings / banner ---------- */
 async function loadSettings(){
   settings={shop_name:"Revamp Dias Shop",notice:"Welcome to Revamp Dias Shop — fast & safe game top-up!",
@@ -675,8 +689,10 @@ async function loadSettings(){
     min_order:10,max_order:50000,game_banner_url:"",
     discount_percent:0,hidden_categories:[],price_overrides:{},banner_images:[],coupons_enabled:true,
     page_about:"",page_terms:"",page_privacy:""};
+  const cached=cacheGet();
+  if(cached?.settings)settings={...settings,...cached.settings};
   if(sb){const{data}=await sb.from("settings").select("value").eq("key","shop").single();
-    if(data?.value)settings={...settings,...data.value}}
+    if(data?.value){settings={...settings,...data.value};cacheSet({settings:data.value})}}
   $("shopName").textContent=settings.shop_name;
   $("fName2").textContent=settings.shop_name;
   $("fBrand").textContent=String(settings.shop_name).toUpperCase().replace(/\s+/g,"");
@@ -704,7 +720,7 @@ function renderBanner(){
   const imgs=(settings.banner_images||[]).filter(Boolean),b=$("banner");
   clearInterval(bannerTimer);
   if(!imgs.length){b.innerHTML='<div class="btext"><h1>🎮 '+esc(settings.shop_name)+'</h1><p>Top up Free Fire, PUBG, Mobile Legends and all your favourite games — instant delivery, bKash/Nagad payment.</p></div>';return}
-  let i=0;const draw=()=>{b.innerHTML='<img src="'+esc(imgs[i])+'" alt="banner"><div class="dots">'+imgs.map((_,j)=>'<span class="'+(j===i?"on":"")+'"></span>').join("")+"</div>"};
+  let i=0;const draw=()=>{b.innerHTML='<img src="'+esc(imgs[i])+'" alt="banner" decoding="async"><div class="dots">'+imgs.map((_,j)=>'<span class="'+(j===i?"on":"")+'"></span>').join("")+"</div>"};
   draw();if(imgs.length>1)bannerTimer=setInterval(()=>{i=(i+1)%imgs.length;draw()},4000);
 }
 function openPage(p){
@@ -723,7 +739,7 @@ function openPage(p){
 const isML=g=>/mobile legends|mlbb/i.test(g.name);
 const POPULAR=["free fire","pubg","call of duty","valorant","genshin","honkai","roblox","fortnite","efootball","fc mobile","clash","mobile legends"];
 function thumb(g,cls){return g.image_url
-  ?'<img class="'+cls+'" src="'+esc(g.image_url)+'" loading="lazy" onerror="this.outerHTML=\'<div class=ph>🎮</div>\'">'
+  ?'<img class="'+cls+'" src="'+esc(g.image_url)+'" loading="lazy" decoding="async" onerror="this.outerHTML=\'<div class=ph>🎮</div>\'">'
   :'<div class="ph">🎮</div>'}
 function mlCard(g){return '<div class="mlcard" onclick="openGame(\''+esc(g.category_id)+'\')">'+thumb(g,"")+
   '<div class="nm">'+esc(g.name)+'</div><div class="tag">⚡ Instant Top-Up</div></div>'}
@@ -763,11 +779,15 @@ function renderGames(){
   }
 }
 async function loadGames(){
-  if(!sb){$("mlGames").innerHTML="";$("games").innerHTML='<p class="muted">Setup pending — all games will appear once the Supabase config is added.</p>';return}
+  const cached=cacheGet();
+  if(cached?.games?.length){games=cached.games;renderGames()} // instant paint from cache
+  if(!sb){if(!games.length){$("mlGames").innerHTML="";$("games").innerHTML='<p class="muted">Setup pending — all games will appear once the Supabase config is added.</p>'}return}
   try{const r=await proxy({action:"catalog"});
     if(!r.ok)throw new Error(r.error||"Catalog load failed");
-    games=r.categories||[];renderGames();
-  }catch(e){$("mlGames").innerHTML="";$("games").innerHTML='<p class="muted">Could not load the game list: '+esc(e.message)+'<br>Check the Edge Function deployment and the AJKER_API_KEY secret.</p>'}
+    const fresh=r.categories||[];
+    if(JSON.stringify(fresh)!==JSON.stringify(games)){games=fresh;renderGames()}
+    cacheSet({games:fresh});
+  }catch(e){if(!games.length){$("mlGames").innerHTML="";$("games").innerHTML='<p class="muted">Could not load the game list: '+esc(e.message)+'<br>Check the Edge Function deployment and the AJKER_API_KEY secret.</p>'}}
 }
 
 /* ---------- game / order ---------- */
@@ -779,7 +799,7 @@ async function openGame(catId){
   $("gPkgs").innerHTML='<div class="spin">Loading packages…</div>';$("gFields").innerHTML="";$("gFeatured").innerHTML="";$("gTabs").innerHTML="";$("pkgNote").className="msg";pkgTab="main";summary();
   if(profile?.phone)$("cPhone").value=profile.phone;
   $("gBanner").innerHTML=settings.game_banner_url
-    ?'<img src="'+esc(settings.game_banner_url)+'" alt="banner" style="width:100%;height:130px;object-fit:cover;border-radius:16px;margin-top:14px">':"";
+    ?'<img src="'+esc(settings.game_banner_url)+'" alt="banner" loading="lazy" decoding="async" style="width:100%;height:130px;object-fit:cover;border-radius:16px;margin-top:14px">':"";
   show("game");renderPayRows();setPay(settings.zinipay_enabled!==false?"zinipay":(user?"wallet":"bkash"));
   try{const r=await proxy({action:"offers",category_id:catId});
     if(!r.ok)throw new Error(r.error||"Package load failed");
@@ -1360,6 +1380,7 @@ let adUsers=[],adOrdersCache=[];
 function adShow(sec){
   document.querySelectorAll("#adMenu button").forEach(b=>b.classList.toggle("on",b.dataset.sec===sec));
   document.querySelectorAll(".adsec").forEach(e=>e.classList.toggle("on",e.id==="adsec-"+sec));
+  if(sec==="fees")cpSearch();
 }
 async function loadAdmin(){
   if(!profile?.is_admin)return;
@@ -1412,7 +1433,6 @@ async function loadAdmin(){
   $("sMin").value=settings.min_order??10;$("sMax").value=settings.max_order??50000;
   $("sWa").value=settings.whatsapp||"";$("sFb").value=settings.facebook||"";
   $("sHidden").value=(settings.hidden_categories||[]).join(",");
-  $("sOverrides").value=JSON.stringify(settings.price_overrides||{});
   $("sAbout").value=settings.page_about||"";$("sTerms").value=settings.page_terms||"";
   $("sPrivacy").value=settings.page_privacy||"";
 }
@@ -1562,6 +1582,79 @@ async function deleteCoupon(id){
   msg("adMsg",error?"❌ "+esc(error.message):"Coupon deleted.",error?"err":"good");
   loadCoupons();
 }
+
+/* ---------- admin: custom pricing per package ---------- */
+let cpGame=null,cpOffers=[];
+const autoPrice=o=>Math.ceil(o.price_usd*(Number(settings.usd_rate??1)||1)*(1+Number(settings.markup_percent??5)/100));
+async function cpSearch(){
+  if(!$("cpGames"))return;
+  if(!games.length&&sb){try{const r=await proxy({action:"catalog"});if(r.ok){games=r.categories||[];cacheSet({games})}}catch(e){}}
+  const q=($("cpQ").value||"").toLowerCase().trim();
+  const list=games.filter(g=>!q||g.name.toLowerCase().includes(q)||g.category_id.toLowerCase().includes(q));
+  $("cpCount").textContent=list.length+" categories available"+(q?"":" · Start typing to search");
+  $("cpGames").innerHTML=q?list.slice(0,30).map(g=>
+    '<button class="cpgame" onclick="cpPick(\''+esc(g.category_id)+'\')"><span>'+esc(g.name)+'</span><small class="muted">'+esc(g.category_id)+'</small></button>').join("")
+    +(list.length>30?'<p class="muted" style="margin-top:8px">Showing first 30 — type more to narrow down.</p>':"")
+    :(list.length?"":'<p class="muted">No games found.</p>');
+}
+async function cpPick(catId){
+  cpGame=games.find(g=>g.category_id===catId);if(!cpGame)return;
+  $("cpBox").innerHTML='<div class="spin">Loading packages…</div>';
+  try{const r=await proxy({action:"offers",category_id:catId});
+    if(!r.ok)throw new Error(r.error||"Package load failed");
+    cpOffers=r.offers||[];cpRender();
+  }catch(e){$("cpBox").innerHTML='<p class="muted">❌ '+esc(e.message)+'</p>'}
+}
+function cpRender(){
+  if(!cpGame)return;
+  const ov=settings.price_overrides||{};
+  const customCount=cpOffers.filter(o=>ov[cpGame.category_id+"|"+o.offer_id]!=null).length;
+  $("cpBox").innerHTML='<h3 style="margin-top:20px">'+esc(cpGame.name)+'</h3>'+
+    '<p class="muted">'+cpOffers.length+' packages · '+customCount+' custom price(s). Leave a box empty for the auto price.</p>'+
+    cpOffers.map((o,i)=>{
+      const key=cpGame.category_id+"|"+o.offer_id,has=ov[key]!=null&&Number(ov[key])>0;
+      const sell=has?Math.ceil(Number(ov[key])):autoPrice(o);
+      return '<div class="cprow"><div class="grow"><b>'+esc(o.name)+'</b> '+(has?'<span class="badge custom">Custom</span>':"")+
+        '<br><small class="muted">API price: '+taka(Math.ceil(o.price_usd*(Number(settings.usd_rate??1)||1)))+
+        ' · Auto price: '+taka(autoPrice(o))+' · Selling now: <b>'+taka(sell)+'</b></small></div>'+
+        '<input id="cpIn'+i+'" type="number" min="1" step="1" placeholder="Auto" value="'+(has?Math.ceil(Number(ov[key])):"")+'">'+
+        '<button class="btn sm" onclick="cpSaveRow('+i+')">Save</button>'+
+        (has?'<button class="btn ghost sm" onclick="cpRemove('+i+')">Remove</button>':"")+'</div>'}).join("")+
+    '<button class="btn" style="margin-top:14px" onclick="cpSaveAll()">Save All Prices</button>';
+}
+function cpApply(i,raw){
+  const o=cpOffers[i],key=cpGame.category_id+"|"+o.offer_id;
+  settings.price_overrides=settings.price_overrides||{};
+  if(raw===""){delete settings.price_overrides[key];return true}
+  const v=Math.round(Number(raw));
+  if(!v||v<=0)return false;
+  settings.price_overrides[key]=v;return true;
+}
+async function cpPersist(okText){
+  const{error}=await sb.from("settings").upsert({key:"shop",
+    value:{...settings,price_overrides:settings.price_overrides||{}},
+    updated_at:new Date().toISOString()});
+  if(error)return msg("adMsg","❌ "+esc(error.message),"err");
+  msg("adMsg","✅ "+okText+" Customers will see the new price right away.","good");
+  await loadSettings();cpRender();
+}
+async function cpSaveRow(i){
+  const raw=$("cpIn"+i).value.trim();
+  if(!cpApply(i,raw))return msg("adMsg","❌ Custom price must be a positive amount in taka (or empty for auto price).","err");
+  await cpPersist("Price saved for "+cpOffers[i].name+".");
+}
+async function cpRemove(i){
+  $("cpIn"+i).value="";cpApply(i,"");
+  await cpPersist("Custom price removed — auto price restored for "+cpOffers[i].name+".");
+}
+async function cpSaveAll(){
+  for(let i=0;i<cpOffers.length;i++){
+    if(!cpApply(i,$("cpIn"+i).value.trim()))
+      return msg("adMsg","❌ Check the price for "+cpOffers[i].name+" — positive taka amount or empty.","err");
+  }
+  await cpPersist("All custom prices saved for "+cpGame.name+".");
+}
+
 async function apiBalance(){
   $("apiBal").textContent="Checking…";
   try{const r=await proxy({action:"balance"});
@@ -1569,8 +1662,7 @@ async function apiBalance(){
   }catch(e){$("apiBal").textContent="❌ "+e.message}
 }
 async function saveSettings(){
-  let overrides;
-  try{overrides=JSON.parse($("sOverrides").value||"{}")}catch(e){return msg("adMsg","❌ Price override JSON is invalid.","err")}
+  const overrides=settings.price_overrides||{};
   const num=(id,def)=>{const v=Number($(id).value);return $(id).value.trim()===""||isNaN(v)?def:v};
   const v={shop_name:$("sName").value.trim()||"Revamp Dias Shop",logo_url:$("sLogo").value.trim(),
     banner_images:$("sBanners").value.split("\n").map(s=>s.trim()).filter(Boolean),
@@ -1597,8 +1689,11 @@ async function saveSettings(){
   $("yr").textContent=new Date().getFullYear();
   paintTheme();
   if(!CONFIGURED)msg("setupMsg","🛠️ <b>Setup pending:</b> Add SUPABASE_URL and SUPABASE_ANON_KEY at the top of index.html. Follow SETUP-GUIDE.txt.","info");
+  const bootCache=cacheGet();
+  if(bootCache?.games?.length){games=bootCache.games;try{renderGames()}catch(e){}}
   await loadSettings();
-  await refreshProfile();
+  if(games.length)renderGames();
+  refreshProfile();
   await loadGames();
   loadReviews();
   ziniReturn();
