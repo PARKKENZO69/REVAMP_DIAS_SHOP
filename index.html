@@ -127,7 +127,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .badge.banned{background:#450a0a;color:#fca5a5}.badge.active{background:#14532d;color:#86efac}
 .setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;font-weight:800}
 
-/* ===== TopUp v11 ===== */
+/* ===== TopUp v11.1 ===== */
 .pkg{text-align:left;display:flex;flex-direction:column}
 .pkg.sel{border-color:var(--orange);background:linear-gradient(160deg,#3a2110,var(--card2));box-shadow:var(--shadow)}
 .pkg .pname{font-size:15.5px;line-height:1.35;min-height:42px}
@@ -146,7 +146,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .stickybar .stext small{display:block;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stickybar .samt{color:var(--orange);font-size:19px;font-weight:900;white-space:nowrap}
 .stickybar .btn{flex:none;padding:12px 20px}
-/* ===== TopUp v11 multi-pack + coupons ===== */
+/* ===== TopUp v11.1 multi-pack + coupons ===== */
 .pkg{position:relative}
 .pkg .selcheck{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;font-weight:900;font-size:13px;display:none;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .pkg.sel .selcheck{display:flex}
@@ -163,7 +163,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .couponbox{margin-top:14px;background:var(--card2);border:1px dashed var(--orange);border-radius:14px;padding:12px}
 .gbadge{background:#172554;color:#93c5fd;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
 .cpbadge{background:#14532d;color:#86efac;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
-/* ===== TopUp v11 ===== */
+/* ===== TopUp v11.1 ===== */
 .avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--orange);background:linear-gradient(135deg,var(--orange),var(--gold));color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
 .feats{display:flex;flex-direction:column;gap:11px}
 .whyrow{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
@@ -231,7 +231,7 @@ html.light .whyrow .wic{background:#ffedd5}
 details.manualbox{margin-top:16px;border:1px dashed var(--line);border-radius:15px;padding:13px 15px}
 details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
 
-/* ===== TopUp v11 professional home ===== */
+/* ===== TopUp v11.1 professional home ===== */
 .wrap{max-width:820px}
 h2.sec{align-items:center;color:var(--text)}
 h2.sec:before{content:"";width:5px;height:24px;border-radius:99px;background:linear-gradient(180deg,var(--orange),var(--gold));flex:none}
@@ -271,7 +271,7 @@ h2.sec .va{color:var(--orange)}
 }
 @media(min-width:640px) and (max-width:899px){.gamegrid{grid-template-columns:repeat(3,1fr)}}
 
-/* ===== TopUp v11 professional polish + reseller ===== */
+/* ===== TopUp v11.1 professional polish + reseller ===== */
 :root{--radius:18px;--shadow2:0 14px 34px rgba(0,0,0,.38)}
 body{letter-spacing:.1px;-webkit-font-smoothing:antialiased}
 header{background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -317,7 +317,7 @@ html.light .cmpbox.hot{background:#ffedd5}
 .cmpbox .big{font-size:24px;font-weight:900;color:var(--orange);margin:5px 0 2px}
 .cmpbox small{color:var(--muted);line-height:1.5;display:block}
 
-/* ===== TopUp v11 premium + features ===== */
+/* ===== TopUp v11.1 premium + features ===== */
 body{background:radial-gradient(900px 420px at 85% -80px,rgba(255,122,0,.20),transparent 60%),radial-gradient(700px 380px at 0% 0%,rgba(245,179,1,.10),transparent 55%),var(--bg)}
 header{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .bottomnav{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -425,7 +425,7 @@ header{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:b
   <div class="duocards">
     <div class="duocard spin11" id="spinCard" onclick="openSpin()"><h3>🎡 Daily Spin</h3>
       <p>Spin free every day — win wallet money, points &amp; coupons!</p></div>
-    <div class="duocard ref11" onclick="show('settings')"><h3>👥 Refer &amp; Earn</h3>
+    <div class="duocard ref11" id="refCard" onclick="show('settings')"><h3>👥 Refer &amp; Earn</h3>
       <p id="refCardText">Invite friends and earn wallet reward on their first order.</p></div>
   </div>
   <div id="wishSection" style="display:none">
@@ -625,8 +625,8 @@ header{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:b
   <button class="accmenu" onclick="show('track')"><span class="aic">📦</span><span class="grow"><b>Track Order</b><small>Check status with your Order ID</small></span><span>›</span></button>
   <button class="accmenu" onclick="document.getElementById('accPhone').focus()"><span class="aic">⚙️</span><span class="grow"><b>Settings</b><small>Phone number, dark/light mode</small></span><span>›</span></button>
   <button class="accmenu" onclick="show('reseller')"><span class="aic">💼</span><span class="grow"><b>Reseller Program</b><small id="accResellerSub">Lower prices on every package</small></span><span>›</span></button>
-  <button class="accmenu" onclick="openSpin()"><span class="aic">🎡</span><span class="grow"><b>Daily Spin</b><small>Free spin every day — win prizes</small></span><span>›</span></button>
-  <div class="panel">
+  <button class="accmenu" id="accSpinRow" onclick="openSpin()"><span class="aic">🎡</span><span class="grow"><b>Daily Spin</b><small>Free spin every day — win prizes</small></span><span>›</span></button>
+  <div class="panel" id="refPanel">
     <h3>👥 Refer &amp; Earn</h3>
     <p class="muted" style="margin-top:6px" id="refInfo">Share your link — earn wallet reward when your friend completes their first order.</p>
     <label>Your Referral Link</label>
@@ -648,7 +648,7 @@ header{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:b
   <button class="setrow" onclick="toggleTheme()"><span id="themeRowIcon">☀️</span><span class="grow" id="themeRowText">Light Mode</span><span>›</span></button>
   <button class="setrow" id="loginRow" onclick="openAuth()"><span>👤</span><span class="grow">Login / Sign Up</span><span>›</span></button>
   <button class="btn danger" id="logoutRow" style="display:none;width:100%;padding:15px;border-radius:16px;margin-top:14px" onclick="logout()">🚪 Sign Out</button>
-  <p class="muted" style="text-align:center;margin-top:20px">TopUp v11</p>
+  <p class="muted" style="text-align:center;margin-top:20px">TopUp v11.1</p>
 </section>
 
 <section class="view" id="v-reseller">
@@ -867,7 +867,7 @@ header{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:b
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: TopUp v11</small></p>
+  <small>Version: TopUp v11.1</small></p>
 </div></footer>
 
 <div class="floatbtns">
@@ -1133,10 +1133,13 @@ function paintRefCard(){
   el.textContent=r>0?("Invite friends — earn "+taka(r)+" wallet reward on their first order!")
     :"Invite friends and earn wallet reward on their first order.";
   const sc=$("spinCard");if(sc)sc.style.display=settings.spin_enabled===false?"none":"";
+  const sr=$("accSpinRow");if(sr)sr.style.display=settings.spin_enabled===false?"none":"";
+  const rc=$("refCard");if(rc)rc.style.display=r>0?"":"none";
+  const rp=$("refPanel");if(rp)rp.style.display=r>0?"":"none";
 }
 
 /* ---------- fast-load cache (stale-while-revalidate) ---------- */
-const CACHE_KEY="rds-cache-v11";
+const CACHE_KEY="rds-cache-v11.1";
 function cacheGet(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||"null")}catch(e){return null}}
 function cacheSet(patch){try{localStorage.setItem(CACHE_KEY,JSON.stringify({...cacheGet(),...patch,at:Date.now()}))}catch(e){}}
 
