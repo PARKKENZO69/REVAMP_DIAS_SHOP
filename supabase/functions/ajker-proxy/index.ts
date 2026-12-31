@@ -2,8 +2,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const AJKER = "https://api.ajkerapi.com";
-const KEY = Deno.env.get("AJKER_API_KEY") || "";
-const ZINI_KEY = Deno.env.get("ZINIPAY_API_KEY") || "";
+const KEY = (Deno.env.get("AJKER_API_KEY") || "").trim();
+const ZINI_KEY = (Deno.env.get("ZINIPAY_API_KEY") || "").trim();
 const ZINI = "https://api.zinipay.com";
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
