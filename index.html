@@ -6,7 +6,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>try{if(localStorage.getItem("rds-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <style>
-:root{--bg:#0a0a0b;--bg2:#111113;--card:#1c1c1f;--card2:#242428;--text:#fff8ec;--muted:#a8a29e;--line:#2e2a26;--input:#141416;--orange:#ff7a00;--orange2:#ff9500;--gold:#f5b301;--red:#e11d2e;--green:#22c55e;--shadow:0 6px 22px rgba(255,122,0,.16)}
+:root{--bg:#120b06;--bg2:#1a110a;--card:#211710;--card2:#2a1d13;--text:#fff8ec;--muted:#b8a894;--line:#3d2c1d;--input:#1a120b;--orange:#ff7a00;--orange2:#ff9500;--gold:#f5b301;--red:#e11d2e;--green:#22c55e;--shadow:0 6px 22px rgba(255,122,0,.16)}
 html.light{--bg:#fffaf2;--bg2:#fff3e2;--card:#ffffff;--card2:#fff7ea;--text:#1c1917;--muted:#78716c;--line:#f0e0cb;--input:#ffffff;--shadow:0 6px 22px rgba(255,122,0,.14)}
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:78px;transition:background .2s,color .2s}
 a{color:var(--orange);text-decoration:none}button{cursor:pointer;font:inherit;color:inherit}
@@ -104,7 +104,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);border-top:1px solid var(--line);display:flex;max-width:760px;margin:auto}
 .bottomnav button{flex:1;background:none;border:0;padding:9px 0 10px;font-size:11.5px;font-weight:700;color:var(--muted)}
 .bottomnav button .ic{display:block;font-size:20px;margin-bottom:2px}
-.bottomnav button.on{color:var(--gold)}
+.bottomnav button.on{color:var(--orange)}
 .wafloat{position:fixed;right:16px;bottom:92px;z-index:55;width:54px;height:54px;border-radius:50%;background:#25d366;color:#fff;font-size:26px;display:none;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 .admenu{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
 .admenu::-webkit-scrollbar{display:none}
@@ -116,14 +116,81 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .banthumb img{width:104px;height:46px;object-fit:cover;border-radius:9px;flex:none;background:#0003}
 .badge.banned{background:#450a0a;color:#fca5a5}.badge.active{background:#14532d;color:#86efac}
 .setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;font-weight:800}
+
+/* ===== TopUp v5 ===== */
+.avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--orange);background:linear-gradient(135deg,var(--orange),var(--gold));color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
+.feats{display:flex;flex-direction:column;gap:11px}
+.whyrow{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
+.whyrow .wic{width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-size:23px;background:linear-gradient(135deg,#431407,#7c2d12);border:1px solid var(--line)}
+html.light .whyrow .wic{background:#ffedd5}
+.whyrow b{display:block;margin-bottom:2px}.whyrow p{color:var(--muted);font-size:13px;line-height:1.5}
+.revtop{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.revbars{flex:1;min-width:170px}
+.bar{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:3px 0}
+.bar .track{flex:1;height:8px;border-radius:99px;background:var(--card2);overflow:hidden}
+.bar .fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--gold));border-radius:99px}
+.fpills{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}.fpills::-webkit-scrollbar{display:none}
+.fpill{flex:none;padding:8px 15px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:13.5px}
+.fpill.on{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border-color:transparent}
+.revhead{display:flex;align-items:center;gap:11px}
+.revava{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--orange),var(--gold))}
+.vbadge{background:#14532d;color:#86efac;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
+.ocard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.ocard .otop{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ocard .oid{font-weight:900;letter-spacing:.4px}
+.ocard .odate{color:var(--muted);font-size:12.5px}
+.sbadge{margin-left:auto;padding:4px 11px;border-radius:99px;font-size:11px;font-weight:900;letter-spacing:.6px}
+.sbadge.completed{background:#14532d;color:#86efac}.sbadge.processing{background:#172554;color:#93c5fd}
+.sbadge.pending{background:#713f12;color:#fde68a}.sbadge.failed{background:#450a0a;color:#fca5a5}
+.ocard .ogame{font-weight:800;margin-top:11px;font-size:15.5px}
+.ocard .ometa{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.6}
+.ocard .oprice{display:flex;align-items:center;margin-top:10px}
+.ocard .oprice b{color:var(--orange);font-size:19px}
+.ocard .oprice span{margin-left:auto;color:var(--muted);font-weight:700;font-size:13.5px}
+.ocard .obtns{display:flex;gap:9px;margin-top:13px}.ocard .obtns button{flex:1}
+.walletcard{background:linear-gradient(135deg,#431407,#7c2d12 60%,#9a3412);border:1px solid #7c2d12;border-radius:20px;padding:20px;color:#fff;box-shadow:var(--shadow)}
+.walletcard .wlabel{color:#fed7aa;font-size:13px;font-weight:700}
+.walletcard .wbal{font-size:36px;font-weight:900;margin-top:4px}
+.activebadge{background:#14532d;color:#86efac;font-size:11px;font-weight:900;padding:3px 10px;border-radius:99px;vertical-align:8px;margin-left:8px}
+.amtrow{display:flex;align-items:center;gap:9px;background:var(--input);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-top:8px}
+.amtrow span{font-size:20px;font-weight:900;color:var(--orange)}
+.amtrow input{border:0;background:transparent;font-size:19px;font-weight:800;padding:11px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-weight:800;font-size:13.5px}
+.chip:active{border-color:var(--orange);color:var(--orange)}
+.paybig{width:100%;padding:16px;font-size:17px;border-radius:16px;margin-top:15px}
+.secnote{text-align:center;color:var(--muted);font-size:12.5px;margin-top:9px}
+.histrow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 15px;margin-top:10px}
+.histrow .hic{width:42px;height:42px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--card2)}
+.histrow .ht{flex:1;min-width:0}.histrow .ht b{display:block;font-size:14.5px}
+.histrow .ht small{color:var(--muted)}
+.histrow .hamt{text-align:right}.histrow .hamt b{font-size:15.5px}
+.hamt .plus{color:var(--green)}.hamt .minus{color:#f87171}
+.progress{display:flex;align-items:flex-start;margin:14px 2px 4px}
+.progress .pstep{flex:1;text-align:center;position:relative;font-size:11px;color:var(--muted);font-weight:700}
+.progress .pstep:before{content:"";display:block;width:15px;height:15px;border-radius:50%;background:var(--card2);border:2px solid var(--line);margin:0 auto 5px;position:relative;z-index:1}
+.progress .pstep:after{content:"";position:absolute;top:8px;left:-50%;width:100%;height:3px;background:var(--line)}
+.progress .pstep:first-child:after{display:none}
+.progress .pstep.done{color:var(--orange)}
+.progress .pstep.done:before{background:var(--orange);border-color:var(--orange)}
+.progress .pstep.done:after{background:var(--orange)}
+.accava{width:74px;height:74px;border-radius:50%;margin:6px auto 10px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--orange),var(--gold));border:3px solid var(--orange)}
+.accmenu{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;margin-top:10px}
+.accmenu .aic{width:44px;height:44px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--card2)}
+.accmenu b{display:block;font-size:15px}.accmenu small{color:var(--muted)}
+.floatbtns{position:fixed;right:16px;bottom:92px;z-index:55;display:flex;flex-direction:column;gap:11px}
+.floatbtns a{width:52px;height:52px;border-radius:50%;color:#fff;font-size:24px;display:none;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.4);font-weight:900}
+#fbFloat{background:#1877f2;font-family:Georgia,serif}
+#waFloat2{background:#25d366}
+details.manualbox{margin-top:16px;border:1px dashed var(--line);border-radius:15px;padding:13px 15px}
+details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
 </style></head><body>
 <header><div class="wrap">
   <div class="hbar">
     <a class="logo" href="#" onclick="show('home');return false"><span id="logoBox"></span><span id="shopName">Revamp Dias Shop</span></a>
     <div class="hsp"></div>
     <button class="iconbtn" onclick="toggleSearch()" aria-label="Search">🔍</button>
-    <button class="iconbtn" id="themeBtn" onclick="toggleTheme()" aria-label="Dark / light mode">☀️</button>
-    <button class="btn sm" id="authBtn" onclick="openAuth()">Login</button>
+    <button class="avatar" id="authBtn" onclick="openAuth()" aria-label="Account">👤</button>
   </div>
   <div class="searchbar" id="searchBar"><input id="q" placeholder="Search games… (Free Fire, PUBG, Mobile Legends)" oninput="onSearch()"></div>
 </div></header>
@@ -145,14 +212,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
   <div id="otherSection">
     <h2 class="sec"><span id="otherTitle">Other Popular Games</span><small id="gameCount"></small>
       <button class="va" id="viewAllBtn" onclick="toggleViewAll()">View all →</button></h2>
-    <div class="ranklist" id="games"></div>
+    <div class="mlgrid" id="games"></div>
   </div>
   <h2 class="sec">Why Choose <span id="whyName">Revampdias</span>?</h2>
   <div class="feats">
-    <div class="feat"><div class="ic">⚡</div><b>Instant Delivery</b><p>Payment confirm holei top-up auto chole jay — usually 1-5 minute.</p></div>
-    <div class="feat"><div class="ic">🛡️</div><b>100% Safe &amp; Secure</b><p>Prottek order TrxID diye verify kora hoy, official top-up only.</p></div>
-    <div class="feat"><div class="ic">🏷️</div><b>Best Price Guarantee</b><p>Kom dame best package — regular discount offer thake.</p></div>
-    <div class="feat"><div class="ic">🎧</div><b>24/7 Customer Support</b><p>Problem hole WhatsApp/Facebook-e message dao, help paba.</p></div>
+    <div class="whyrow"><div class="wic">⚡</div><div><b>Instant Delivery</b><p>Payment confirm holei top-up automatic chole jay, beshir bhag order koyek minute-e done.</p></div></div>
+    <div class="whyrow"><div class="wic">🛡️</div><div><b>Safe &amp; Secure</b><p>Official top-up only. Prottek payment verify kore tarpor-i delivery hoy.</p></div></div>
+    <div class="whyrow"><div class="wic">🏷️</div><div><b>Best Price</b><p>Kom dame package, majhe majhe discount offer-o thake.</p></div></div>
+    <div class="whyrow"><div class="wic">🎧</div><div><b>24/7 Support</b><p>Kono problem hole WhatsApp ba Facebook-e message dao, help peye jaba.</p></div></div>
   </div>
   <h2 class="sec">How To Top Up</h2>
   <div class="steps">
@@ -164,6 +231,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
   <h2 class="sec" id="reviewsAnchor">What Gamers Say
     <button class="va" onclick="openReview()">✍️ Write a Review</button></h2>
   <div id="revSummary"></div>
+  <div class="fpills" id="revFilters"></div>
   <div id="revList"><p class="muted">Loading reviews…</p></div>
 </section>
 
@@ -203,46 +271,90 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 </section>
 
 <section class="view" id="v-orders">
-  <h2 class="sec">My Orders</h2>
-  <div class="panel"><div id="myOrders" style="overflow-x:auto"><p class="muted">Loading…</p></div></div>
+  <h2 class="sec">🧾 My Orders</h2>
+  <div class="fpills" id="orderFilters">
+    <button class="fpill on" data-of="all" onclick="setOrderFilter('all')">All</button>
+    <button class="fpill" data-of="completed" onclick="setOrderFilter('completed')">Completed</button>
+    <button class="fpill" data-of="pending" onclick="setOrderFilter('pending')">Pending</button>
+    <button class="fpill" data-of="failed" onclick="setOrderFilter('failed')">Failed</button>
+  </div>
+  <div id="myOrders"><p class="muted" style="margin-top:14px">Loading…</p></div>
 </section>
 
 <section class="view" id="v-wallet">
-  <h2 class="sec">Wallet</h2>
-  <div class="panel">
-    <div class="stats"><div class="stat"><span class="muted">Wallet Balance</span><b id="accBal">৳0</b></div>
-    <div class="stat"><span class="muted">Account</span><b id="accInfo" style="font-size:14px;word-break:break-all">—</b></div></div>
-    <div id="aMsg" class="msg"></div>
-    <h3 style="margin-top:20px">Wallet-e Taka Add Koro</h3>
-    <p class="muted" id="topupNumbers" style="margin-top:6px"></p>
-    <div class="fgrid">
-      <div><label>Amount (৳)</label><input id="wAmt" type="number" min="10" placeholder="500"></div>
-      <div><label>Method</label><select id="wMethod">
-        <option value="bkash">bKash</option><option value="nagad">Nagad</option>
-        <option value="rocket">Rocket</option><option value="upay">Upay</option></select></div>
-      <div><label>Sender Number</label><input id="wSender" placeholder="01XXXXXXXXX"></div>
-      <div><label>TrxID</label><input id="wTrxid" placeholder="TrxID"></div>
-    </div>
-    <button class="btn" style="margin-top:15px" onclick="walletTopup()">Submit Top-Up Request</button>
-    <button class="btn buybtn" style="margin-top:10px" onclick="walletGateway()">⚡ Automatic Payment diye Add Koro</button>
-    <h3 style="margin-top:24px">Wallet Requests</h3>
-    <div id="myReqs" style="overflow-x:auto"></div>
+  <h2 class="sec">👛 My Wallet</h2>
+  <div class="walletcard">
+    <div class="wlabel">Available Balance<span class="activebadge">● Active</span></div>
+    <div class="wbal" id="accBal">৳0</div>
+    <div style="color:#fed7aa;font-size:13px;margin-top:3px" id="accInfo">—</div>
   </div>
+  <div id="aMsg" class="msg"></div>
+  <div class="panel">
+    <h3>➕ Add Money</h3>
+    <label>Amount</label>
+    <div class="amtrow"><span>৳</span><input id="wAmt" type="number" min="10" placeholder="0" oninput="paintPayBtn()"></div>
+    <div class="chips">
+      <button class="chip" onclick="addAmt(50)">+50</button>
+      <button class="chip" onclick="addAmt(100)">+100</button>
+      <button class="chip" onclick="addAmt(200)">+200</button>
+      <button class="chip" onclick="addAmt(500)">+500</button>
+      <button class="chip" onclick="addAmt(1000)">+1000</button>
+      <button class="chip" onclick="addAmt(2000)">+2000</button>
+    </div>
+    <button class="btn paybig" id="wPayBtn" onclick="walletGateway()">⚡ Pay ৳0</button>
+    <p class="secnote">🔒 Secured automated payment · bKash / Nagad / Rocket / Upay</p>
+    <details class="manualbox">
+      <summary>Manual payment diye add koro (Send Money + TrxID)</summary>
+      <p class="muted" id="topupNumbers" style="margin-top:9px"></p>
+      <div class="fgrid">
+        <div><label>Method</label><select id="wMethod">
+          <option value="bkash">bKash</option><option value="nagad">Nagad</option>
+          <option value="rocket">Rocket</option><option value="upay">Upay</option></select></div>
+        <div><label>Sender Number</label><input id="wSender" placeholder="01XXXXXXXXX"></div>
+        <div><label>TrxID</label><input id="wTrxid" placeholder="TrxID"></div>
+      </div>
+      <button class="btn ghost" style="margin-top:14px" onclick="walletTopup()">Submit Top-Up Request</button>
+    </details>
+  </div>
+  <h2 class="sec">History</h2>
+  <div class="fpills" id="histFilters">
+    <button class="fpill on" data-hf="all" onclick="setHistFilter('all')">All</button>
+    <button class="fpill" data-hf="deposits" onclick="setHistFilter('deposits')">Deposits</button>
+    <button class="fpill" data-hf="purchases" onclick="setHistFilter('purchases')">Purchases</button>
+    <button class="fpill" data-hf="refunds" onclick="setHistFilter('refunds')">Refunds</button>
+  </div>
+  <div id="wHistory"><p class="muted" style="margin-top:14px">Loading…</p></div>
 </section>
 
 <section class="view" id="v-track">
-  <h2 class="sec">Track Your Order</h2>
+  <h2 class="sec">📦 Track Your Order</h2>
   <div class="panel">
     <div id="tMsg" class="msg"></div>
     <label>Order ID</label><input id="tId" placeholder="Order ID paste koro">
     <label>Phone Number</label><input id="tPhone" placeholder="01XXXXXXXXX">
-    <button class="btn" style="width:100%;margin-top:16px;padding:14px" onclick="track()">Track Order</button>
+    <button class="btn" style="width:100%;margin-top:16px;padding:14px" onclick="track()">🔍 Track Order</button>
     <div id="tResult" style="margin-top:14px"></div>
   </div>
+  <div id="recentOrders"></div>
 </section>
 
 <section class="view" id="v-settings">
-  <h2 class="sec">Settings</h2>
+  <h2 class="sec">👤 My Account</h2>
+  <div class="panel" style="text-align:center">
+    <div class="accava" id="accAva">👤</div>
+    <h3 id="accName" style="font-size:19px">Guest</h3>
+    <p class="muted" id="accEmail">Login kora nai</p>
+    <p class="muted" id="accSince"></p>
+    <div class="stats" style="margin-top:16px;text-align:left">
+      <div class="stat"><span class="muted">🧾 Total Orders</span><b id="accOrders">0</b></div>
+      <div class="stat"><span class="muted">💸 Total Spent</span><b id="accSpent">৳0</b></div>
+    </div>
+  </div>
+  <button class="accmenu" onclick="show('wallet')"><span class="aic">👛</span><span class="grow"><b>My Wallet</b><small>Balance dekho, taka add koro</small></span><span>›</span></button>
+  <button class="accmenu" onclick="show('orders')"><span class="aic">🧾</span><span class="grow"><b>My Orders</b><small>Sob order ar status</small></span><span>›</span></button>
+  <button class="accmenu" onclick="show('track')"><span class="aic">📦</span><span class="grow"><b>Track Order</b><small>Order ID diye status check</small></span><span>›</span></button>
+  <button class="accmenu" onclick="document.getElementById('accPhone').focus()"><span class="aic">⚙️</span><span class="grow"><b>Settings</b><small>Phone number, dark/light mode</small></span><span>›</span></button>
+  <button class="accmenu" id="adminRow" style="display:none" onclick="show('admin')"><span class="aic">👑</span><span class="grow"><b>Admin Panel</b><small>Shop control — owner only</small></span><span>›</span></button>
   <div class="panel">
     <p class="muted" id="setInfo">Login kora nai.</p>
     <label>Phone</label>
@@ -251,10 +363,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
     <div id="sMsg" class="msg"></div>
   </div>
   <button class="setrow" onclick="toggleTheme()"><span id="themeRowIcon">☀️</span><span class="grow" id="themeRowText">Light Mode</span><span>›</span></button>
-  <button class="setrow" id="adminRow" style="display:none" onclick="show('admin')"><span>👑</span><span class="grow">Admin Panel</span><span>›</span></button>
-  <button class="setrow" onclick="show('track')"><span>📦</span><span class="grow">Track Order</span><span>›</span></button>
   <button class="setrow" id="loginRow" onclick="openAuth()"><span>👤</span><span class="grow">Login / Sign Up</span><span>›</span></button>
-  <button class="setrow" id="logoutRow" style="display:none" onclick="logout()"><span>🚪</span><span class="grow">Logout</span><span>›</span></button>
+  <button class="btn danger" id="logoutRow" style="display:none;width:100%;padding:15px;border-radius:16px;margin-top:14px" onclick="logout()">🚪 Sign Out</button>
+  <p class="muted" style="text-align:center;margin-top:20px">TopUp v5</p>
 </section>
 
 <section class="view" id="v-admin">
@@ -374,10 +485,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: 2026-12-31 TopUp v4</small></p>
+  <small>Version: TopUp v5</small></p>
 </div></footer>
 
-<a class="wafloat" id="waFloat" target="_blank" aria-label="WhatsApp">💬</a>
+<div class="floatbtns">
+  <a id="fbFloat" target="_blank" aria-label="Facebook">f</a>
+  <a id="waFloat2" target="_blank" aria-label="WhatsApp">💬</a>
+</div>
 <nav class="bottomnav" id="bottomNav">
   <button data-v="home" class="on" onclick="show('home')"><span class="ic">🏠</span>Home</button>
   <button data-v="orders" onclick="show('orders')"><span class="ic">🧾</span>Orders</button>
@@ -442,7 +556,6 @@ function msg(id,text,type){const e=$(id);e.className="msg "+(type||"info");e.inn
 /* ---------- theme ---------- */
 function paintTheme(){
   const light=document.documentElement.classList.contains("light");
-  $("themeBtn").textContent=light?"🌙":"☀️";
   $("themeRowIcon").textContent=light?"🌙":"☀️";
   $("themeRowText").textContent=light?"Dark Mode":"Light Mode";
 }
@@ -459,7 +572,7 @@ function show(v){
   document.querySelectorAll(".view").forEach(e=>e.classList.remove("on"));
   $("v-"+v).classList.add("on");window.scrollTo(0,0);
   document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  if(v==="wallet")loadWallet();if(v==="orders")loadOrders();if(v==="admin")loadAdmin();if(v==="settings")paintSettings();
+  if(v==="wallet")loadWallet();if(v==="orders")loadOrders();if(v==="admin")loadAdmin();if(v==="settings")paintSettings();if(v==="track")loadRecentOrders();
 }
 function toggleSearch(){
   const b=$("searchBar");b.classList.toggle("on");
@@ -503,8 +616,13 @@ async function loadSettings(){
   $("fSupport").innerHTML=sup.join(" · ");
   $("fPay").textContent=Object.values(PAY).filter(p=>p.key&&settings[p.key])
     .map(p=>p.label+": "+settings[p.key]).join(" · ");
-  const wa=$("waFloat");
-  if(settings.whatsapp){wa.href=settings.whatsapp;wa.style.display="flex"}else wa.style.display="none";
+  const waLink=settings.whatsapp?(String(settings.whatsapp).startsWith("http")?settings.whatsapp
+    :"https://wa.me/"+String(settings.whatsapp).replace(/[^0-9]/g,"")):"";
+  const fbLink=settings.facebook?(String(settings.facebook).startsWith("http")?settings.facebook
+    :"https://"+settings.facebook):"";
+  const wa=$("waFloat2"),fb=$("fbFloat");
+  if(waLink){wa.href=waLink;wa.style.display="flex"}else wa.style.display="none";
+  if(fbLink){fb.href=fbLink;fb.style.display="flex"}else fb.style.display="none";
   renderBanner();
 }
 function renderBanner(){
@@ -565,7 +683,7 @@ function renderGames(){
     $("gameCount").textContent="("+(q?list.length:other.length)+" items)";
     $("viewAllBtn").textContent=viewAll?"Show less ↑":"View all →";
     $("viewAllBtn").style.display=q?"none":"block";
-    $("games").innerHTML=rows.length?rows.map(rankRow).join("")
+    $("games").innerHTML=rows.length?rows.map(mlCard).join("")
       :'<p class="muted">Kono game pawa jayni.</p>';
   }
 }
@@ -587,7 +705,7 @@ async function openGame(catId){
   if(profile?.phone)$("cPhone").value=profile.phone;
   $("gBanner").innerHTML=settings.game_banner_url
     ?'<img src="'+esc(settings.game_banner_url)+'" alt="banner" style="width:100%;height:130px;object-fit:cover;border-radius:16px;margin-top:14px">':"";
-  show("game");renderPayRows();setPay(user?"wallet":"bkash");
+  show("game");renderPayRows();setPay(settings.zinipay_enabled!==false?"zinipay":(user?"wallet":"bkash"));
   try{const r=await proxy({action:"offers",category_id:catId});
     if(!r.ok)throw new Error(r.error||"Package load failed");
     offers=r.offers||[];fields=r.fields||[{key:"player_id",label:"Player ID / UID",type:"text"}];
@@ -672,6 +790,25 @@ async function placeOrder(){
   }catch(e){msg("gMsg","❌ "+esc(e.message),"err")}
   btn.disabled=false;summary();
 }
+function orderStatus(o){
+  if(o.status==="completed")return{key:"completed",label:"COMPLETED"};
+  if(["failed","rejected","refunded"].includes(o.status)||["rejected","refunded"].includes(o.payment_state))
+    return{key:"failed",label:"FAILED"};
+  if(o.status==="processing")return{key:"processing",label:"PROCESSING"};
+  return{key:"pending",label:"PENDING"};
+}
+function progressHtml(o){
+  const st=orderStatus(o).key;
+  if(st==="failed")return '<p style="color:#f87171;font-weight:800;margin-top:10px">❌ Order failed / rejected — problem hole support-e message dao.</p>';
+  const done=st==="completed"?4:st==="processing"?3:1;
+  const steps=["Placed","Processing","Sending","Done"];
+  return '<div class="progress">'+steps.map((t,i)=>
+    '<div class="pstep'+(i<done?" done":"")+'">'+t+"</div>").join("")+"</div>";
+}
+function playerLine(o){
+  const vals=Object.values(o.fields||{}).filter(Boolean);
+  return vals.length?("Player ID: "+esc(vals.join(" · "))):"";
+}
 async function track(){
   const id=$("tId").value.trim(),ph=$("tPhone").value.trim();
   if(!id||!ph)return msg("tMsg","Order ID ar phone dao.","err");
@@ -679,9 +816,27 @@ async function track(){
   const{data,error}=await sb.rpc("track_order",{p_id:id,p_phone:ph});
   if(error||!data?.length){$("tResult").innerHTML="";return msg("tMsg","❌ Order pawa jayni — ID ar phone miliye dekho.","err")}
   const o=data[0];$("tMsg").className="msg";
-  $("tResult").innerHTML='<div class="panel" style="background:var(--card2)"><b>'+esc(o.category_name)+" — "+esc(o.offer_name)+" × "+o.quantity+"</b><br>"+
-    "Amount: "+taka(o.amount_bdt)+" · Payment: "+esc(PAY[o.payment_method]?.label||o.payment_method)+"<br>Status: "+badge(o.status)+" "+badge(o.payment_state)+
-    "<br><span class='muted'>"+new Date(o.created_at).toLocaleString()+"</span></div>";
+  const st=orderStatus(o);
+  $("tResult").innerHTML='<div class="ocard" style="margin-top:0"><div class="otop"><span class="oid">ORDER #'+esc(String(o.id).slice(0,8).toUpperCase())+
+    '</span><span class="sbadge '+st.key+'">'+st.label+'</span></div>'+
+    '<div class="ogame">'+esc(o.category_name)+" — "+esc(o.offer_name)+" × "+o.quantity+"</div>"+
+    '<div class="ometa">'+playerLine(o)+"<br>"+new Date(o.created_at).toLocaleString()+"</div>"+
+    '<div class="oprice"><b>'+taka(o.amount_bdt)+'</b><span>'+esc(PAY[o.payment_method]?.label||o.payment_method)+"</span></div>"+
+    progressHtml(o)+"</div>";
+}
+async function loadRecentOrders(){
+  const box=$("recentOrders");if(!box)return;
+  if(profile?.phone&&!$("tPhone").value)$("tPhone").value=profile.phone;
+  if(!user||!sb){box.innerHTML="";return}
+  const{data}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(5);
+  const list=data||[];
+  box.innerHTML=list.length?'<h2 class="sec">Recent Orders</h2>'+list.map(o=>{
+    const st=orderStatus(o);
+    return '<div class="ocard"><div class="otop"><span class="oid">ORDER #'+esc(o.id.slice(0,8).toUpperCase())+
+      '</span><span class="odate">'+new Date(o.created_at).toLocaleString()+'</span>'+
+      '<span class="sbadge '+st.key+'">'+st.label+'</span></div>'+
+      '<div class="ogame">'+esc(o.category_name)+" — "+esc(o.offer_name)+"</div>"+
+      '<div class="ometa">'+playerLine(o)+"</div>"+progressHtml(o)+"</div>"}).join(""):"";
 }
 function badge(s){return '<span class="badge '+esc(s)+'">'+esc(String(s).replace(/_/g," "))+"</span>"}
 function orderTable(list,admin){
@@ -733,19 +888,38 @@ async function ziniReturn(){
 
 /* ---------- reviews ---------- */
 const starStr=n=>"★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n);
+let revCache=[],revFilter=0;
 async function loadReviews(){
-  if(!sb){$("revList").innerHTML='<p class="muted">Ekhono review nai. Prothom review-ta tumi dao!</p>';$("revSummary").innerHTML="";return}
+  if(!sb){$("revList").innerHTML='<p class="muted">Ekhono review nai. Prothom review-ta tumi dao!</p>';$("revSummary").innerHTML="";$("revFilters").innerHTML="";return}
   const{data}=await sb.from("reviews").select("*").eq("approved",true)
-    .order("created_at",{ascending:false}).limit(30);
-  const list=data||[];
-  if(!list.length){$("revSummary").innerHTML="";
+    .order("created_at",{ascending:false}).limit(100);
+  revCache=data||[];renderReviews();
+}
+function setRevFilter(n){revFilter=n;renderReviews()}
+function renderReviews(){
+  const list=revCache;
+  if(!list.length){$("revSummary").innerHTML="";$("revFilters").innerHTML="";
     $("revList").innerHTML='<p class="muted">Ekhono review nai. Prothom review-ta tumi dao!</p>';return}
-  const avg=list.reduce((s,r)=>s+r.rating,0)/list.length;
-  $("revSummary").innerHTML='<div class="revsum"><div class="big">'+avg.toFixed(1)+'</div><div>'+
-    '<div class="stars">'+starStr(Math.round(avg))+'</div><small class="muted">'+list.length+" reviews</small></div></div>";
-  $("revList").innerHTML=list.map(r=>'<div class="rev"><b>'+esc(r.name||"Gamer")+'</b> '+
-    '<span class="stars">'+starStr(r.rating)+'</span><p>'+esc(r.comment)+"</p>"+
-    '<small class="muted">'+new Date(r.created_at).toLocaleDateString()+"</small></div>").join("");
+  const avg=list.reduce((t,r)=>t+r.rating,0)/list.length;
+  const counts=[5,4,3,2,1].map(n=>list.filter(r=>r.rating===n).length);
+  $("revSummary").innerHTML='<div class="revsum"><div class="revtop"><div style="text-align:center">'+
+    '<div class="big">'+avg.toFixed(1)+'</div><div class="stars">'+starStr(Math.round(avg))+"</div>"+
+    '<small class="muted">Based on '+list.length+' verified reviews</small></div>'+
+    '<div class="revbars">'+[5,4,3,2,1].map((n,i)=>
+      '<div class="bar"><span>'+n+'★</span><div class="track"><div class="fill" style="width:'+
+      Math.round(counts[i]/list.length*100)+'%"></div></div><span>'+counts[i]+"</span></div>").join("")+
+    '</div></div><button class="btn" style="width:100%;margin-top:14px" onclick="openReview()">✍️ Write a Review</button></div>';
+  $("revFilters").innerHTML='<button class="fpill'+(revFilter===0?" on":"")+'" onclick="setRevFilter(0)">All ('+list.length+")</button>"+
+    [5,4,3,2,1].map((n,i)=>'<button class="fpill'+(revFilter===n?" on":"")+'" onclick="setRevFilter('+n+')">'+n+"★ ("+counts[i]+")</button>").join("");
+  const shown=revFilter?list.filter(r=>r.rating===revFilter):list;
+  $("revList").innerHTML=shown.length?shown.slice(0,30).map(r=>{
+    const nm=r.name||"Gamer";
+    return '<div class="rev"><div class="revhead"><div class="revava">'+esc(nm.charAt(0).toUpperCase())+"</div>"+
+      '<div class="grow"><b>'+esc(nm)+'</b> <span class="vbadge">✓ Verified</span><br>'+
+      '<span class="stars">'+starStr(r.rating)+'</span> <small class="muted">'+
+      new Date(r.created_at).toLocaleDateString()+"</small></div></div>"+
+      "<p>"+esc(r.comment)+"</p></div>"}).join("")
+    :'<p class="muted">Ei rating-er review nai.</p>';
 }
 function openReview(){
   if(!user){openAuth();return}
@@ -802,38 +976,126 @@ async function refreshProfile(){
   paintAuth();
 }
 function paintAuth(){
-  $("authBtn").textContent=user?(profile?.is_admin?"👑 Admin":"👤 Account"):"Login";
-  $("authBtn").onclick=()=>user?show(profile?.is_admin?"admin":"wallet"):openAuth();
+  const nm=profile?.full_name||(user?.email||"").split("@")[0]||"";
+  $("authBtn").textContent=user?(nm?nm.charAt(0).toUpperCase():"👤"):"👤";
+  $("authBtn").onclick=()=>user?show("settings"):openAuth();
   $("adminRow").style.display=profile?.is_admin?"flex":"none";
   $("loginRow").style.display=user?"none":"flex";
-  $("logoutRow").style.display=user?"flex":"none";
+  $("logoutRow").style.display=user?"block":"none";
 }
-function paintSettings(){
+async function paintSettings(){
+  const nm=profile?.full_name||(user?.email||"").split("@")[0]||"Guest";
+  $("accAva").textContent=user?nm.charAt(0).toUpperCase():"👤";
+  $("accName").textContent=user?nm:"Guest";
+  $("accEmail").textContent=user?user.email:"Login kora nai";
+  $("accSince").textContent=user&&profile?.created_at
+    ?("Member since "+new Date(profile.created_at).toLocaleDateString("en-GB",{month:"long",year:"numeric"})):"";
   $("setInfo").textContent=user?("Logged in: "+user.email+(profile?.is_admin?" (Admin)":"")+(profile?.banned?" — 🚫 BANNED":"")):"Login kora nai.";
   $("accPhone").value=profile?.phone||"";
+  $("accOrders").textContent="0";$("accSpent").textContent=taka(0);
+  if(user&&sb){
+    const{data}=await sb.from("orders").select("amount_bdt,status").limit(500);
+    const list=data||[];
+    $("accOrders").textContent=list.length;
+    $("accSpent").textContent=taka(list.filter(o=>o.status==="completed")
+      .reduce((t,o)=>t+Number(o.amount_bdt),0));
+  }
 }
 async function savePhone(){
   if(!user){openAuth();return}
   const{error}=await sb.rpc("update_my_phone",{p_phone:$("accPhone").value.trim()});
   msg("sMsg",error?"❌ "+esc(error.message):"✅ Phone saved.",error?"err":"good");refreshProfile();
 }
+let myOrdersCache=[],orderFilter="all";
 async function loadOrders(){
   if(!user)return;
   const{data}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(50);
-  $("myOrders").innerHTML=orderTable(data,false);
+  myOrdersCache=data||[];renderMyOrders();
+}
+function setOrderFilter(f){
+  orderFilter=f;
+  document.querySelectorAll("#orderFilters .fpill").forEach(b=>b.classList.toggle("on",b.dataset.of===f));
+  renderMyOrders();
+}
+function renderMyOrders(){
+  let list=myOrdersCache;
+  if(orderFilter==="completed")list=list.filter(o=>orderStatus(o).key==="completed");
+  else if(orderFilter==="pending")list=list.filter(o=>["pending","processing"].includes(orderStatus(o).key));
+  else if(orderFilter==="failed")list=list.filter(o=>orderStatus(o).key==="failed");
+  $("myOrders").innerHTML=list.length?list.map(o=>{
+    const st=orderStatus(o);
+    return '<div class="ocard"><div class="otop"><span class="oid">ORDER #'+esc(o.id.slice(0,8).toUpperCase())+
+      '</span><span class="odate">'+new Date(o.created_at).toLocaleString()+'</span>'+
+      '<span class="sbadge '+st.key+'">'+st.label+'</span></div>'+
+      '<div class="ogame">'+esc(o.category_name)+" — "+esc(o.offer_name)+" × "+o.quantity+"</div>"+
+      '<div class="ometa">'+playerLine(o)+"</div>"+
+      '<div class="oprice"><b>'+taka(o.amount_bdt)+'</b><span>'+esc(PAY[o.payment_method]?.label||o.payment_method)+"</span></div>"+
+      '<div class="obtns"><button class="btn sm" onclick="trackThis(\''+o.id+'\')">📦 Track</button>'+
+      '<button class="btn ghost sm" onclick="copyOrderId(\''+o.id+'\')">📋 Copy ID</button></div></div>'}).join("")
+    :'<p class="muted" style="margin-top:14px">Ei filter-e kono order nai.</p>';
+}
+function trackThis(id){
+  show("track");$("tId").value=id;
+  if(profile?.phone)$("tPhone").value=profile.phone;
+  if($("tPhone").value)track();
+}
+async function copyOrderId(id){
+  try{await navigator.clipboard.writeText(id);alert("✅ Order ID copy hoyeche:\n"+id)}
+  catch(e){prompt("Order ID copy koro:",id)}
+}
+let histCache=[],histFilter="all";
+function paintPayBtn(){
+  const amt=Number($("wAmt").value)||0;
+  $("wPayBtn").textContent="⚡ Pay "+taka(amt);
+}
+function addAmt(n){
+  $("wAmt").value=(Number($("wAmt").value)||0)+n;paintPayBtn();
 }
 async function loadWallet(){
   if(!user)return;
   await refreshProfile();
   $("accInfo").textContent=user.email;
   $("accBal").textContent=taka(profile?.wallet_balance||0);
+  paintPayBtn();
   const nums=Object.values(PAY).filter(p=>p.key&&settings[p.key])
     .map(p=>"<b>"+p.label+": "+esc(settings[p.key])+"</b>");
   $("topupNumbers").innerHTML=nums.length
     ?"📱 Age Send Money koro — "+nums.join(" · ")+"<br>Tarpor amount, sender number ar TrxID submit koro. Admin approve korlei balance add hobe."
     :"⚠️ Payment number ekhono set kora hoyni.";
-  const{data:reqs}=await sb.from("wallet_requests").select("*").order("created_at",{ascending:false}).limit(30);
-  $("myReqs").innerHTML=reqTable(reqs,false);
+  const{data:reqs}=await sb.from("wallet_requests").select("*").order("created_at",{ascending:false}).limit(50);
+  const{data:ords}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(50);
+  histCache=[];
+  (reqs||[]).forEach(r=>histCache.push({type:"deposits",icon:"⬇️",
+    title:"Wallet Deposit · "+(PAY[r.method]?.label||r.method),date:r.created_at,
+    amount:Number(r.amount),status:r.status==="approved"?"Completed":r.status==="rejected"?"Failed":"Pending"}));
+  (ords||[]).forEach(o=>{
+    if(o.payment_method==="wallet"&&o.payment_state!=="refunded"&&o.status!=="refunded")
+      histCache.push({type:"purchases",icon:"🎮",
+        title:o.category_name+" — "+o.offer_name,date:o.created_at,
+        amount:-Number(o.amount_bdt),
+        status:o.status==="completed"?"Completed":orderStatus(o).key==="failed"?"Failed":"Pending"});
+    if(o.status==="refunded"||o.payment_state==="refunded")
+      histCache.push({type:"refunds",icon:"↩️",
+        title:"Refund · "+o.category_name+" — "+o.offer_name,date:o.updated_at||o.created_at,
+        amount:Number(o.amount_bdt),status:"Completed"});
+  });
+  histCache.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  renderHistory();
+}
+function setHistFilter(f){
+  histFilter=f;
+  document.querySelectorAll("#histFilters .fpill").forEach(b=>b.classList.toggle("on",b.dataset.hf===f));
+  renderHistory();
+}
+function renderHistory(){
+  const list=histFilter==="all"?histCache:histCache.filter(h=>h.type===histFilter);
+  $("wHistory").innerHTML=list.length?list.map(h=>{
+    const stCls=h.status==="Completed"?"completed":h.status==="Failed"?"failed":"pending";
+    return '<div class="histrow"><div class="hic">'+h.icon+'</div><div class="ht"><b>'+esc(h.title)+
+      "</b><small>"+new Date(h.date).toLocaleString()+"</small></div>"+
+      '<div class="hamt"><b class="'+(h.amount>=0?"plus":"minus")+'">'+(h.amount>=0?"+":"−")+taka(Math.abs(h.amount))+
+      '</b><br><span class="sbadge '+stCls+'" style="margin:4px 0 0;display:inline-block">'+h.status.toUpperCase()+"</span></div></div>"}).join("")
+    :'<p class="muted" style="margin-top:14px">Ekhono kono transaction nai.</p>';
 }
 function reqTable(list,admin){
   if(!list?.length)return '<p class="muted">Kono request nai.</p>';
