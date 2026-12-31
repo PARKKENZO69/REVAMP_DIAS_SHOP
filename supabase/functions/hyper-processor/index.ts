@@ -123,7 +123,7 @@ async function placeOrder(orderId: string) {
   // means money was taken provider-side: NEVER refund the customer for it.
   const provOrders = arr(data?.orders, data?.data?.orders, data?.order ? [data.order] : [], data?.data?.id ? [data.data] : []);
   const prov = provOrders[0];
-  if (data?.ok && (prov?.id || provOrders.length)) {
+  if (prov?.id || provOrders.length) {
     const rawSt = String(prov?.status || "processing").toLowerCase();
     const st = ["pending", "processing", "completed", "failed", "refunded"].includes(rawSt) ? rawSt : "processing";
     const { data: upd } = await db.from("orders").update({
