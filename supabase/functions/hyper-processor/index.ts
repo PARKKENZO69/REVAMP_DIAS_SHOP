@@ -419,6 +419,10 @@ Deno.serve(async (req) => {
       for (const [offerId, qty] of merged) {
         const offer = offers.find((x: any) => x.offer_id === offerId);
         if (!offer) return json({ ok: false, error: "Package not found" }, 400);
+        // Stock-out enforcement (settings.stock_out = ["category_id|offer_id"]):
+        // reject before any order row / wallet charge — never charge for it.
+        if ((Array.isArray(s.stock_out) ? s.stock_out : []).includes(`${b.category_id}|${offerId}`))
+          return json({ ok: false, error: `❌ ${offer.name} is out of stock. Please remove it and try again.` }, 400);
         lines.push({ offer, qty, lineTotal: priceBdt(s, b.category_id, offer, effMarkup) * qty });
       }
       const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
