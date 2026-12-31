@@ -119,14 +119,25 @@ async function placeOrder(orderId: string) {
   const { status, data } = await ajker("/v2/topups/order", {
     method: "POST", headers: { "Idempotency-Key": o.id },
     body: JSON.stringify({ category_id: o.category_id, offer_id: o.offer_id, fields: o.fields, quantity: o.quantity }) });
-  if (data?.ok && data?.order?.id) {
-    const st = ["pending", "processing", "completed", "failed", "refunded"].includes(data.order.status) ? data.order.status : "processing";
+  // Provider may return one order or (quantity>1) an orders array. Any ok response
+  // means money was taken provider-side: NEVER refund the customer for it.
+  const provOrders = arr(data?.orders, data?.data?.orders, data?.order ? [data.order] : [], data?.data?.id ? [data.data] : []);
+  const prov = provOrders[0];
+  if (data?.ok && (prov?.id || provOrders.length)) {
+    const rawSt = String(prov?.status || "processing").toLowerCase();
+    const st = ["pending", "processing", "completed", "failed", "refunded"].includes(rawSt) ? rawSt : "processing";
     const { data: upd } = await db.from("orders").update({
-      api_order_id: String(data.order.id), api_status: String(data.order.status || st),
+      api_order_id: prov?.id ? String(prov.id) : o.api_order_id, api_status: rawSt,
       status: st === "pending" ? "processing" : st, api_response: data, updated_at: new Date().toISOString() })
       .eq("id", o.id).select().single();
     if (st === "refunded") await creditRefund(upd);
     return json({ ok: true, order: upd });
+  }
+  if (data?.ok) { // ok but unknown shape: keep processing, auto-sync will resolve; do not refund
+    const { data: upd } = await db.from("orders").update({
+      status: "processing", api_response: data, updated_at: new Date().toISOString() })
+      .eq("id", o.id).select().single();
+    return json({ ok: true, order: upd, note: "provider accepted" });
   }
   const err = data?.error || `Provider error (${status})`;
   if (o.payment_state === "wallet_paid" && o.user_id) { // auto-refund wallet
