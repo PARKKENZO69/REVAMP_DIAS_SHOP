@@ -1,6 +1,6 @@
 /* Revamp Dias Shop service worker — TopUp v13
    App-shell cache only. NEVER caches Supabase API/auth/function calls. */
-const CACHE = "revamp-dias-v13.1";
+const CACHE = "revamp-dias-v13.2";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -29,7 +29,8 @@ self.addEventListener("fetch", (e) => {
           return res;
         })
         .catch(() => cached);
-      // Stale-while-revalidate: instant from cache, refresh in background.
+      // Page loads: network first so updates/login fixes apply immediately.
+      if (e.request.mode === "navigate") return network.then(r=>r||cached).catch(()=>cached);
       return cached || network;
     })
   );
