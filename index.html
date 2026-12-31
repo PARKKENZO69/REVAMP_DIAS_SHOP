@@ -913,7 +913,9 @@ async function checkId(){
   if(Object.values(fv).some(v=>!v)){$("idResult").textContent="Please enter your player info first.";return}
   $("idResult").textContent="Checking…";
   try{const r=await proxy({action:"validate",category_id:curGame.category_id,fields:fv});
-    $("idResult").innerHTML=r.valid?("✅ Player: <b>"+esc(r.player_name||"Verified")+"</b>")
+    $("idResult").innerHTML=r.valid?("✅ Player: <b>"+esc(r.player_name||"Verified")+"</b>"+
+        ((r.server_id||fv.server_id||fv.zone_id)?"<br>🌐 Server: <b>"+esc(r.server_id||fv.server_id||fv.zone_id)+"</b>":"")+
+        (r.region?" · Region: <b>"+esc(String(r.region).toUpperCase())+"</b>":""))
       :(/not available/i.test(r.error||"")
         ?"ℹ️ Name check is not available for this game. Please double-check your ID before ordering."
         :"❌ ID is not valid"+(r.error?": "+esc(r.error):""));

@@ -307,7 +307,7 @@ Deno.serve(async (req) => {
             body: JSON.stringify({ code: gopayCode, data: { userId: uid, zoneId: zone } }) });
           const g = await r.json().catch(() => null);
           const name = g?.data?.username || g?.data?.userAccount || g?.data?.nickname || "";
-          if (r.ok && name) return json({ ok: true, valid: true, player_name: String(name), error: "" });
+          if (r.ok && name) return json({ ok: true, valid: true, player_name: String(name), region: String(g?.data?.countryOrigin || g?.data?.country || ""), server_id: zone, error: "" });
           if (r.status === 404) return json({ ok: false, valid: false, player_name: "", error: "Player not found. Check your ID" + (zone ? " and Server ID" : "") + "." });
         } catch { /* fall through to AjkerAPI result */ }
       }
