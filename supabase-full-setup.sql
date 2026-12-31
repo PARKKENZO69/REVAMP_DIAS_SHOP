@@ -1,4 +1,4 @@
--- Revamp Dias Shop (TopUp v12) — ONE total setup SQL (all old + new features).
+-- Revamp Dias Shop (TopUp v13) — ONE total setup SQL (all old + new features).
 -- Safe to re-run; never wipes data or overwrites admin settings.
 create extension if not exists pgcrypto;
 
@@ -422,4 +422,209 @@ create trigger wallet_req_blocked_trxid before insert on public.wallet_requests
   for each row execute function public.reject_blocked_trxid();
 
 update public.settings set value='{"verified_badge":true}'::jsonb || value
+where key='shop';
+
+-- v13: support tickets/live chat, visitor analytics, helper admin, order PIN,
+-- festival theme, customer levels, telegram/maintenance/email settings.
+-- Re-runnable, no data wipe, never overwrites admin settings.
+create table if not exists public.support_tickets(
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  customer_email text not null default '',
+  subject text not null check(char_length(subject) between 1 and 160),
+  order_id uuid,
+  status text not null default 'open' check(status in('open','closed')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now());
+create table if not exists public.support_messages(
+  id uuid primary key default gen_random_uuid(),
+  ticket_id uuid not null references public.support_tickets(id) on delete cascade,
+  user_id uuid references public.profiles(id) on delete set null,
+  is_admin boolean not null default false,
+  message text not null check(char_length(message) between 1 and 2000),
+  created_at timestamptz not null default now());
+create index if not exists support_tickets_user_idx on public.support_tickets(user_id,created_at desc);
+create index if not exists support_messages_ticket_idx on public.support_messages(ticket_id,created_at);
+-- Helper (admin-lite): can view orders + approve manual + reply tickets.
+-- Settings/fees/users stay owner-admin only (is_admin) everywhere.
+alter table public.profiles add column if not exists role text not null default '';
+create or replace function public.is_helper() returns boolean
+language sql stable security definer set search_path=public as $$
+  select coalesce((select role='helper' from public.profiles where id=auth.uid()),false) $$;
+alter table public.support_tickets enable row level security;
+alter table public.support_messages enable row level security;
+drop policy if exists tickets_select on public.support_tickets;
+create policy tickets_select on public.support_tickets for select
+  using(user_id=auth.uid() or public.is_admin() or public.is_helper());
+drop policy if exists tickets_insert_own on public.support_tickets;
+create policy tickets_insert_own on public.support_tickets for insert
+  with check(user_id=auth.uid());
+drop policy if exists tickets_update on public.support_tickets;
+create policy tickets_update on public.support_tickets for update
+  using(user_id=auth.uid() or public.is_admin() or public.is_helper())
+  with check(user_id=auth.uid() or public.is_admin() or public.is_helper());
+drop policy if exists ticket_msgs_select on public.support_messages;
+create policy ticket_msgs_select on public.support_messages for select
+  using(public.is_admin() or public.is_helper() or exists(
+    select 1 from public.support_tickets t where t.id=ticket_id and t.user_id=auth.uid()));
+drop policy if exists ticket_msgs_insert on public.support_messages;
+create policy ticket_msgs_insert on public.support_messages for insert
+  with check(user_id=auth.uid() and (
+    (is_admin=false and exists(select 1 from public.support_tickets t
+      where t.id=ticket_id and t.user_id=auth.uid()))
+    or (is_admin=true and (public.is_admin() or public.is_helper()))));
+revoke all on table public.support_tickets from public, anon;
+revoke all on table public.support_messages from public, anon;
+grant select, insert, update on table public.support_tickets to authenticated;
+grant select, insert on table public.support_messages to authenticated;
+grant all on table public.support_tickets to service_role;
+grant all on table public.support_messages to service_role;
+-- Helper can read orders + wallet requests (approve goes through Edge Function).
+drop policy if exists orders_select on public.orders;
+create policy orders_select on public.orders for select
+  using(user_id=auth.uid() or public.is_admin() or public.is_helper());
+drop policy if exists wallet_req_select on public.wallet_requests;
+create policy wallet_req_select on public.wallet_requests for select
+  using(user_id=auth.uid() or public.is_admin() or public.is_helper());
+-- Visitor analytics: insert-only for anon/authenticated, admin-only read.
+-- No IP stored; visitor_hash is a client-side hash of a local random id.
+create table if not exists public.page_views(
+  id bigint generated always as identity primary key,
+  visitor_hash text not null default '',
+  path text not null default '',
+  category_id text not null default '',
+  category_name text not null default '',
+  day date not null default current_date,
+  created_at timestamptz not null default now());
+create index if not exists page_views_day_idx on public.page_views(day desc);
+alter table public.page_views enable row level security;
+drop policy if exists page_views_insert on public.page_views;
+create policy page_views_insert on public.page_views for insert
+  with check(char_length(visitor_hash)<=128 and char_length(path)<=120
+    and char_length(category_id)<=120 and char_length(category_name)<=160);
+drop policy if exists page_views_select_admin on public.page_views;
+create policy page_views_select_admin on public.page_views for select
+  using(public.is_admin());
+revoke all on table public.page_views from public;
+grant insert on table public.page_views to anon, authenticated;
+grant select on table public.page_views to authenticated;
+grant all on table public.page_views to service_role;
+-- Optional 4-digit order PIN (hash only; track requires it when set).
+alter table public.orders add column if not exists pin_hash text;
+drop function if exists public.track_order(uuid, text);
+drop function if exists public.track_order(uuid, text, text);
+create function public.track_order(p_id uuid, p_phone text, p_pin text default null)
+returns table(id uuid, category_name text, offer_name text, quantity int,
+  amount_bdt numeric, payment_method text, payment_state text, status text,
+  api_status text, created_at timestamptz, fields jsonb, group_id uuid,
+  coupon_code text, discount_bdt numeric)
+language sql stable security definer set search_path=public as $$
+  select o.id,o.category_name,o.offer_name,o.quantity,o.amount_bdt,o.payment_method,
+         o.payment_state,o.status,o.api_status,o.created_at,o.fields,o.group_id,
+         o.coupon_code,o.discount_bdt
+  from public.orders o
+  where o.id=p_id and o.phone=trim(p_phone)
+    and (o.pin_hash is null or o.pin_hash=
+      encode(digest(coalesce(trim(p_pin),'')||':'||o.phone,'sha256'),'hex')) $$;
+grant execute on function public.track_order(uuid,text,text) to anon, authenticated;
+update public.settings set value='{"telegram_chat_id":"","maintenance_enabled":false,"maintenance_message":"","email_receipt_enabled":false,"festival_theme":"none","festival_greeting":"","level_silver":1000,"level_gold":5000,"level_diamond":20000}'::jsonb || value
+where key='shop';
+
+-- v13 (batch 4): price history + game guides/blog + QR/ETA/USD-display settings.
+create table if not exists public.price_history(
+  category_id text not null,
+  day date not null default current_date,
+  min_price_bdt numeric(12,2) not null,
+  primary key(category_id,day));
+alter table public.price_history enable row level security;
+drop policy if exists price_history_select on public.price_history;
+create policy price_history_select on public.price_history for select using(true);
+revoke all on table public.price_history from public, anon, authenticated;
+grant select on table public.price_history to anon, authenticated;
+grant all on table public.price_history to service_role;
+create table if not exists public.blog_posts(
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title text not null check(char_length(title) between 1 and 200),
+  body text not null default '',
+  image_url text not null default '',
+  published boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now());
+create index if not exists blog_posts_created_idx on public.blog_posts(created_at desc);
+alter table public.blog_posts enable row level security;
+drop policy if exists blog_select on public.blog_posts;
+create policy blog_select on public.blog_posts for select
+  using(published or public.is_admin());
+drop policy if exists blog_write_admin on public.blog_posts;
+create policy blog_write_admin on public.blog_posts for all
+  using(public.is_admin()) with check(public.is_admin());
+revoke all on table public.blog_posts from public;
+grant select on table public.blog_posts to anon, authenticated;
+grant insert, update, delete on table public.blog_posts to authenticated;
+grant all on table public.blog_posts to service_role;
+insert into public.blog_posts(slug,title,body,image_url,published) values
+('mobile-legends-top-up-guide','Mobile Legends Diamond Top-Up Guide (Bangladesh)',
+ 'How to top up Mobile Legends diamonds safely:'||chr(10)||
+ '1. Open Mobile Legends and copy your Player ID and Server ID from your profile.'||chr(10)||
+ '2. On this shop, open Mobile Legends, choose your region, and enter Player ID + Server ID.'||chr(10)||
+ '3. Tap Check ID and confirm the player name is yours before paying.'||chr(10)||
+ '4. Pick a diamond pack. First top-up bonus packs give extra diamonds once per pack.'||chr(10)||
+ '5. Pay with bKash/Nagad/Rocket/Upay or Wallet. Diamonds usually arrive within a few minutes.'||chr(10)||
+ 'Tip: Weekly Diamond Pass is usually the best value if you play every day. Never share your game password — UID top-up never needs it.','',true),
+('free-fire-top-up-guide','Free Fire Diamond Top-Up Guide (Bangladesh)',
+ 'How to top up Free Fire diamonds safely:'||chr(10)||
+ '1. Open Free Fire, tap your profile, and copy your Player UID.'||chr(10)||
+ '2. On this shop, open Free Fire (Bangladesh) and enter your UID.'||chr(10)||
+ '3. Tap Check ID and confirm the player name before paying.'||chr(10)||
+ '4. Choose a diamond pack or a Weekly/Monthly membership for daily diamonds.'||chr(10)||
+ '5. Pay with bKash/Nagad/Rocket/Upay or Wallet. Diamonds usually arrive within a few minutes.'||chr(10)||
+ 'Tip: double-check the UID — diamonds sent to a wrong UID cannot be moved. UID top-up never needs your password.','',true)
+on conflict(slug) do nothing;
+update public.settings set value='{"eta_minutes":5,"usd_display_rate":120,"bkash_qr_url":"","nagad_qr_url":"","rocket_qr_url":"","upay_qr_url":""}'::jsonb || value
+where key='shop';
+
+-- v13 (batch 5): reseller storefront attribution, reseller API keys, web push.
+alter table public.orders add column if not exists reseller_code text;
+create index if not exists orders_reseller_code_idx on public.orders(reseller_code,created_at desc);
+create table if not exists public.api_keys(
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  key_hash text unique not null,
+  label text not null default '',
+  active boolean not null default true,
+  last_used_at timestamptz,
+  created_at timestamptz not null default now());
+create index if not exists api_keys_user_idx on public.api_keys(user_id,created_at desc);
+alter table public.api_keys enable row level security;
+drop policy if exists api_keys_select on public.api_keys;
+create policy api_keys_select on public.api_keys for select
+  using(user_id=auth.uid() or public.is_admin());
+drop policy if exists api_keys_update on public.api_keys;
+create policy api_keys_update on public.api_keys for update
+  using(user_id=auth.uid() or public.is_admin())
+  with check(user_id=auth.uid() or public.is_admin());
+revoke all on table public.api_keys from public, anon;
+grant select, update on table public.api_keys to authenticated;
+grant all on table public.api_keys to service_role;
+create table if not exists public.push_subscriptions(
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references public.profiles(id) on delete cascade,
+  endpoint text unique not null,
+  keys jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now());
+alter table public.push_subscriptions enable row level security;
+drop policy if exists push_sub_select on public.push_subscriptions;
+create policy push_sub_select on public.push_subscriptions for select
+  using(user_id=auth.uid() or public.is_admin());
+drop policy if exists push_sub_insert on public.push_subscriptions;
+create policy push_sub_insert on public.push_subscriptions for insert
+  with check(user_id=auth.uid());
+drop policy if exists push_sub_delete on public.push_subscriptions;
+create policy push_sub_delete on public.push_subscriptions for delete
+  using(user_id=auth.uid() or public.is_admin());
+revoke all on table public.push_subscriptions from public, anon;
+grant select, insert, delete on table public.push_subscriptions to authenticated;
+grant all on table public.push_subscriptions to service_role;
+update public.settings set value='{"vapid_public_key":""}'::jsonb || value
 where key='shop';
