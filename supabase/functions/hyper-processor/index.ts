@@ -43,19 +43,24 @@ async function settings() {
   const { data } = await db.from("settings").select("value").eq("key", "shop").single();
   return data?.value || {};
 }
-function priceBdt(s: any, cat: string, offer: any) {
+function priceBdt(s: any, cat: string, offer: any, markup?: number) {
   const ov = s.price_overrides?.[`${cat}|${offer.offer_id}`];
-  if (ov != null && Number(ov) > 0) return Math.ceil(Number(ov));
+  if (ov != null && Number(ov) > 0) return Math.ceil(Number(ov)); // custom = exact for everyone
   // AjkerAPI price_usd is already BDT, so rate stays 1; markup % is the profit.
+  // Normal users pay markup_percent (e.g. 6%); active resellers pay
+  // reseller_markup_percent (e.g. 3%) — decided server-side from the profile.
   const rate = Number(s.usd_rate ?? 1) || 1;
-  return Math.ceil(offer.price_usd * rate * (1 + Number(s.markup_percent ?? 5) / 100));
+  const m = markup ?? Number(s.markup_percent ?? 5);
+  return Math.ceil(offer.price_usd * rate * (1 + m / 100));
 }
+const isResellerProfile = (p: any) =>
+  !!(p?.reseller_until && new Date(p.reseller_until).getTime() > Date.now());
 async function caller(req: Request) {
   const tok = (req.headers.get("Authorization") || "").replace("Bearer ", "");
   if (!tok) return { user: null, admin: false };
   const { data } = await db.auth.getUser(tok);
   if (!data?.user) return { user: null, admin: false };
-  const { data: p } = await db.from("profiles").select("is_admin,wallet_balance,banned").eq("id", data.user.id).single();
+  const { data: p } = await db.from("profiles").select("is_admin,wallet_balance,banned,reseller_until,full_name").eq("id", data.user.id).single();
   return { user: data.user, admin: !!p?.is_admin, profile: p };
 }
 
@@ -370,11 +375,14 @@ Deno.serve(async (req) => {
         if (!id) return json({ ok: false, error: "Package not found" }, 400);
         merged.set(id, Math.min(10, (merged.get(id) || 0) + Math.min(10, Math.max(1, Number(it.quantity) || 1))));
       }
+      // Effective markup from the buyer's own profile — never from the client.
+      const effMarkup = isResellerProfile(me.profile)
+        ? Number(s.reseller_markup_percent ?? 3) : Number(s.markup_percent ?? 5);
       const lines: any[] = [];
       for (const [offerId, qty] of merged) {
         const offer = offers.find((x: any) => x.offer_id === offerId);
         if (!offer) return json({ ok: false, error: "Package not found" }, 400);
-        lines.push({ offer, qty, lineTotal: priceBdt(s, b.category_id, offer) * qty });
+        lines.push({ offer, qty, lineTotal: priceBdt(s, b.category_id, offer, effMarkup) * qty });
       }
       const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
       const coupon = await couponDiscount(s, b.coupon_code, subtotal);
@@ -448,6 +456,41 @@ Deno.serve(async (req) => {
       const anyOk = results.some((r: any) => r.ok);
       return json({ ok: anyOk, order, orders: results, ...summary,
         error: anyOk ? undefined : (results[0]?.error || "Order failed") }, anyOk ? 200 : 502);
+    }
+    if (b.action === "buy_reseller") {
+      if (!me.user) return json({ ok: false, error: "Login required" }, 401);
+      if (me.profile?.banned) return json({ ok: false, error: "Your account is banned." }, 403);
+      const s = await settings();
+      const fee = Math.round(Number(s.reseller_fee) || 0);
+      if (!(fee > 0)) return json({ ok: false, error: "Reseller program is not available yet" }, 400);
+      const { data: paid } = await db.rpc("deduct_wallet", { p_user: me.user.id, p_amount: fee });
+      if (!paid) return json({ ok: false, error: `Insufficient wallet balance. Reseller fee is ৳${fee} — add money to your wallet first.` }, 400);
+      const cur = me.profile?.reseller_until ? new Date(me.profile.reseller_until).getTime() : 0;
+      const until = new Date(Math.max(Date.now(), cur) + 30 * 86400000).toISOString();
+      const { error: uerr } = await db.from("profiles").update({ reseller_until: until }).eq("id", me.user.id);
+      if (uerr) { // never keep the fee if activation failed
+        await db.rpc("refund_wallet", { p_user: me.user.id, p_amount: fee });
+        return json({ ok: false, error: "Could not activate reseller — fee refunded to your wallet." }, 500);
+      }
+      return json({ ok: true, reseller_until: until, fee });
+    }
+    if (b.action === "admin_grant_reseller" || b.action === "admin_remove_reseller") {
+      if (!me.admin) return json({ ok: false, error: "Admin only" }, 403);
+      const uid = String(b.user_id || "");
+      if (!uid) return json({ ok: false, error: "User required" }, 400);
+      if (b.action === "admin_remove_reseller") {
+        const { error } = await db.from("profiles").update({ reseller_until: null }).eq("id", uid);
+        if (error) return json({ ok: false, error: error.message }, 400);
+        return json({ ok: true, reseller_until: null });
+      }
+      const days = Math.min(365, Math.max(1, Number(b.days) || 30));
+      const { data: target } = await db.from("profiles").select("reseller_until").eq("id", uid).single();
+      if (!target) return json({ ok: false, error: "User not found" }, 404);
+      const cur = target.reseller_until ? new Date(target.reseller_until).getTime() : 0;
+      const until = new Date(Math.max(Date.now(), cur) + days * 86400000).toISOString();
+      const { error } = await db.from("profiles").update({ reseller_until: until }).eq("id", uid);
+      if (error) return json({ ok: false, error: error.message }, 400);
+      return json({ ok: true, reseller_until: until });
     }
     if (b.action === "approve_manual") {
       if (!me.admin) return json({ ok: false, error: "Admin only" }, 403);

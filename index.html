@@ -127,7 +127,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .badge.banned{background:#450a0a;color:#fca5a5}.badge.active{background:#14532d;color:#86efac}
 .setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;font-weight:800}
 
-/* ===== TopUp v9.2 ===== */
+/* ===== TopUp v10 ===== */
 .pkg{text-align:left;display:flex;flex-direction:column}
 .pkg.sel{border-color:var(--orange);background:linear-gradient(160deg,#3a2110,var(--card2));box-shadow:var(--shadow)}
 .pkg .pname{font-size:15.5px;line-height:1.35;min-height:42px}
@@ -146,7 +146,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .stickybar .stext small{display:block;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stickybar .samt{color:var(--orange);font-size:19px;font-weight:900;white-space:nowrap}
 .stickybar .btn{flex:none;padding:12px 20px}
-/* ===== TopUp v9.2 multi-pack + coupons ===== */
+/* ===== TopUp v10 multi-pack + coupons ===== */
 .pkg{position:relative}
 .pkg .selcheck{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;font-weight:900;font-size:13px;display:none;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .pkg.sel .selcheck{display:flex}
@@ -163,7 +163,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .couponbox{margin-top:14px;background:var(--card2);border:1px dashed var(--orange);border-radius:14px;padding:12px}
 .gbadge{background:#172554;color:#93c5fd;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
 .cpbadge{background:#14532d;color:#86efac;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
-/* ===== TopUp v9.2 ===== */
+/* ===== TopUp v10 ===== */
 .avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--orange);background:linear-gradient(135deg,var(--orange),var(--gold));color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
 .feats{display:flex;flex-direction:column;gap:11px}
 .whyrow{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
@@ -231,7 +231,7 @@ html.light .whyrow .wic{background:#ffedd5}
 details.manualbox{margin-top:16px;border:1px dashed var(--line);border-radius:15px;padding:13px 15px}
 details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
 
-/* ===== TopUp v9.2 professional home ===== */
+/* ===== TopUp v10 professional home ===== */
 .wrap{max-width:820px}
 h2.sec{align-items:center;color:var(--text)}
 h2.sec:before{content:"";width:5px;height:24px;border-radius:99px;background:linear-gradient(180deg,var(--orange),var(--gold));flex:none}
@@ -270,6 +270,52 @@ h2.sec .va{color:var(--orange)}
  .banner img{height:280px}
 }
 @media(min-width:640px) and (max-width:899px){.gamegrid{grid-template-columns:repeat(3,1fr)}}
+
+/* ===== TopUp v10 professional polish + reseller ===== */
+:root{--radius:18px;--shadow2:0 14px 34px rgba(0,0,0,.38)}
+body{letter-spacing:.1px;-webkit-font-smoothing:antialiased}
+header{background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.logo{font-size:20px}
+.btn{transition:transform .12s,filter .12s}.btn:hover{filter:brightness(1.07)}.btn:active{transform:scale(.97)}
+.iconbtn,.avatar{transition:transform .12s}.iconbtn:active,.avatar:active{transform:scale(.93)}
+input,select,textarea{transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(255,122,0,.22)}
+.banner{box-shadow:var(--shadow2)}
+.banner .btext h1{letter-spacing:-.4px;line-height:1.15}
+.gcard{transition:transform .16s,box-shadow .16s}
+.gcard:hover{transform:translateY(-3px);box-shadow:var(--shadow2)}
+.pkg,.panel,.stepcard,.ocard,.whyrow,.step,.rev,.histrow,.accmenu,.setrow{box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.pkg{transition:transform .13s,border-color .13s,box-shadow .13s}
+.pkg:hover{transform:translateY(-2px);border-color:var(--orange)}
+.payrow{transition:border-color .13s,transform .13s}.payrow:active{transform:scale(.99)}
+.bottomnav{background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -6px 22px rgba(0,0,0,.28)}
+h2.sec{font-size:21px;letter-spacing:-.2px}
+.pill,.fpill,.pkgtab{transition:all .13s}.pill:hover,.fpill:hover,.pkgtab:hover{border-color:var(--orange)}
+.spin{position:relative}
+.skel{border-radius:20px;aspect-ratio:3/4;background:linear-gradient(100deg,var(--card) 40%,var(--card2) 50%,var(--card) 60%);background-size:200% 100%;animation:shimmer 1.2s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+footer{margin-top:44px}
+.resellercard{margin-top:14px;border-radius:20px;padding:18px;cursor:pointer;color:#fff;position:relative;overflow:hidden;
+ background:linear-gradient(130deg,#431407,#9a3412 55%,#b45309);border:1px solid #c2410c;box-shadow:var(--shadow2)}
+.resellercard:before{content:"💼";position:absolute;right:6px;top:-14px;font-size:96px;opacity:.16;transform:rotate(12deg)}
+.resellercard h3{font-size:19px;position:relative}
+.resellercard p{color:#ffedd5;font-size:13.5px;margin-top:5px;line-height:1.55;position:relative;max-width:88%}
+.resellercard .rcta{display:inline-block;margin-top:12px;background:#fff;color:#9a3412;font-weight:900;padding:9px 18px;border-radius:99px;font-size:14px;position:relative}
+.rbadge{background:linear-gradient(135deg,var(--orange),var(--gold));color:#fff;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
+.previewbar{display:flex;align-items:center;gap:11px;background:var(--card2);border:1px dashed var(--orange);border-radius:15px;padding:12px 14px;margin-top:13px}
+.previewbar .grow b{font-size:14.5px}.previewbar small{color:var(--muted);display:block;line-height:1.45}
+.switch{flex:none;width:52px;height:30px;border-radius:99px;border:1px solid var(--line);background:var(--input);position:relative;cursor:pointer;transition:background .15s}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:all .15s}
+.switch.on{background:linear-gradient(135deg,var(--orange),var(--orange2));border-color:transparent}
+.switch.on:after{left:25px;background:#fff}
+.pkg .rpr{color:var(--orange);font-weight:900;font-size:19px}
+.pkg .npr{color:var(--muted);text-decoration:line-through;font-size:13px;font-weight:700}
+.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px}
+.cmpbox{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:15px;text-align:center}
+.cmpbox.hot{border-color:var(--orange);background:linear-gradient(160deg,#3a2110,var(--card2))}
+html.light .cmpbox.hot{background:#ffedd5}
+.cmpbox .big{font-size:24px;font-weight:900;color:var(--orange);margin:5px 0 2px}
+.cmpbox small{color:var(--muted);line-height:1.5;display:block}
 </style></head><body>
 <header><div class="wrap">
   <div class="hbar">
@@ -296,6 +342,11 @@ h2.sec .va{color:var(--orange)}
     <span class="grow"><b>Install App</b><br><small class="muted" id="installHint">Add Revamp Dias Shop to your home screen for faster access.</small></span>
     <button class="btn sm" id="installBtn" onclick="installApp()">Install App</button></div>
   </div>
+  <div class="resellercard" onclick="show('reseller')">
+    <h3>💼 Reseller Program</h3>
+    <p id="resellerCardText">Buy every package at a lower reseller price — earn more on every sale.</p>
+    <span class="rcta" id="resellerCardCta">See Reseller Prices →</span>
+  </div>
   <div id="searchSection" style="display:none">
     <h2 class="sec">Search Results<small id="searchCount"></small></h2>
     <div class="gamegrid" id="searchGames"></div>
@@ -303,7 +354,7 @@ h2.sec .va{color:var(--orange)}
   <div id="uidSection">
     <h2 class="sec">Top Up (UID)
       <button class="va" id="vaUid" onclick="toggleExpand('uid')">View All →</button></h2>
-    <div class="gamegrid" id="uidGames"><div class="spin" style="grid-column:1/-1">Loading games…</div></div>
+    <div class="gamegrid" id="uidGames"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
   </div>
   <div id="loginSection">
     <h2 class="sec">Via Login
@@ -344,6 +395,11 @@ h2.sec .va{color:var(--orange)}
     <div class="row" style="margin-top:13px"><button class="btn ghost sm" onclick="checkId()">✓ Check ID</button><span id="idResult" class="muted"></span></div>
   </div>
   <div class="stepcard"><h3><i>2</i> Select Package</h3>
+    <div class="previewbar" id="previewBar">
+      <div class="grow"><b>👀 Preview Reseller Prices</b>
+      <small id="previewHint">See what each package costs with the Reseller Program.</small></div>
+      <button class="switch" id="previewSwitch" onclick="togglePreview()" aria-label="Preview reseller prices"></button>
+    </div>
     <div id="gFeatured"></div>
     <div class="pkgtabs" id="gTabs"></div>
     <div class="pkgs" id="gPkgs"><div class="spin">Loading packages…</div></div>
@@ -372,6 +428,7 @@ h2.sec .va{color:var(--orange)}
     </div>
     <div class="sumline"><span class="muted">Subtotal</span><b id="sumSub">৳0</b></div>
     <div class="sumline disc" id="sumDiscRow" style="display:none"><span id="sumDiscLabel">Coupon discount</span><b id="sumDisc">−৳0</b></div>
+    <div class="sumline" id="sumResellerRow" style="display:none;color:var(--orange);font-weight:800"><span>💼 With Reseller you would pay</span><b id="sumReseller"></b></div>
     <div class="sumline total"><span class="grow muted" id="sumText">Select a package</span>
     <b id="sumAmt" style="color:var(--orange);font-size:22px"></b></div>
     <button class="btn buybtn" id="orderBtn" onclick="placeOrder()">Buy Now</button>
@@ -467,6 +524,7 @@ h2.sec .va{color:var(--orange)}
   <button class="accmenu" onclick="show('orders')"><span class="aic">🧾</span><span class="grow"><b>My Orders</b><small>All your orders and their status</small></span><span>›</span></button>
   <button class="accmenu" onclick="show('track')"><span class="aic">📦</span><span class="grow"><b>Track Order</b><small>Check status with your Order ID</small></span><span>›</span></button>
   <button class="accmenu" onclick="document.getElementById('accPhone').focus()"><span class="aic">⚙️</span><span class="grow"><b>Settings</b><small>Phone number, dark/light mode</small></span><span>›</span></button>
+  <button class="accmenu" onclick="show('reseller')"><span class="aic">💼</span><span class="grow"><b>Reseller Program</b><small id="accResellerSub">Lower prices on every package</small></span><span>›</span></button>
   <button class="accmenu" id="adminRow" style="display:none" onclick="show('admin')"><span class="aic">👑</span><span class="grow"><b>Admin Panel</b><small>Shop control — owner only</small></span><span>›</span></button>
   <div class="panel">
     <p class="muted" id="setInfo">Not logged in.</p>
@@ -479,7 +537,41 @@ h2.sec .va{color:var(--orange)}
   <button class="setrow" onclick="toggleTheme()"><span id="themeRowIcon">☀️</span><span class="grow" id="themeRowText">Light Mode</span><span>›</span></button>
   <button class="setrow" id="loginRow" onclick="openAuth()"><span>👤</span><span class="grow">Login / Sign Up</span><span>›</span></button>
   <button class="btn danger" id="logoutRow" style="display:none;width:100%;padding:15px;border-radius:16px;margin-top:14px" onclick="logout()">🚪 Sign Out</button>
-  <p class="muted" style="text-align:center;margin-top:20px">TopUp v9.2</p>
+  <p class="muted" style="text-align:center;margin-top:20px">TopUp v10</p>
+</section>
+
+<section class="view" id="v-reseller">
+  <button class="back" onclick="show('home')">← Back</button>
+  <h2 class="sec">💼 Reseller Program</h2>
+  <div class="resellercard" style="cursor:default;margin-top:2px">
+    <h3>Buy cheaper. Earn more.</h3>
+    <p>Resellers buy every package at only <b id="rMarkupTxt">+3%</b> over the panel price,
+    while normal users pay <b id="nMarkupTxt">+6%</b>. The difference is your extra profit on every sale.</p>
+  </div>
+  <div id="rMsg" class="msg"></div>
+  <div class="panel">
+    <h3>📊 Price Comparison <small class="muted">(example: ৳1,000 panel price)</small></h3>
+    <div class="cmpgrid">
+      <div class="cmpbox"><b>Normal User</b><div class="big" id="cmpNormal">৳1,060</div>
+        <small id="cmpNormalSub">Panel price + 6%</small></div>
+      <div class="cmpbox hot"><b>💼 Reseller</b><div class="big" id="cmpReseller">৳1,030</div>
+        <small id="cmpResellerSub">Panel price + 3% · you save ৳30</small></div>
+    </div>
+    <div class="previewbar">
+      <div class="grow"><b>👀 Preview Reseller Prices</b>
+      <small>Turn on, then open any game — package prices will show the reseller price (preview only, checkout still charges your normal price until you buy the program).</small></div>
+      <button class="switch" id="previewSwitch2" onclick="togglePreview()" aria-label="Preview reseller prices"></button>
+    </div>
+    <button class="btn ghost" style="width:100%;margin-top:13px" onclick="show('home')">🎮 Browse Games with Preview</button>
+  </div>
+  <div class="panel">
+    <h3>🎫 Monthly Reseller Pass</h3>
+    <div id="resellerStatus" style="margin-top:10px"></div>
+    <div class="sumline" style="margin-top:12px"><span class="muted">Monthly fee (30 days)</span><b id="resellerFee" style="color:var(--orange);font-size:20px">—</b></div>
+    <div class="sumline"><span class="muted">Your wallet balance</span><b id="resellerBal">—</b></div>
+    <button class="btn buybtn" id="buyResellerBtn" onclick="buyReseller()">Buy Reseller Program</button>
+    <p class="secnote">Paid from your wallet balance · 30 days · renew anytime (days stack)</p>
+  </div>
 </section>
 
 <section class="view" id="v-admin">
@@ -584,6 +676,12 @@ h2.sec .va{color:var(--orange)}
       <div><label>Max Order (৳)</label><input id="sMax" type="number" step="1" min="0"></div>
     </div>
     <p class="muted" style="margin-top:10px">Package price = API price × Rate × (1 + Markup%). With Rate 1, only the markup profit is added on top of the API price in BDT.</p>
+    <h3 style="margin-top:22px">💼 Reseller Program</h3>
+    <p class="muted" style="margin-top:6px">Resellers pay a monthly fee, then buy at the reseller markup instead of the normal markup above. Set the fee to 0 to stop new sales.</p>
+    <div class="fgrid">
+      <div><label>Reseller Monthly Fee (৳, 0 = sales off)</label><input id="sResellerFee" type="number" step="1" min="0"></div>
+      <div><label>Reseller Markup % (over panel price)</label><input id="sResellerMarkup" type="number" step="0.1" min="0"></div>
+    </div>
     <button class="btn" style="margin-top:14px" onclick="saveSettings()">Save Fees</button>
     <h3 style="margin-top:26px">🏷️ Custom Pricings</h3>
     <p class="muted">Override per-package prices for any category. Custom prices skip the global platform fee (markup) entirely — the customer pays exactly your custom price.</p>
@@ -635,7 +733,7 @@ h2.sec .va{color:var(--orange)}
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: TopUp v9.2</small></p>
+  <small>Version: TopUp v10</small></p>
 </div></footer>
 
 <div class="floatbtns">
@@ -754,7 +852,7 @@ function parseRoute(hash){
   if(head==="game"&&parts[1])return{view:"game",arg:decodeURIComponent(parts.slice(1).join("/"))};
   if(head==="page"&&["about","terms","privacy","support"].includes(parts[1]))return{view:"page",arg:parts[1]};
   if(head==="products")return{view:"products"};
-  if(["home","orders","wallet","track","settings","admin"].includes(head))return{view:head};
+  if(["home","orders","wallet","track","settings","admin","reseller"].includes(head))return{view:head};
   return{view:"unknown"};
 }
 function show(v,opts){
@@ -767,7 +865,7 @@ function show(v,opts){
   $("v-"+v).classList.add("on");window.scrollTo(0,0);
   document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   if(!opts.keepHash)setHash(routeFor(v));
-  if(v==="wallet")loadWallet();if(v==="orders")loadOrders();if(v==="admin")loadAdmin();if(v==="settings")paintSettings();if(v==="track")loadRecentOrders();
+  if(v==="reseller")paintReseller();if(v==="wallet")loadWallet();if(v==="orders")loadOrders();if(v==="admin")loadAdmin();if(v==="settings")paintSettings();if(v==="track")loadRecentOrders();
   return true;
 }
 function applyRoute(){
@@ -815,14 +913,37 @@ async function proxy(body){
     body:JSON.stringify(body)});
   return r.json();
 }
-function priceBdt(offer){
+let resellerPreview=false;
+const isReseller=()=>!!(profile?.reseller_until&&new Date(profile.reseller_until).getTime()>Date.now());
+const normalMarkup=()=>Number(settings.markup_percent??5);
+const resellerMarkup=()=>Number(settings.reseller_markup_percent??3);
+function priceWithMarkup(offer,markup){
   const ov=settings.price_overrides?.[curGame.category_id+"|"+offer.offer_id];
-  if(ov!=null&&Number(ov)>0)return Math.ceil(Number(ov));
-  return Math.ceil(offer.price_usd*(Number(settings.usd_rate??1)||1)*(1+Number(settings.markup_percent??5)/100));
+  if(ov!=null&&Number(ov)>0)return Math.ceil(Number(ov)); // custom price = exact for everyone
+  return Math.ceil(offer.price_usd*(Number(settings.usd_rate??1)||1)*(1+markup/100));
+}
+function priceBdt(offer){ // actual charge price for this user
+  return priceWithMarkup(offer,isReseller()?resellerMarkup():normalMarkup());
+}
+function priceReseller(offer){return priceWithMarkup(offer,resellerMarkup())}
+function priceNormal(offer){return priceWithMarkup(offer,normalMarkup())}
+function togglePreview(){
+  resellerPreview=!resellerPreview;
+  paintPreview();
+  if(curGame&&offers.length)renderPkgs();else summary();
+}
+function paintPreview(){
+  const on=resellerPreview&&!isReseller();
+  ["previewSwitch","previewSwitch2"].forEach(id=>{const e=$(id);if(e)e.classList.toggle("on",resellerPreview)});
+  const hint=$("previewHint");
+  if(hint)hint.textContent=isReseller()
+    ?"💼 You are a reseller — reseller prices are already active for you."
+    :on?"Preview ON — showing reseller prices. Checkout still charges your normal price."
+    :"See what each package costs with the Reseller Program.";
 }
 
 /* ---------- fast-load cache (stale-while-revalidate) ---------- */
-const CACHE_KEY="rds-cache-v9.2";
+const CACHE_KEY="rds-cache-v10";
 function cacheGet(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||"null")}catch(e){return null}}
 function cacheSet(patch){try{localStorage.setItem(CACHE_KEY,JSON.stringify({...cacheGet(),...patch,at:Date.now()}))}catch(e){}}
 
@@ -832,7 +953,7 @@ async function loadSettings(){
     bkash_number:"",nagad_number:"",rocket_number:"",upay_number:"",usd_rate:1,markup_percent:5,
     min_order:10,max_order:50000,game_banner_url:"",
     discount_percent:0,hidden_categories:[],price_overrides:{},banner_images:[],coupons_enabled:true,
-    page_about:"",page_terms:"",page_privacy:"",notice_popup_enabled:false,notice_popup_title:"",notice_popup_image:"",notice_popup_text:""};
+    page_about:"",page_terms:"",page_privacy:"",reseller_fee:0,reseller_markup_percent:3,notice_popup_enabled:false,notice_popup_title:"",notice_popup_image:"",notice_popup_text:""};
   const cached=cacheGet();
   if(cached?.settings)settings={...settings,...cached.settings};
   if(sb){const{data}=await sb.from("settings").select("value").eq("key","shop").single();
@@ -858,7 +979,7 @@ async function loadSettings(){
   const wa=$("waFloat2"),fb=$("fbFloat");
   if(waLink){wa.href=waLink;wa.style.display="flex"}else wa.style.display="none";
   if(fbLink){fb.href=fbLink;fb.style.display="flex"}else fb.style.display="none";
-  renderBanner();
+  renderBanner();paintResellerCard();paintPreview();
 }
 function renderBanner(){
   const imgs=(settings.banner_images||[]).filter(Boolean),b=$("banner");
@@ -1076,12 +1197,16 @@ function currencyLabel(){
 function pkgCard(o,i){
   const disc=Number(settings.discount_percent||0),pr=priceBdt(o),
     old=disc>0&&disc<100?Math.ceil(pr/(1-disc/100)):0,parts=pkgParts(o.name);
+  const rp=priceReseller(o),np=priceNormal(o),preview=resellerPreview&&!isReseller()&&rp<np;
+  const priceHtml=preview
+    ?'<span class="npr">'+taka(np)+'</span> <span class="rpr">'+taka(rp)+'</span> <span class="rbadge">💼 Reseller</span>'
+    :'<span class="pr">'+taka(pr)+"</span>"+(isReseller()&&rp<np?' <span class="rbadge">💼 Reseller</span>':"");
   return '<div class="pkg'+(selQty[i]?" sel":"")+'" data-pkg="'+i+'" onclick="selPkg('+i+')">'+
     '<span class="selcheck">✓</span>'+
     '<div class="pname"><b>'+esc(parts.name)+"</b></div>"+
     (parts.bonus?'<div class="bonus">'+esc(parts.bonus)+"</div>":"")+
     '<div class="oldline">'+(old?taka(old):"")+"</div>"+
-    '<div class="prow"><span class="pr">'+taka(pr)+"</span>"+
+    '<div class="prow">'+priceHtml+
     (old?'<span class="discbadge">-'+Math.round(disc)+"%</span>":"")+
     (selQty[i]?'<span class="qtybadge">× '+selQty[i]+"</span>":"")+
     '<button class="notebtn" onclick="event.stopPropagation();pkgNote('+i+')">ⓘ NOTE</button></div></div>';
@@ -1222,11 +1347,16 @@ function summary(){
   $("sumDiscRow").style.display=disc?"flex":"none";
   if(disc){$("sumDiscLabel").textContent="Coupon ("+appliedCoupon.code+")";
     $("sumDisc").textContent="−"+taka(disc)}
-  if(!items.length){$("sumText").textContent="Select a package";$("sumAmt").textContent="";
+  if(!items.length){$("sumResellerRow").style.display="none";$("sumText").textContent="Select a package";$("sumAmt").textContent="";
     $("orderBtn").textContent="Buy Now";
     $("stickyText").textContent="↑ Select a package above";$("stickyAmt").textContent="";
     $("stickyBtn").style.display="none";return}
-  $("sumText").textContent=curGame.name+" · "+cartCount()+" item(s) ("+PAY[payMethod].label+")";
+  const rTotal=items.reduce((t,x)=>t+priceReseller(x.o)*x.qty,0)-disc;
+  const showR=resellerPreview&&!isReseller()&&rTotal<total;
+  $("sumResellerRow").style.display=showR?"flex":"none";
+  if(showR)$("sumReseller").textContent=taka(rTotal)+" (save "+taka(total-rTotal)+")";
+  $("sumText").textContent=curGame.name+" · "+cartCount()+" item(s) ("+PAY[payMethod].label+")"+
+    (showR?" · preview only, normal price charged":"");
   $("sumAmt").textContent=taka(total);
   $("orderBtn").textContent="Buy Now · "+taka(total);
   $("stickyText").innerHTML=cartCount()+" item(s) selected<small>"+esc(curGame.name)+" · "+esc(PAY[payMethod].label)+
@@ -1383,6 +1513,75 @@ async function ziniReturn(){
   alert("Payment is being checked — please check the status in Track / My Orders after a short while. If it does not update, message support.");
 }
 
+/* ---------- reseller program ---------- */
+function paintResellerCard(){
+  const fee=Number(settings.reseller_fee||0),rm=resellerMarkup(),nm=normalMarkup();
+  const txt=$("resellerCardText"),cta=$("resellerCardCta");
+  if(!txt)return;
+  if(isReseller()){
+    txt.innerHTML="💼 You are a reseller until <b>"+new Date(profile.reseller_until).toLocaleDateString()+
+      "</b> — every package is only +"+rm+"% for you.";
+    cta.textContent="My Reseller Program →";
+  }else{
+    txt.innerHTML="Buy every package at only <b>+"+rm+"%</b> over panel price instead of +"+nm+
+      "%"+(fee>0?" — monthly fee <b>"+taka(fee)+"</b>.":".")+" Preview the reseller prices first!";
+    cta.textContent="See Reseller Prices →";
+  }
+  const sub=$("accResellerSub");
+  if(sub)sub.textContent=isReseller()
+    ?"Active until "+new Date(profile.reseller_until).toLocaleDateString()
+    :"Lower prices on every package"+(fee>0?" · "+taka(fee)+"/month":"");
+}
+async function paintReseller(){
+  paintPreview();
+  const fee=Number(settings.reseller_fee||0),rm=resellerMarkup(),nm=normalMarkup();
+  $("rMarkupTxt").textContent="+"+rm+"%";$("nMarkupTxt").textContent="+"+nm+"%";
+  const exN=Math.ceil(1000*(1+nm/100)),exR=Math.ceil(1000*(1+rm/100));
+  $("cmpNormal").textContent=taka(exN);$("cmpReseller").textContent=taka(exR);
+  $("cmpNormalSub").textContent="Panel price + "+nm+"%";
+  $("cmpResellerSub").textContent="Panel price + "+rm+"% · you save "+taka(exN-exR);
+  $("resellerFee").textContent=fee>0?taka(fee):"Not available yet";
+  if(user)await refreshProfile();
+  $("resellerBal").textContent=user?taka(profile?.wallet_balance||0):"Login required";
+  const btn=$("buyResellerBtn"),st=$("resellerStatus");
+  if(!user){
+    st.innerHTML='<p class="muted">Log in to buy the Reseller Program with your wallet balance.</p>';
+    btn.textContent="Login to Buy";btn.disabled=false;
+  }else if(isReseller()){
+    const days=Math.ceil((new Date(profile.reseller_until).getTime()-Date.now())/86400000);
+    st.innerHTML='<p style="color:var(--green);font-weight:800">💼 Reseller active — '+days+
+      " day(s) left (until "+new Date(profile.reseller_until).toLocaleDateString()+"). Reseller prices are ON for you.</p>";
+    btn.textContent=fee>0?"Renew 30 Days · "+taka(fee):"Renewal not available";
+    btn.disabled=!(fee>0);
+  }else{
+    st.innerHTML=profile?.reseller_until
+      ?'<p class="muted">Your reseller pass expired on '+new Date(profile.reseller_until).toLocaleDateString()+". Renew to get reseller prices again.</p>"
+      :'<p class="muted">You are on normal prices (+'+nm+'%). Buy the pass to buy at +'+rm+'% for 30 days.</p>';
+    btn.textContent=fee>0?"Buy Reseller Program · "+taka(fee):"Reseller Program Coming Soon";
+    btn.disabled=!(fee>0);
+  }
+  paintResellerCard();
+}
+async function buyReseller(){
+  if(!user){openAuth();return}
+  const fee=Number(settings.reseller_fee||0);
+  if(!(fee>0))return msg("rMsg","Reseller program is not available yet.","err");
+  if(Number(profile?.wallet_balance||0)<fee)
+    return msg("rMsg","❌ Insufficient wallet balance. You need "+taka(fee)+
+      ' — <a href="#" onclick="show(\'wallet\');return false">Add Money</a> first.',"err");
+  if(!confirm("Buy Reseller Program for "+taka(fee)+" from your wallet?\n30 days of reseller prices (+"
+    +resellerMarkup()+"% instead of +"+normalMarkup()+"%)."))return;
+  const btn=$("buyResellerBtn");btn.disabled=true;btn.textContent="Processing…";
+  try{const r=await proxy({action:"buy_reseller"});
+    if(!r.ok)throw new Error(r.error||"Purchase failed");
+    await refreshProfile();
+    msg("rMsg","✅ <b>Welcome, Reseller!</b> Reseller prices are active until "+
+      new Date(r.reseller_until).toLocaleDateString()+". Open any game — you will see your lower prices.","good");
+    if(curGame&&offers.length)renderPkgs();
+  }catch(e){msg("rMsg","❌ "+esc(e.message),"err")}
+  paintReseller();
+}
+
 /* ---------- reviews ---------- */
 const starStr=n=>"★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n);
 let revCache=[],revFilter=0;
@@ -1480,6 +1679,7 @@ function paintAuth(){
   $("adminRow").style.display=profile?.is_admin?"flex":"none";
   $("loginRow").style.display=user?"none":"flex";
   $("logoutRow").style.display=user?"block":"none";
+  paintResellerCard();paintPreview();
 }
 async function paintSettings(){
   const nm=profile?.full_name||(user?.email||"").split("@")[0]||"Guest";
@@ -1672,6 +1872,8 @@ async function loadAdmin(){
   if($("sCouponsEnabled"))$("sCouponsEnabled").checked=settings.coupons_enabled!==false;
   $("sRate").value=settings.usd_rate??1;$("sMarkup").value=settings.markup_percent??5;
   $("sDiscount").value=settings.discount_percent??0;
+  if($("sResellerFee"))$("sResellerFee").value=settings.reseller_fee??0;
+  if($("sResellerMarkup"))$("sResellerMarkup").value=settings.reseller_markup_percent??3;
   $("sMin").value=settings.min_order??10;$("sMax").value=settings.max_order??50000;
   $("sWa").value=settings.whatsapp||"";$("sFb").value=settings.facebook||"";
   $("sHidden").value=(settings.hidden_categories||[]).join(",");
@@ -1694,9 +1896,13 @@ function renderUsers(){
       new Date(u.created_at).toLocaleDateString()+"</small>"+
       '<div class="row" style="margin-top:9px"><span class="badge">Wallet: '+taka(u.wallet_balance)+"</span>"+
       '<span class="badge">Orders: '+mine.length+"</span>"+
-      '<span class="badge">Spent: '+taka(spent)+"</span></div>"+
+      '<span class="badge">Spent: '+taka(spent)+"</span>"+
+      (u.reseller_until&&new Date(u.reseller_until).getTime()>Date.now()
+        ?'<span class="rbadge">💼 Reseller until '+new Date(u.reseller_until).toLocaleDateString()+"</span>":"")+"</div>"+
       '<div class="row" style="margin-top:11px">'+
       '<button class="btn ghost sm" onclick="adjustWallet(\''+u.id+"','"+esc(u.email||"")+'\')">＋/− Add/Cut Money</button>'+
+      '<button class="btn ghost sm" onclick="grantReseller(\''+u.id+'\')">💼 Grant 30 Days</button>'+
+      (u.reseller_until?'<button class="btn ghost sm" onclick="removeReseller(\''+u.id+'\')">Remove Reseller</button>':"")+
       (u.is_admin?"":'<button class="btn '+(u.banned?"ok":"danger")+' sm" onclick="setBanned(\''+u.id+"',"+(!u.banned)+')">'+(u.banned?"Unban":"Ban")+"</button>")+
       "</div></div>"}).join("")
     :'<p class="muted" style="margin-top:12px">No users found.</p>';
@@ -1709,6 +1915,14 @@ async function adjustWallet(id,email){
   const{data,error}=await sb.rpc("admin_adjust_wallet",{p_user:id,p_amount:amt});
   msg("adMsg",error?"❌ "+esc(error.message):"✅ Wallet updated. New balance: "+taka(data),error?"err":"good");
   loadAdmin();
+}
+async function grantReseller(id){
+  if(!confirm("Grant this user 30 days of Reseller Program (free)?"))return;
+  adminCall({action:"admin_grant_reseller",user_id:id,days:30},"Reseller granted for 30 days.");
+}
+async function removeReseller(id){
+  if(!confirm("Remove this user's Reseller Program?"))return;
+  adminCall({action:"admin_remove_reseller",user_id:id},"Reseller removed.");
 }
 async function setBanned(id,banned){
   if(!confirm(banned?"Ban this user? They will not be able to place orders or use the wallet.":"Unban this user?"))return;
@@ -1921,6 +2135,8 @@ async function saveSettings(){
     coupons_enabled:$("sCouponsEnabled")?$("sCouponsEnabled").checked:(settings.coupons_enabled!==false),
     usd_rate:num("sRate",1)||1,markup_percent:num("sMarkup",5),
     discount_percent:Math.min(90,Math.max(0,num("sDiscount",0))),
+    reseller_fee:Math.max(0,Math.round(num("sResellerFee",settings.reseller_fee??0))),
+    reseller_markup_percent:Math.max(0,num("sResellerMarkup",settings.reseller_markup_percent??3)),
     min_order:Math.max(0,num("sMin",10)),max_order:Math.max(0,num("sMax",50000)),
     whatsapp:$("sWa").value.trim(),facebook:$("sFb").value.trim(),
     hidden_categories:$("sHidden").value.split(",").map(s=>s.trim()).filter(Boolean),

@@ -1,4 +1,4 @@
--- Revamp Dias Shop (TopUp v8) — ONE total setup SQL (all old + new features).
+-- Revamp Dias Shop (TopUp v10) — ONE total setup SQL (all old + new features).
 -- Safe to re-run; never wipes data or overwrites admin settings.
 create extension if not exists pgcrypto;
 
@@ -331,3 +331,16 @@ language sql stable security definer set search_path=public as $$
          o.coupon_code,o.discount_bdt
   from public.orders o where o.id=p_id and o.phone=trim(p_phone) $$;
 grant execute on function public.track_order(uuid,text) to anon, authenticated;
+
+-- v10 reseller program (existing installs; re-runnable, keeps all data).
+-- profiles.reseller_until: active resellers (reseller_until > now) buy at
+-- settings.reseller_markup_percent (default 3%) instead of the normal
+-- markup_percent (e.g. 6%). Monthly fee = settings.reseller_fee, set by the
+-- owner in Admin -> Fees; 0 keeps reseller sales off. Custom price_overrides
+-- stay exact for everyone. profiles RLS already lets a user read own row and
+-- admin read/update all rows, so no policy change is needed; the Edge
+-- Function (service role) sets reseller_until on buy/grant.
+alter table public.profiles add column if not exists reseller_until timestamptz;
+update public.settings
+set value='{"reseller_fee":0,"reseller_markup_percent":3}'::jsonb || value
+where key='shop';
