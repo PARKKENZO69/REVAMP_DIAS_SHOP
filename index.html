@@ -3,6 +3,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Revamp Dias Shop — Game Top-Up</title>
 <meta name="description" content="Fast & safe game top-up in Bangladesh. Instant delivery, bKash/Nagad/Rocket/Upay & wallet payment.">
+<meta name="theme-color" content="#120b06">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Revamp Dias">
 <link rel="preconnect" href="https://sqemcbgodgxnjwaeawjp.supabase.co">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -120,7 +127,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .badge.banned{background:#450a0a;color:#fca5a5}.badge.active{background:#14532d;color:#86efac}
 .setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;font-weight:800}
 
-/* ===== TopUp v8.2 ===== */
+/* ===== TopUp v9 ===== */
 .pkg{text-align:left;display:flex;flex-direction:column}
 .pkg.sel{border-color:var(--orange);background:linear-gradient(160deg,#3a2110,var(--card2));box-shadow:var(--shadow)}
 .pkg .pname{font-size:15.5px;line-height:1.35;min-height:42px}
@@ -139,7 +146,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .stickybar .stext small{display:block;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stickybar .samt{color:var(--orange);font-size:19px;font-weight:900;white-space:nowrap}
 .stickybar .btn{flex:none;padding:12px 20px}
-/* ===== TopUp v8.2 multi-pack + coupons ===== */
+/* ===== TopUp v9 multi-pack + coupons ===== */
 .pkg{position:relative}
 .pkg .selcheck{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;font-weight:900;font-size:13px;display:none;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .pkg.sel .selcheck{display:flex}
@@ -156,7 +163,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .couponbox{margin-top:14px;background:var(--card2);border:1px dashed var(--orange);border-radius:14px;padding:12px}
 .gbadge{background:#172554;color:#93c5fd;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
 .cpbadge{background:#14532d;color:#86efac;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
-/* ===== TopUp v8.2 ===== */
+/* ===== TopUp v9 ===== */
 .avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--orange);background:linear-gradient(135deg,var(--orange),var(--gold));color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
 .feats{display:flex;flex-direction:column;gap:11px}
 .whyrow{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
@@ -223,6 +230,46 @@ html.light .whyrow .wic{background:#ffedd5}
 #waFloat2{background:#25d366}
 details.manualbox{margin-top:16px;border:1px dashed var(--line);border-radius:15px;padding:13px 15px}
 details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
+
+/* ===== TopUp v9 professional home ===== */
+.wrap{max-width:820px}
+h2.sec{align-items:center;color:var(--text)}
+h2.sec:before{content:"";width:5px;height:24px;border-radius:99px;background:linear-gradient(180deg,var(--orange),var(--gold));flex:none}
+h2.sec .va{color:var(--orange)}
+.pill .cnt{background:var(--card2);border:1px solid var(--line);color:var(--muted);font-size:11.5px;font-weight:900;padding:1px 8px;border-radius:99px;margin-left:5px}
+.pill.on .cnt{background:#ffffff33;border-color:transparent;color:#fff}
+.gamegrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gcard{position:relative;border-radius:20px;overflow:hidden;cursor:pointer;aspect-ratio:3/4;background:linear-gradient(160deg,#431407,#7c2d12);border:1px solid var(--line);box-shadow:var(--shadow)}
+.gcard>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.gcard .gph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px}
+.gcard .govl{position:absolute;left:0;right:0;bottom:0;padding:34px 13px 13px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82));color:#fff;display:flex;align-items:center;gap:9px}
+.gcard .gmini{width:34px;height:34px;border-radius:9px;object-fit:cover;flex:none;border:1px solid #ffffff55;background:#0006}
+.gcard .gname{font-weight:900;font-size:15px;line-height:1.3;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.gcard .greg{display:block;font-size:11.5px;font-weight:700;color:#fed7aa;margin-top:2px}
+.gcard:active{transform:scale(.985)}
+.banner{border-radius:20px}
+.regionrow{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:13px 15px;margin-top:11px;cursor:pointer}
+.regionrow .flag{width:52px;height:38px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:27px;background:var(--card);border:1px solid var(--line)}
+.regionrow b{display:block;font-size:15.5px}.regionrow small{color:var(--muted)}
+.regionrow .topuptag{margin-left:auto}
+.modalx{position:absolute;top:13px;right:13px;width:36px;height:36px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px;font-weight:900;z-index:2}
+.noticebox{position:relative;padding:0;overflow:hidden;text-align:center}
+.noticebox img{width:100%;max-height:62vh;object-fit:contain;display:block;background:#000}
+.noticebox .nbody{padding:20px 22px 24px}
+.noticebox h3{font-size:20px}
+.noticebox p{color:var(--muted);margin-top:8px;line-height:1.65;white-space:pre-line;font-size:14.5px}
+.regionhead{display:flex;align-items:center;gap:13px}
+.regionhead img,.regionhead .ph{width:54px;height:54px;border-radius:14px;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(135deg,#7c2d12,#b45309)}
+@media(min-width:900px){
+ .wrap{max-width:1120px}
+ .gamegrid{grid-template-columns:repeat(4,1fr)}
+ .pkgs{grid-template-columns:repeat(3,1fr)}
+ .feats{display:grid;grid-template-columns:1fr 1fr}
+ .steps{grid-template-columns:repeat(4,1fr)}
+ .bottomnav{max-width:1120px}
+ .banner img{height:280px}
+}
+@media(min-width:640px) and (max-width:899px){.gamegrid{grid-template-columns:repeat(3,1fr)}}
 </style></head><body>
 <header><div class="wrap">
   <div class="hbar">
@@ -240,18 +287,28 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
 <section class="view on" id="v-home">
   <div class="banner" id="banner"></div>
   <div class="pills">
-    <button class="pill on" id="pill-all" onclick="setPill('all')">All Items</button>
-    <button class="pill" id="pill-ml" onclick="setPill('ml')">Mobile Legends</button>
-    <button class="pill" id="pill-other" onclick="setPill('other')">Other Games</button>
+    <button class="pill on" id="pill-all" onclick="setPill('all')">▦ All<span class="cnt" id="cntAll">0</span></button>
+    <button class="pill" id="pill-uid" onclick="setPill('uid')">🎮 Top Up (UID)<span class="cnt" id="cntUid">0</span></button>
+    <button class="pill" id="pill-login" onclick="setPill('login')">➜ Via Login<span class="cnt" id="cntLogin">0</span></button>
   </div>
-  <div id="mlSection">
-    <h2 class="sec">Mobile Legends</h2>
-    <div class="mlgrid" id="mlGames"><div class="spin">Loading games…</div></div>
+  <div id="installBar" style="display:none;margin-top:14px" class="panel">
+    <div class="row"><span style="font-size:26px">📲</span>
+    <span class="grow"><b>Install App</b><br><small class="muted" id="installHint">Add Revamp Dias Shop to your home screen for faster access.</small></span>
+    <button class="btn sm" id="installBtn" onclick="installApp()">Install App</button></div>
   </div>
-  <div id="otherSection">
-    <h2 class="sec"><span id="otherTitle">Other Popular Games</span><small id="gameCount"></small>
-      <button class="va" id="viewAllBtn" onclick="toggleViewAll()">View all →</button></h2>
-    <div class="mlgrid" id="games"></div>
+  <div id="searchSection" style="display:none">
+    <h2 class="sec">Search Results<small id="searchCount"></small></h2>
+    <div class="gamegrid" id="searchGames"></div>
+  </div>
+  <div id="uidSection">
+    <h2 class="sec">Top Up (UID)
+      <button class="va" id="vaUid" onclick="toggleExpand('uid')">View All →</button></h2>
+    <div class="gamegrid" id="uidGames"><div class="spin" style="grid-column:1/-1">Loading games…</div></div>
+  </div>
+  <div id="loginSection">
+    <h2 class="sec">Via Login
+      <button class="va" id="vaLogin" onclick="toggleExpand('login')">View All →</button></h2>
+    <div class="gamegrid" id="loginGames"></div>
   </div>
   <h2 class="sec">Why Choose <span id="whyName">Revampdias</span>?</h2>
   <div class="feats">
@@ -418,10 +475,11 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
     <button class="btn sm" onclick="savePhone()">Save</button></div>
     <div id="sMsg" class="msg"></div>
   </div>
+  <button class="setrow" id="installRow" style="display:none" onclick="installApp()"><span>📲</span><span class="grow">Install App<small style="display:block;color:var(--muted);font-weight:600" id="installRowHint">Add to home screen</small></span><span>›</span></button>
   <button class="setrow" onclick="toggleTheme()"><span id="themeRowIcon">☀️</span><span class="grow" id="themeRowText">Light Mode</span><span>›</span></button>
   <button class="setrow" id="loginRow" onclick="openAuth()"><span>👤</span><span class="grow">Login / Sign Up</span><span>›</span></button>
   <button class="btn danger" id="logoutRow" style="display:none;width:100%;padding:15px;border-radius:16px;margin-top:14px" onclick="logout()">🚪 Sign Out</button>
-  <p class="muted" style="text-align:center;margin-top:20px">TopUp v8.2</p>
+  <p class="muted" style="text-align:center;margin-top:20px">TopUp v9</p>
 </section>
 
 <section class="view" id="v-admin">
@@ -544,6 +602,15 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
     <button class="btn sm" onclick="uploadImage('logoFile','logo')">⬆ Upload</button></div>
     <label>Logo URL</label><input id="sLogo" placeholder="https://…/logo.png">
     <label>Notice Bar Text</label><input id="sNotice">
+    <h3 style="margin-top:24px">📢 Notice Popup</h3>
+    <p class="muted" style="margin-top:6px">Shown to customers when they open the homepage (once per visit). Upload a poster image and/or write a title + text.</p>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="sNoticeOn" style="width:auto"> Notice popup ON</label>
+    <label>Popup Title</label><input id="sNoticeTitle" placeholder="e.g. Important Notice">
+    <label>Popup Image Upload</label>
+    <div class="row"><input type="file" id="noticeFile" accept="image/*" class="grow">
+    <button class="btn sm" onclick="uploadImage('noticeFile','notice')">⬆ Upload</button></div>
+    <label>Popup Image URL</label><input id="sNoticeImage" placeholder="https://…/notice.jpg">
+    <label>Popup Text</label><textarea id="sNoticeText" rows="3" placeholder="Write your notice…"></textarea>
     <label>WhatsApp Link</label><input id="sWa" placeholder="https://wa.me/8801…">
     <label>Facebook Link</label><input id="sFb" placeholder="https://facebook.com/…">
     <label>Hidden Game Category IDs (comma-separated)</label><textarea id="sHidden" rows="2"></textarea>
@@ -568,7 +635,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: TopUp v8.2</small></p>
+  <small>Version: TopUp v9</small></p>
 </div></footer>
 
 <div class="floatbtns">
@@ -582,6 +649,22 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <button data-v="track" onclick="show('track')"><span class="ic">📦</span>Track</button>
   <button data-v="settings" onclick="show('settings')"><span class="ic">⚙️</span>Settings</button>
 </nav>
+
+<div class="modal" id="noticeModal" onclick="if(event.target===this)closeNotice()"><div class="mbox noticebox">
+  <button class="modalx" onclick="closeNotice()" aria-label="Close">✕</button>
+  <div id="noticeImg"></div>
+  <div class="nbody"><h3 id="noticeTitle"></h3><p id="noticeText"></p>
+  <button class="btn" style="margin-top:16px;padding:12px 34px" onclick="closeNotice()">OK</button></div>
+</div></div>
+
+<div class="modal" id="regionModal" onclick="if(event.target===this)closeRegion()"><div class="mbox" style="position:relative">
+  <button class="modalx" onclick="closeRegion()" aria-label="Close">✕</button>
+  <div class="regionhead"><span id="regionThumb"></span>
+    <div><h3 id="regionName" style="font-size:19px"></h3>
+    <p class="muted">Select your region or top-up method</p></div>
+  </div>
+  <div id="regionList" style="margin-top:8px"></div>
+</div></div>
 
 <div class="modal" id="authModal"><div class="mbox">
   <h3 style="font-size:19px">Welcome 👋</h3>
@@ -633,7 +716,7 @@ const PAY={zinipay:{label:"Automatic Payment",icon:"⚡"},wallet:{label:"Wallet 
   upay:{label:"Upay",icon:"📱",key:"upay_number"}};
 let sb=null,user=null,profile=null,settings={},games=[],curGame=null,offers=[],fields=[],
   selQty={},appliedCoupon=null,
-  payMethod="zinipay",authMode="login",bannerTimer=null,pill="all",viewAll=false,pkgTab="main";
+  payMethod="zinipay",authMode="login",bannerTimer=null,pill="all",expandUid=false,expandLogin=false,pkgTab="main";
 if(CONFIGURED&&window.supabase)sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 function msg(id,text,type){const e=$(id);e.className="msg "+(type||"info");e.innerHTML=text}
 
@@ -662,7 +745,7 @@ function toggleSearch(){
   const b=$("searchBar");b.classList.toggle("on");
   if(b.classList.contains("on"))$("q").focus();
 }
-function onSearch(){show("home");viewAll=true;renderGames()}
+function onSearch(){show("home");renderGames()}
 async function proxy(body){
   const{data:{session}}=await sb.auth.getSession();
   const r=await fetch(SUPABASE_URL+"/functions/v1/hyper-processor",{method:"POST",
@@ -678,7 +761,7 @@ function priceBdt(offer){
 }
 
 /* ---------- fast-load cache (stale-while-revalidate) ---------- */
-const CACHE_KEY="rds-cache-v8.1";
+const CACHE_KEY="rds-cache-v9";
 function cacheGet(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||"null")}catch(e){return null}}
 function cacheSet(patch){try{localStorage.setItem(CACHE_KEY,JSON.stringify({...cacheGet(),...patch,at:Date.now()}))}catch(e){}}
 
@@ -688,7 +771,7 @@ async function loadSettings(){
     bkash_number:"",nagad_number:"",rocket_number:"",upay_number:"",usd_rate:1,markup_percent:5,
     min_order:10,max_order:50000,game_banner_url:"",
     discount_percent:0,hidden_categories:[],price_overrides:{},banner_images:[],coupons_enabled:true,
-    page_about:"",page_terms:"",page_privacy:""};
+    page_about:"",page_terms:"",page_privacy:"",notice_popup_enabled:false,notice_popup_title:"",notice_popup_image:"",notice_popup_text:""};
   const cached=cacheGet();
   if(cached?.settings)settings={...settings,...cached.settings};
   if(sb){const{data}=await sb.from("settings").select("value").eq("key","shop").single();
@@ -723,6 +806,22 @@ function renderBanner(){
   let i=0;const draw=()=>{b.innerHTML='<img src="'+esc(imgs[i])+'" alt="banner" decoding="async"><div class="dots">'+imgs.map((_,j)=>'<span class="'+(j===i?"on":"")+'"></span>').join("")+"</div>"};
   draw();if(imgs.length>1)bannerTimer=setInterval(()=>{i=(i+1)%imgs.length;draw()},4000);
 }
+function noticeHash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h)}
+function maybeNotice(){
+  if(settings.notice_popup_enabled!==true)return;
+  const title=(settings.notice_popup_title||"").trim(),
+    img=(settings.notice_popup_image||"").trim(),
+    text=(settings.notice_popup_text||"").trim();
+  if(!img&&!text&&!title)return;
+  const key="rds-notice-"+noticeHash(title+"|"+img+"|"+text);
+  try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,"1")}catch(e){}
+  $("noticeImg").innerHTML=img?'<img src="'+esc(img)+'" alt="notice" decoding="async">':"";
+  $("noticeTitle").textContent=title||"Notice";
+  $("noticeText").textContent=text;
+  $("noticeText").style.display=text?"block":"none";
+  $("noticeModal").classList.add("on");
+}
+function closeNotice(){$("noticeModal").classList.remove("on")}
 function openPage(p){
   const titles={about:"About Us",support:"Support",terms:"Terms & Conditions",privacy:"Privacy Policy"};
   const fallback={
@@ -735,59 +834,132 @@ function openPage(p){
   $("pageModal").classList.add("on");
 }
 
-/* ---------- catalog ---------- */
-const isML=g=>/mobile legends|mlbb/i.test(g.name);
-const POPULAR=["free fire","pubg","call of duty","valorant","genshin","honkai","roblox","fortnite","efootball","fc mobile","clash","mobile legends"];
+/* ---------- catalog: grouping + region selector ---------- */
+const POPULAR=["mobile legends","free fire","pubg","call of duty","valorant","genshin","roblox","honor of kings","efootball","fc mobile","clash","honkai","fortnite","arena of valor","blood strike","delta force"];
+const REGION_INFO={
+ "bd":["Bangladesh","🇧🇩"],"bangladesh":["Bangladesh","🇧🇩"],"id":["Indonesia","🇮🇩"],"indonesia":["Indonesia","🇮🇩"],
+ "ph":["Philippines","🇵🇭"],"philippines":["Philippines","🇵🇭"],"my":["Malaysia","🇲🇾"],"malaysia":["Malaysia","🇲🇾"],
+ "sg":["Singapore","🇸🇬"],"singapore":["Singapore","🇸🇬"],"br":["Brazil","🇧🇷"],"brazil":["Brazil","🇧🇷"],
+ "ru":["Russia","🇷🇺"],"russia":["Russia","🇷🇺"],"us":["United States","🇺🇸"],"usa":["United States","🇺🇸"],"united states":["United States","🇺🇸"],
+ "tr":["Turkey","🇹🇷"],"turkey":["Turkey","🇹🇷"],"in":["India","🇮🇳"],"india":["India","🇮🇳"],
+ "pk":["Pakistan","🇵🇰"],"pakistan":["Pakistan","🇵🇰"],"np":["Nepal","🇳🇵"],"nepal":["Nepal","🇳🇵"],
+ "global":["Global","🌐"],"eu":["Europe","🇪🇺"],"europe":["Europe","🇪🇺"],"th":["Thailand","🇹🇭"],"thailand":["Thailand","🇹🇭"],
+ "vn":["Vietnam","🇻🇳"],"vietnam":["Vietnam","🇻🇳"],"tw":["Taiwan","🇹🇼"],"taiwan":["Taiwan","🇹🇼"],
+ "kh":["Cambodia","🇰🇭"],"cambodia":["Cambodia","🇰🇭"],"sea":["SEA","🌏"],"asia":["Asia","🌏"],
+ "mena":["MENA","🌍"],"latam":["LATAM","🌎"],"cis":["CIS","🌍"],"americas":["Americas","🌎"],
+ "exclusive":["Exclusive","⭐"],"special":["Special","⭐"],"auto":["Auto","⚡"],"manual":["Manual","🖐️"],
+ "reserve":["Reserve","📦"],"vng":["VNG","🇻🇳"]};
+function parseGame(g){
+  const name=String(g.name||"").trim();
+  const m=name.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  let base=name,variant="";
+  if(m&&m[1].trim()){base=m[1].trim();variant=m[2].trim()}
+  const login=/login/i.test(name);
+  let region=variant,flag="🌐";
+  if(/login/i.test(variant)){region="Via Login";flag="➜"}
+  else if(variant){
+    const parts=variant.split("/").map(s=>s.trim());
+    const infos=parts.map(s=>REGION_INFO[s.toLowerCase()]);
+    if(infos.every(Boolean)){region=infos.map(x=>x[0]).join(" / ");flag=infos.map(x=>x[1]).join("")}
+    else if(infos[0]){region=variant;flag=infos[0][1]}
+  }
+  return{base,variant,region,flag,login};
+}
+function groupGames(list){
+  const map=new Map();
+  for(const g of list){
+    const info=parseGame(g),key=(info.login?"login:":"uid:")+info.base.toLowerCase();
+    if(!map.has(key))map.set(key,{base:info.base,login:info.login,items:[],image:g.image_url||""});
+    const grp=map.get(key);grp.items.push({...g,...info});
+    if(!grp.image&&g.image_url)grp.image=g.image_url;
+  }
+  const rank=grp=>{const b=grp.base.toLowerCase(),i=POPULAR.findIndex(p=>b.includes(p));return i<0?999:i*10+(b===POPULAR[i]?0:15)};
+  const regionRank=r=>r==="Bangladesh"?0:r==="Global"?1:2;
+  for(const grp of map.values())
+    grp.items.sort((a,b)=>regionRank(a.region)-regionRank(b.region)||a.region.localeCompare(b.region));
+  return[...map.values()].sort((a,b)=>rank(a)-rank(b)||a.base.localeCompare(b.base));
+}
 function thumb(g,cls){return g.image_url
   ?'<img class="'+cls+'" src="'+esc(g.image_url)+'" loading="lazy" decoding="async" onerror="this.outerHTML=\'<div class=ph>🎮</div>\'">'
   :'<div class="ph">🎮</div>'}
-function mlCard(g){return '<div class="mlcard" onclick="openGame(\''+esc(g.category_id)+'\')">'+thumb(g,"")+
-  '<div class="nm">'+esc(g.name)+'</div><div class="tag">⚡ Instant Top-Up</div></div>'}
-function rankRow(g,i){return '<div class="rankrow" onclick="openGame(\''+esc(g.category_id)+'\')">'+
-  '<div class="rk">'+(i+1)+"</div>"+thumb(g,"")+
-  '<div class="tt"><b>'+esc(g.name)+'</b><small>Game Top-Up · Instant</small></div>'+
-  '<span class="topuptag">TOP UP</span></div>'}
+let groupCache=[];
+function gameCard(grp,idx){
+  const single=grp.items.length===1,it=grp.items[0];
+  const click=single?"openGame('"+esc(it.category_id)+"')":"openRegion("+idx+")";
+  const sub=single?(it.region&&it.region!=="Via Login"?it.region:"⚡ Instant Top-Up")
+    :grp.items.length+" regions / methods";
+  return '<div class="gcard" onclick="'+click+'">'+
+    (grp.image?'<img src="'+esc(grp.image)+'" loading="lazy" decoding="async" alt="" onerror="this.outerHTML=\'<div class=gph>🎮</div>\'">'
+      :'<div class="gph">🎮</div>')+
+    '<div class="govl">'+(grp.image?'<img class="gmini" src="'+esc(grp.image)+'" loading="lazy" decoding="async" alt="" onerror="this.remove()">':"")+
+    '<div><span class="gname">'+esc(grp.base)+'</span><span class="greg">'+esc(sub)+"</span></div></div></div>";
+}
+function openRegion(idx){
+  const grp=groupCache[idx];if(!grp)return;
+  $("regionName").textContent=grp.base;
+  $("regionThumb").innerHTML=thumb({image_url:grp.image},"");
+  $("regionList").innerHTML=grp.items.map(it=>
+    '<button class="regionrow" onclick="closeRegion();openGame(\''+esc(it.category_id)+'\')">'+
+    '<span class="flag">'+esc(it.flag||"🌐")+"</span>"+
+    "<span><b>"+esc(it.region||it.name)+"</b><small>Top up by region</small></span>"+
+    '<span class="topuptag">TOP UP</span><span>›</span></button>').join("");
+  $("regionModal").classList.add("on");
+}
+function closeRegion(){$("regionModal").classList.remove("on")}
 function setPill(p){
-  pill=p;viewAll=(p!=="all");
-  ["all","ml","other"].forEach(x=>$("pill-"+x).classList.toggle("on",x===p));
+  pill=p;
+  ["all","uid","login"].forEach(x=>$("pill-"+x).classList.toggle("on",x===p));
   renderGames();
 }
-function toggleViewAll(){viewAll=!viewAll;renderGames()}
+function toggleExpand(which){
+  if(which==="uid")expandUid=!expandUid;else expandLogin=!expandLogin;
+  renderGames();
+}
 function renderGames(){
   const q=($("q").value||"").toLowerCase().trim();
   const hidden=new Set(settings.hidden_categories||[]);
-  let list=games.filter(g=>!hidden.has(g.category_id));
-  if(q)list=list.filter(g=>g.name.toLowerCase().includes(q));
-  const ml=list.filter(isML),other=list.filter(g=>!isML(g));
-  const showML=!q&&pill!=="other",showOther=q||pill!=="ml";
-  $("mlSection").style.display=showML?"block":"none";
-  $("otherSection").style.display=showOther?"block":"none";
-  if(showML)$("mlGames").innerHTML=ml.length?ml.map(mlCard).join("")
-    :'<p class="muted">No Mobile Legends packages available right now.</p>';
-  if(showOther){
-    let rows=q?list:other;
-    if(!q&&pill==="all"&&!viewAll){
-      const pop=rows.filter(g=>POPULAR.some(p=>g.name.toLowerCase().includes(p)));
-      rows=(pop.length>=4?pop:rows).slice(0,10);
-    }
-    $("otherTitle").textContent=q?"Search Results":(viewAll?"All Games":"Other Popular Games");
-    $("gameCount").textContent="("+(q?list.length:other.length)+" items)";
-    $("viewAllBtn").textContent=viewAll?"Show less ↑":"View all →";
-    $("viewAllBtn").style.display=q?"none":"block";
-    $("games").innerHTML=rows.length?rows.map(mlCard).join("")
-      :'<p class="muted">No games found.</p>';
+  const list=games.filter(g=>!hidden.has(g.category_id));
+  const groups=groupGames(list);
+  const uid=groups.filter(g=>!g.login),login=groups.filter(g=>g.login);
+  $("cntAll").textContent=groups.length;
+  $("cntUid").textContent=uid.length;
+  $("cntLogin").textContent=login.length;
+  if(q){
+    const found=groups.filter(grp=>grp.base.toLowerCase().includes(q)||
+      grp.items.some(it=>it.name.toLowerCase().includes(q)));
+    groupCache=found;
+    $("searchSection").style.display="block";
+    $("uidSection").style.display="none";$("loginSection").style.display="none";
+    $("searchCount").textContent="("+found.length+" games)";
+    $("searchGames").innerHTML=found.length?found.map(gameCard).join("")
+      :'<p class="muted" style="grid-column:1/-1">No games found.</p>';
+    return;
   }
+  $("searchSection").style.display="none";
+  groupCache=[...uid,...login];
+  const paint=(secId,gridId,btnId,arr,expanded,emptyText)=>{
+    $(secId).style.display=arr.length?"block":"none";
+    const shown=expanded?arr:arr.slice(0,6);
+    $(gridId).innerHTML=shown.length?shown.map(grp=>gameCard(grp,groupCache.indexOf(grp))).join("")
+      :'<p class="muted" style="grid-column:1/-1">'+emptyText+"</p>";
+    $(btnId).textContent=expanded?"View Less ↑":"View All →";
+    $(btnId).style.display=arr.length>6?"block":"none";
+  };
+  if(pill==="login")$("uidSection").style.display="none";
+  else paint("uidSection","uidGames","vaUid",uid,expandUid,"No UID top-up games available right now.");
+  if(pill==="uid")$("loginSection").style.display="none";
+  else paint("loginSection","loginGames","vaLogin",login,expandLogin,"No via-login games available right now.");
 }
 async function loadGames(){
   const cached=cacheGet();
   if(cached?.games?.length){games=cached.games;renderGames()} // instant paint from cache
-  if(!sb){if(!games.length){$("mlGames").innerHTML="";$("games").innerHTML='<p class="muted">Setup pending — all games will appear once the Supabase config is added.</p>'}return}
+  if(!sb){if(!games.length){$("uidGames").innerHTML='<p class="muted" style="grid-column:1/-1">Setup pending — all games will appear once the Supabase config is added.</p>'}return}
   try{const r=await proxy({action:"catalog"});
     if(!r.ok)throw new Error(r.error||"Catalog load failed");
     const fresh=r.categories||[];
     if(JSON.stringify(fresh)!==JSON.stringify(games)){games=fresh;renderGames()}
     cacheSet({games:fresh});
-  }catch(e){if(!games.length){$("mlGames").innerHTML="";$("games").innerHTML='<p class="muted">Could not load the game list: '+esc(e.message)+'<br>Check the Edge Function deployment and the AJKER_API_KEY secret.</p>'}}
+  }catch(e){if(!games.length){$("uidGames").innerHTML='<p class="muted" style="grid-column:1/-1">Could not load the game list: '+esc(e.message)+'<br>Check the Edge Function deployment and the AJKER_API_KEY secret.</p>'}}
 }
 
 /* ---------- game / order ---------- */
@@ -1435,6 +1607,10 @@ async function loadAdmin(){
   $("sMin").value=settings.min_order??10;$("sMax").value=settings.max_order??50000;
   $("sWa").value=settings.whatsapp||"";$("sFb").value=settings.facebook||"";
   $("sHidden").value=(settings.hidden_categories||[]).join(",");
+  $("sNoticeOn").checked=settings.notice_popup_enabled===true;
+  $("sNoticeTitle").value=settings.notice_popup_title||"";
+  $("sNoticeImage").value=settings.notice_popup_image||"";
+  $("sNoticeText").value=settings.notice_popup_text||"";
   $("sAbout").value=settings.page_about||"";$("sTerms").value=settings.page_terms||"";
   $("sPrivacy").value=settings.page_privacy||"";
 }
@@ -1498,6 +1674,7 @@ async function uploadImage(inputId,target){
   if(target==="banner")$("sBanners").value=($("sBanners").value.trim()?$("sBanners").value.trim()+"\n":"")+url;
   else if(target==="logo")$("sLogo").value=url;
   else if(target==="game")$("sGameBanner").value=url;
+  else if(target==="notice")$("sNoticeImage").value=url;
   $(inputId).value="";
   await saveSettings();renderBannerList();
 }
@@ -1680,6 +1857,9 @@ async function saveSettings(){
     whatsapp:$("sWa").value.trim(),facebook:$("sFb").value.trim(),
     hidden_categories:$("sHidden").value.split(",").map(s=>s.trim()).filter(Boolean),
     price_overrides:overrides,
+    notice_popup_enabled:$("sNoticeOn")?$("sNoticeOn").checked:false,
+    notice_popup_title:$("sNoticeTitle").value.trim(),notice_popup_image:$("sNoticeImage").value.trim(),
+    notice_popup_text:$("sNoticeText").value.trim(),
     page_about:$("sAbout").value.trim(),page_terms:$("sTerms").value.trim(),page_privacy:$("sPrivacy").value.trim()};
   const{error}=await sb.from("settings").upsert({key:"shop",value:v,updated_at:new Date().toISOString()});
   if(error)return msg("adMsg","❌ "+esc(error.message),"err");
@@ -1687,15 +1867,48 @@ async function saveSettings(){
   await loadSettings();renderGames();
 }
 
+/* ---------- PWA install ---------- */
+let deferredInstall=null;
+const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+function paintInstall(){
+  const showBar=!isStandalone()&&(!!deferredInstall||isIOS());
+  $("installBar").style.display=showBar?"block":"none";
+  $("installRow").style.display=showBar?"flex":"none";
+  if(isIOS()&&!deferredInstall){
+    $("installHint").textContent="Tap Share, then Add to Home Screen.";
+    $("installRowHint").textContent="Share → Add to Home Screen";
+    $("installBtn").textContent="How?";
+  }
+}
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();deferredInstall=e;paintInstall();
+});
+window.addEventListener("appinstalled",()=>{deferredInstall=null;paintInstall()});
+async function installApp(){
+  if(deferredInstall){
+    deferredInstall.prompt();
+    try{await deferredInstall.userChoice}catch(e){}
+    deferredInstall=null;paintInstall();return;
+  }
+  if(isIOS())alert("To install: tap the Share button in Safari, then choose Add to Home Screen.");
+}
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
+
 /* ---------- init ---------- */
 (async function init(){
   $("yr").textContent=new Date().getFullYear();
-  paintTheme();
+  paintTheme();paintInstall();
   if(!CONFIGURED)msg("setupMsg","🛠️ <b>Setup pending:</b> Add SUPABASE_URL and SUPABASE_ANON_KEY at the top of index.html. Follow SETUP-GUIDE.txt.","info");
   const bootCache=cacheGet();
   if(bootCache?.games?.length){games=bootCache.games;try{renderGames()}catch(e){}}
   await loadSettings();
   if(games.length)renderGames();
+  maybeNotice();
   refreshProfile();
   await loadGames();
   loadReviews();

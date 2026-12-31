@@ -1,0 +1,25 @@
+{
+  "name": "Revamp Dias Shop",
+  "short_name": "Revamp Dias",
+  "description": "Fast & safe game top-up in Bangladesh. Instant delivery, wallet & manual payment.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#120b06",
+  "theme_color": "#120b06",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
