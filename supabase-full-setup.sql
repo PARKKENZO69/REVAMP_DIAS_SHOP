@@ -1,4 +1,4 @@
--- Revamp Dias Shop (TopUp v13) — ONE total setup SQL (all old + new features).
+-- Revamp Dias Shop (TopUp v13.1) — ONE total setup SQL (all old + new features).
 -- Safe to re-run; never wipes data or overwrites admin settings.
 create extension if not exists pgcrypto;
 
@@ -629,4 +629,17 @@ revoke all on table public.push_subscriptions from public, anon;
 grant select, insert, delete on table public.push_subscriptions to authenticated;
 grant all on table public.push_subscriptions to service_role;
 update public.settings set value='{"vapid_public_key":""}'::jsonb || value
+where key='shop';
+
+-- v13.1: Binance (USDT) manual payment + compact payment section (re-runnable).
+-- Binance orders/wallet top-ups follow the manual flow: pending until admin
+-- verifies TxHash/Order ID and approves. Settings merge never overwrites
+-- admin values; Binance stays OFF until owner sets Pay ID/address + ON.
+alter table public.orders drop constraint if exists orders_payment_method_check;
+alter table public.orders add constraint orders_payment_method_check
+  check(payment_method in('wallet','bkash','nagad','rocket','upay','zinipay','binance'));
+alter table public.wallet_requests drop constraint if exists wallet_requests_method_check;
+alter table public.wallet_requests add constraint wallet_requests_method_check
+  check(method in('bkash','nagad','rocket','upay','zinipay','binance'));
+update public.settings set value='{"binance_enabled":false,"binance_id":"","binance_address":"","binance_network":"BEP20","binance_qr_url":""}'::jsonb || value
 where key='shop';

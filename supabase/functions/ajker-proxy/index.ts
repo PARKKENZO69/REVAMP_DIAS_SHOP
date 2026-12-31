@@ -445,10 +445,16 @@ Deno.serve(async (req) => {
       if (me.profile?.banned) return json({ ok: false, error: "Your account is banned. Please contact support." }, 403);
       const amount = Math.round(Number(b.amount) || 0);
       if (!(amount >= 10) || amount > 50000) return json({ ok: false, error: "Amount must be ৳10–৳50000" }, 400);
-      if (!["bkash", "nagad", "rocket", "upay"].includes(b.method))
+      if (!["bkash", "nagad", "rocket", "upay", "binance"].includes(b.method))
         return json({ ok: false, error: "Bad payment method" }, 400);
-      const trxid = normTrxid(b.trxid), sender = String(b.sender_number || "").trim().slice(0, 20);
-      if (!trxid || !sender) return json({ ok: false, error: "Please enter your sender number and TrxID." }, 400);
+      if (b.method === "binance") {
+        const s = await settings();
+        if (s.binance_enabled !== true || !(String(s.binance_id || "").trim() || String(s.binance_address || "").trim()))
+          return json({ ok: false, error: "Binance payment is not available" }, 400);
+      }
+      const trxid = normTrxid(b.trxid), sender = String(b.sender_number || "").trim().slice(0, 80);
+      if (!trxid || !sender) return json({ ok: false, error: b.method === "binance"
+        ? "Please enter your Binance UID/wallet and TxHash/Order ID." : "Please enter your sender number and TrxID." }, 400);
       if (await isBlockedTrxid(trxid))
         return json({ ok: false, error: "🚫 This TrxID is blocked. Please contact support." }, 400);
       const { error } = await db.from("wallet_requests").insert({
@@ -578,14 +584,17 @@ Deno.serve(async (req) => {
       if (maxOrder > 0 && amount > maxOrder)
         return json({ ok: false, error: `Maximum order is ৳${maxOrder}` }, 400);
       const method = b.payment_method;
-      if (!["wallet", "bkash", "nagad", "rocket", "upay", "zinipay"].includes(method)) return json({ ok: false, error: "Bad payment method" }, 400);
+      if (!["wallet", "bkash", "nagad", "rocket", "upay", "zinipay", "binance"].includes(method)) return json({ ok: false, error: "Bad payment method" }, 400);
       if (!b.phone || !b.fields || !Object.values(b.fields).every((v) => String(v).trim()))
         return json({ ok: false, error: "Phone and player info required" }, 400);
       if (method === "wallet" && !me.user) return json({ ok: false, error: "Login required for wallet" }, 401);
       if (method === "zinipay" && s.zinipay_enabled === false) return json({ ok: false, error: "Automatic payment is off" }, 400);
       if (method === "zinipay" && !ZINI_KEY) return json({ ok: false, error: "Automatic payment is not set up yet" }, 500);
+      if (method === "binance" && (s.binance_enabled !== true ||
+          !(String(s.binance_id || "").trim() || String(s.binance_address || "").trim())))
+        return json({ ok: false, error: "Binance payment is not available" }, 400);
       if (!["wallet", "zinipay"].includes(method) && (!b.trxid || !b.sender_number))
-        return json({ ok: false, error: "TrxID and sender number required" }, 400);
+        return json({ ok: false, error: method === "binance" ? "TxHash/Order ID and Binance UID/wallet required" : "TrxID and sender number required" }, 400);
       if (!["wallet", "zinipay"].includes(method) && await isBlockedTrxid(b.trxid))
         return json({ ok: false, error: "🚫 This TrxID is blocked. Please contact support." }, 400);
       const cats = await categories();
@@ -611,7 +620,7 @@ Deno.serve(async (req) => {
         coupon_code: useFlash ? null : (coupon.code || null), discount_bdt: shares[i], pin_hash: pinH, reseller_code: resellerCode,
         // TrxID unique per row: only the leader row carries it, group shares sender.
         trxid: i === 0 && !["wallet", "zinipay"].includes(method) ? normTrxid(b.trxid) : null,
-        sender_number: ["wallet", "zinipay"].includes(method) ? "" : String(b.sender_number).slice(0, 20) }));
+        sender_number: ["wallet", "zinipay"].includes(method) ? "" : String(b.sender_number).slice(0, 80) }));
       const { data: inserted, error } = await db.from("orders").insert(rows).select();
       if (error) return json({ ok: false, error: error.message.includes("trxid") ? "This TrxID was already used" : error.message }, 400);
       const orders = inserted || [];
