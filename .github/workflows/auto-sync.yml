@@ -1,0 +1,12 @@
+name: Auto Sync Orders
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync pending orders and credit refunds
+        run: |
+          curl -s -X POST "https://sqemcbgodgxnjwaeawjp.supabase.co/functions/v1/hyper-processor" -H "Content-Type: application/json" -H "apikey: sb_publishable_6CsQ-frVmEvvCWuooUeiyA_0d1Z2jxG" -d '{"action":"sync_pending"}'
