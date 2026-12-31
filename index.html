@@ -849,7 +849,9 @@ function renderPkgs(){
   if(!avail.some(([k])=>k===pkgTab))pkgTab=avail[0][0];
   $("gTabs").innerHTML=avail.map(([k,label])=>
     '<button class="pkgtab'+(k===pkgTab?" on":"")+'" onclick="setPkgTab(\''+k+'\')">'+label+"</button>").join("");
-  $("gPkgs").innerHTML=offers.map((o,i)=>pkgCat(o)===pkgTab?pkgCard(o,i):"").join("");
+  $("gPkgs").innerHTML=(pkgTab==="first"
+    ?'<p class="muted" style="grid-column:1/-1">⚡ First top-up bonus is one-time per pack. If you already used it on this ID, you will receive the normal amount.</p>':"")
+    +offers.map((o,i)=>pkgCat(o)===pkgTab?pkgCard(o,i):"").join("");
   summary();
 }
 function setPkgTab(k){pkgTab=k;renderPkgs()}
