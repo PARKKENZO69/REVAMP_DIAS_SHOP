@@ -224,6 +224,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
       <div><label>TrxID</label><input id="wTrxid" placeholder="TrxID"></div>
     </div>
     <button class="btn" style="margin-top:15px" onclick="walletTopup()">Submit Top-Up Request</button>
+    <button class="btn buybtn" style="margin-top:10px" onclick="walletGateway()">⚡ Automatic Payment diye Add Koro</button>
     <h3 style="margin-top:24px">Wallet Requests</h3>
     <div id="myReqs" style="overflow-x:auto"></div>
   </div>
@@ -301,6 +302,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
       <div><label>Rocket Number</label><input id="sRocket" placeholder="01XXXXXXXXX"></div>
       <div><label>Upay Number</label><input id="sUpay" placeholder="01XXXXXXXXX"></div>
     </div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="sZinipay" style="width:auto"> ⚡ Automatic Payment (ZiniPay) ON</label>
     <button class="btn" style="margin-top:14px" onclick="saveSettings()">Save Numbers</button>
     <h3 style="margin-top:24px">⏳ Pending Manual Orders</h3>
     <p class="muted">Payment verify kore Approve dao — approve korlei top-up automatic jabe.</p>
@@ -372,7 +374,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: 2026-12-31 TopUp v3</small></p>
+  <small>Version: 2026-12-31 TopUp v4</small></p>
 </div></footer>
 
 <a class="wafloat" id="waFloat" target="_blank" aria-label="WhatsApp">💬</a>
@@ -429,11 +431,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const taka=n=>"৳"+Number(n||0).toLocaleString("en-IN");
 const CONFIGURED=!SUPABASE_URL.includes("PASTE_")&&!SUPABASE_ANON_KEY.includes("PASTE_");
-const PAY={wallet:{label:"Wallet Balance",icon:"👛"},bkash:{label:"bKash",icon:"📱",key:"bkash_number"},
+const PAY={zinipay:{label:"Automatic Payment",icon:"⚡"},wallet:{label:"Wallet Balance",icon:"👛"},bkash:{label:"bKash",icon:"📱",key:"bkash_number"},
   nagad:{label:"Nagad",icon:"📱",key:"nagad_number"},rocket:{label:"Rocket",icon:"🚀",key:"rocket_number"},
   upay:{label:"Upay",icon:"📱",key:"upay_number"}};
 let sb=null,user=null,profile=null,settings={},games=[],curGame=null,offers=[],fields=[],selOffer=null,
-  payMethod="bkash",authMode="login",bannerTimer=null,pill="all",viewAll=false;
+  payMethod="zinipay",authMode="login",bannerTimer=null,pill="all",viewAll=false;
 if(CONFIGURED&&window.supabase)sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 function msg(id,text,type){const e=$(id);e.className="msg "+(type||"info");e.innerHTML=text}
 
@@ -617,8 +619,9 @@ async function checkId(){
   }catch(e){$("idResult").textContent="Check hoyni: "+e.message}
 }
 function renderPayRows(){
-  $("payRows").innerHTML=Object.entries(PAY).map(([m,p])=>{
-    const sub=m==="wallet"
+  $("payRows").innerHTML=Object.entries(PAY).filter(([m])=>m!=="zinipay"||settings.zinipay_enabled!==false).map(([m,p])=>{
+    const sub=m==="zinipay"?"bKash/Nagad/Rocket/Upay · pay korlei automatic verify + instant top-up"
+      :m==="wallet"
       ?(user?"Balance: "+taka(profile?.wallet_balance||0)+" · instant automatic":"Login lagbe · instant automatic")
       :(settings[p.key]?"Send Money: "+esc(settings[p.key]):"Number ekhono set kora nai");
     return '<button class="payrow" id="pay-'+m+'" onclick="setPay(\''+m+'\')"><span class="dot"></span>'+
@@ -627,8 +630,8 @@ function renderPayRows(){
 function setPay(m){
   payMethod=m;
   Object.keys(PAY).forEach(x=>$("pay-"+x)?.classList.toggle("sel",x===m));
-  $("manualBox").style.display=m==="wallet"?"none":"block";
-  if(m!=="wallet"){const num=settings[PAY[m].key];
+  $("manualBox").style.display=(m==="wallet"||m==="zinipay")?"none":"block";
+  if(m!=="wallet"&&m!=="zinipay"){const num=settings[PAY[m].key];
     $("payNumber").innerHTML=num
       ?("📱 <b>"+PAY[m].label+" Send Money: "+esc(num)+"</b><br>Age ei number-e total amount pathao, tarpor niche sender number + TrxID dao.")
       :"⚠️ "+PAY[m].label+" number ekhono set kora hoyni. Onno method ba wallet use koro."}
@@ -650,7 +653,7 @@ async function placeOrder(){
   if(Object.values(fv).some(v=>!v))return msg("gMsg","Player info sob dao.","err");
   if(!$("cPhone").value.trim())return msg("gMsg","Phone number dao (tracking-er jonno).","err");
   if(payMethod==="wallet"&&!user){openAuth();return msg("gMsg","Wallet payment-er jonno login koro.","err")}
-  if(payMethod!=="wallet"){
+  if(payMethod!=="wallet"&&payMethod!=="zinipay"){
     if(!settings[PAY[payMethod].key])return msg("gMsg",PAY[payMethod].label+" number set kora nai — onno method use koro.","err");
     if(!$("cSender").value.trim()||!$("cTrxid").value.trim())return msg("gMsg","Sender number ar TrxID dao.","err");
   }
@@ -658,8 +661,10 @@ async function placeOrder(){
   try{const r=await proxy({action:"create_order",category_id:curGame.category_id,category_name:curGame.name,
       offer_id:selOffer.offer_id,fields:fv,quantity:Number($("gQty").value)||1,
       payment_method:payMethod,customer_name:$("cName").value.trim(),phone:$("cPhone").value.trim(),
-      sender_number:$("cSender").value.trim(),trxid:$("cTrxid").value.trim()});
+      sender_number:$("cSender").value.trim(),trxid:$("cTrxid").value.trim(),return_url:location.origin+location.pathname});
     if(!r.ok)throw new Error(r.error||"Order failed");
+    if(r.payment_url){msg("gMsg","⚡ Payment page-e niye jacche… pay sesh hole automatic top-up hobe.","info");
+      location.href=r.payment_url;return}
     const o=r.order;
     msg("gMsg","✅ <b>Order placed!</b><br>Order ID: <b>"+esc(o.id)+"</b> (copy kore rakho)<br>Status: <b>"+esc(o.status)+"</b>"+
       (o.payment_state==="payment_pending"?"<br>Payment verify holei top-up automatic process hobe. Track diye status dekho.":""),"good");
@@ -695,9 +700,35 @@ function adminActions(o){
   if(o.payment_state==="payment_pending")
     h+='<button class="btn ok sm" onclick="approveManual(\''+o.id+'\')">✓ Approve &amp; Top-Up</button> <button class="btn danger sm" onclick="rejectManual(\''+o.id+'\')">✗ Reject</button>';
   if(o.api_order_id)h+=' <button class="btn ghost sm" onclick="syncOrder(\''+o.id+'\')">↻ Sync</button>';
-  else if(["wallet_paid","manual_approved"].includes(o.payment_state))
+  else if(["wallet_paid","manual_approved","gateway_paid"].includes(o.payment_state))
     h+=' <button class="btn ghost sm" onclick="retryPlace(\''+o.id+'\')">↻ Retry Top-Up</button>';
   return h||"—";
+}
+
+async function walletGateway(){
+  const amount=Number($("wAmt").value)||0;
+  if(amount<10)return msg("aMsg","Amount dao (kompokkhe ৳10).","err");
+  try{const r=await proxy({action:"create_wallet_gateway",amount,return_url:location.origin+location.pathname});
+    if(!r.ok)throw new Error(r.error||"Failed");
+    msg("aMsg","⚡ Payment page-e niye jacche…","info");location.href=r.payment_url;
+  }catch(e){msg("aMsg","❌ "+esc(e.message),"err")}
+}
+async function ziniReturn(){
+  const q=new URLSearchParams(location.search);
+  if(!q.get("zini"))return;
+  const order=q.get("order"),wallet=q.get("wallet");
+  history.replaceState(null,"",location.pathname);
+  if(q.get("zini")==="cancel"){alert("Payment cancel hoyeche. Abar try koro.");return}
+  for(let i=0;i<6;i++){
+    try{const r=await proxy({action:"verify_gateway",order_id:order||undefined,wallet_request_id:wallet||undefined});
+      if(r.paid||r.order?.api_order_id||["processing","completed"].includes(r.order?.status)){
+        alert("✅ Payment verified! "+(wallet?"Wallet-e taka add hoyeche.":"Top-up process hocche — Track/My Orders-e status dekho."));
+        await refreshProfile();return}
+      if(r.ok===false&&r.error)break;
+    }catch(e){}
+    await new Promise(res=>setTimeout(res,3000));
+  }
+  alert("Payment check hocche — kichukkhon por Track/My Orders-e status dekho. Na hole support-e message dao.");
 }
 
 /* ---------- reviews ---------- */
@@ -873,6 +904,7 @@ async function loadAdmin(){
   renderBannerList();
   $("sBkash").value=settings.bkash_number||"";$("sNagad").value=settings.nagad_number||"";
   $("sRocket").value=settings.rocket_number||"";$("sUpay").value=settings.upay_number||"";
+  if($("sZinipay"))$("sZinipay").checked=settings.zinipay_enabled!==false;
   $("sRate").value=settings.usd_rate??1;$("sMarkup").value=settings.markup_percent??5;
   $("sDiscount").value=settings.discount_percent??0;
   $("sMin").value=settings.min_order??10;$("sMax").value=settings.max_order??50000;
@@ -987,7 +1019,7 @@ async function saveSettings(){
     game_banner_url:$("sGameBanner").value.trim(),
     notice:$("sNotice").value.trim(),
     bkash_number:$("sBkash").value.trim(),nagad_number:$("sNagad").value.trim(),
-    rocket_number:$("sRocket").value.trim(),upay_number:$("sUpay").value.trim(),
+    rocket_number:$("sRocket").value.trim(),upay_number:$("sUpay").value.trim(),zinipay_enabled:$("sZinipay")?$("sZinipay").checked:true,
     usd_rate:num("sRate",1)||1,markup_percent:num("sMarkup",5),
     discount_percent:Math.min(90,Math.max(0,num("sDiscount",0))),
     min_order:Math.max(0,num("sMin",10)),max_order:Math.max(0,num("sMax",50000)),
@@ -1010,6 +1042,7 @@ async function saveSettings(){
   await refreshProfile();
   await loadGames();
   loadReviews();
+  ziniReturn();
   if(sb)sb.auth.onAuthStateChange(()=>refreshProfile());
 })();
 </script>
