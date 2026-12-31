@@ -1718,7 +1718,7 @@ async function openGame(catId){
   if(profile?.phone)$("cPhone").value=profile.phone;
   $("gBanner").innerHTML=settings.game_banner_url
     ?'<img src="'+esc(settings.game_banner_url)+'" alt="banner" loading="lazy" decoding="async" style="width:100%;height:130px;object-fit:cover;border-radius:16px;margin-top:14px">':"";
-  show("game");renderPayRows();setPay(settings.zinipay_enabled!==false?"zinipay":"wallet");
+  show("game");renderPayRows();setPay(settings.zinipay_enabled===true?"zinipay":"wallet");
   try{const r=await proxy({action:"offers",category_id:catId});
     if(!r.ok)throw new Error(r.error||"Package load failed");
     offers=r.offers||[];fields=r.fields||[{key:"player_id",label:"Player ID / UID",type:"text"}];
@@ -1899,7 +1899,7 @@ async function checkId(){
 function binanceOn(){return settings.binance_enabled===true&&!!(String(settings.binance_id||"").trim()||String(settings.binance_address||"").trim())}
 function renderPayRows(){
   $("payRows").innerHTML=Object.entries(PAY)
-    .filter(([m])=>(m!=="zinipay"||settings.zinipay_enabled!==false)&&(m!=="binance"||binanceOn()))
+    .filter(([m])=>(m!=="zinipay"||settings.zinipay_enabled===true)&&(m!=="binance"||binanceOn()))
     .map(([m,p])=>{
     const sub=m==="zinipay"?"Auto verify · instant"
       :m==="wallet"?(user?"Balance: "+taka(profile?.wallet_balance||0):"Login required")
@@ -2545,7 +2545,7 @@ async function loadAdmin(){
   renderBannerList();
   $("sBkash").value=settings.bkash_number||"";$("sNagad").value=settings.nagad_number||"";
   $("sRocket").value=settings.rocket_number||"";$("sUpay").value=settings.upay_number||"";
-  if($("sZinipay"))$("sZinipay").checked=settings.zinipay_enabled!==false;
+  if($("sZinipay"))$("sZinipay").checked=settings.zinipay_enabled===true;
   if($("sBinanceOn"))$("sBinanceOn").checked=settings.binance_enabled===true;
   if($("sBinanceId"))$("sBinanceId").value=settings.binance_id||"";
   if($("sBinanceAddr"))$("sBinanceAddr").value=settings.binance_address||"";
@@ -2890,7 +2890,7 @@ async function saveSettings(){
     game_banner_url:$("sGameBanner").value.trim(),
     notice:$("sNotice").value.trim(),
     bkash_number:$("sBkash").value.trim(),nagad_number:$("sNagad").value.trim(),
-    rocket_number:$("sRocket").value.trim(),upay_number:$("sUpay").value.trim(),zinipay_enabled:$("sZinipay")?$("sZinipay").checked:true,
+    rocket_number:$("sRocket").value.trim(),upay_number:$("sUpay").value.trim(),zinipay_enabled:$("sZinipay")?$("sZinipay").checked:false,
     coupons_enabled:$("sCouponsEnabled")?$("sCouponsEnabled").checked:(settings.coupons_enabled!==false),
     usd_rate:num("sRate",1)||1,markup_percent:num("sMarkup",5),
     discount_percent:Math.min(90,Math.max(0,num("sDiscount",0))),

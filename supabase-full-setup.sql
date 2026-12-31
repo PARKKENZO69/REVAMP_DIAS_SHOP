@@ -50,7 +50,7 @@ insert into public.settings(key,value) values('shop', jsonb_build_object(
   'whatsapp','','facebook','','discount_percent',0,
   'page_about','','page_terms','','page_privacy','',
   'usd_rate',1,'markup_percent',5,'min_order',10,'max_order',50000,'game_banner_url','',
-  'hidden_categories','[]'::jsonb,'price_overrides','{}'::jsonb,'zinipay_enabled',true,'coupons_enabled',true))
+  'hidden_categories','[]'::jsonb,'price_overrides','{}'::jsonb,'zinipay_enabled',false,'coupons_enabled',true))
 on conflict(key) do nothing;
 -- Existing installs: add new setting keys without overwriting admin values.
 update public.settings set value=jsonb_build_object(
@@ -269,7 +269,7 @@ alter table public.orders add constraint orders_payment_state_check
 alter table public.wallet_requests drop constraint if exists wallet_requests_method_check;
 alter table public.wallet_requests add constraint wallet_requests_method_check
   check(method in('bkash','nagad','rocket','upay','zinipay'));
-update public.settings set value='{"zinipay_enabled":true}'::jsonb || value where key='shop';
+update public.settings set value='{"zinipay_enabled":false}'::jsonb || value where key='shop';
 create index if not exists orders_gateway_invoice_idx on public.orders(gateway_invoice_id);
 create index if not exists wallet_req_gateway_invoice_idx on public.wallet_requests(gateway_invoice_id);
 
