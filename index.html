@@ -106,6 +106,15 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .bottomnav button .ic{display:block;font-size:20px;margin-bottom:2px}
 .bottomnav button.on{color:var(--gold)}
 .wafloat{position:fixed;right:16px;bottom:92px;z-index:55;width:54px;height:54px;border-radius:50%;background:#25d366;color:#fff;font-size:26px;display:none;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.admenu{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.admenu::-webkit-scrollbar{display:none}
+.admenu button{flex:none;padding:9px 15px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:13.5px}
+.admenu button.on{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border-color:transparent}
+.adsec{display:none}.adsec.on{display:block}
+.usercard{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:14px;margin-top:10px}
+.banthumb{display:flex;gap:11px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:9px;margin-top:9px}
+.banthumb img{width:104px;height:46px;object-fit:cover;border-radius:9px;flex:none;background:#0003}
+.badge.banned{background:#450a0a;color:#fca5a5}.badge.active{background:#14532d;color:#86efac}
 .setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;font-weight:800}
 </style></head><body>
 <header><div class="wrap">
@@ -164,6 +173,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
     <div><h2 id="gName" style="font-size:21px"></h2>
     <span class="badge2">⚡ Instant Delivery</span><span class="badge2">✅ Official Top-Up</span></div>
   </div>
+  <div id="gBanner"></div>
   <div id="gMsg" class="msg"></div>
   <div class="stepcard"><h3><i>1</i> Enter Player ID</h3>
     <div class="fgrid" id="gFields"></div>
@@ -248,32 +258,95 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 
 <section class="view" id="v-admin">
   <h2 class="sec">👑 Admin Panel</h2>
-  <div class="panel"><div id="adMsg" class="msg"></div>
+  <div class="admenu" id="adMenu">
+    <button data-sec="dashboard" class="on" onclick="adShow('dashboard')">📊 Dashboard</button>
+    <button data-sec="banners" onclick="adShow('banners')">🖼️ Banners</button>
+    <button data-sec="payments" onclick="adShow('payments')">💳 Payments</button>
+    <button data-sec="users" onclick="adShow('users')">👥 Users</button>
+    <button data-sec="orders" onclick="adShow('orders')">🧾 Orders</button>
+    <button data-sec="reviews" onclick="adShow('reviews')">⭐ Reviews</button>
+    <button data-sec="fees" onclick="adShow('fees')">% Fees &amp; Revenue</button>
+    <button data-sec="general" onclick="adShow('general')">⚙️ General Settings</button>
+  </div>
+  <div class="msg" id="adMsg"></div>
+
+  <div class="adsec on" id="adsec-dashboard"><div class="panel">
     <div class="stats" id="adStats"></div>
     <div class="row" style="margin-top:14px"><button class="btn sm" onclick="loadAdmin()">↻ Refresh</button>
     <button class="btn ghost sm" onclick="apiBalance()">AjkerAPI Balance</button><span id="apiBal" class="muted"></span></div>
-    <h3 style="margin-top:22px">⏳ Pending Manual Orders</h3>
-    <p class="muted">Payment verify kore Approve dao — approve korlei top-up automatic jabe.</p>
-    <div id="adPending" style="overflow-x:auto"></div>
-    <h3 style="margin-top:22px">👛 Wallet Top-Up Requests</h3><div id="adReqs" style="overflow-x:auto"></div>
-    <h3 style="margin-top:22px">All Orders</h3><div id="adOrders" style="overflow-x:auto"></div>
-    <h3 style="margin-top:22px">⭐ Reviews</h3><div id="adReviews"></div>
-  </div>
-  <div class="panel"><h3>Shop Settings</h3>
-    <p class="muted" style="margin-top:6px">⚠️ Order neyar age payment number, USD rate ar markup nijer moto set koro. Default rate 120 / markup 10% shudhu starting value.</p>
-    <label>Shop Name</label><input id="sName">
-    <label>Logo URL</label><input id="sLogo" placeholder="https://…/logo.png">
+  </div></div>
+
+  <div class="adsec" id="adsec-banners"><div class="panel">
+    <h3>🖼️ Homepage Banners</h3>
+    <p class="muted" style="margin-top:6px">Photo upload koro (recommended 1200×450) ba niche URL bosao. Proti line-e ekta banner, homepage-e auto-slide hobe.</p>
+    <label>Banner Photo Upload</label>
+    <div class="row"><input type="file" id="bannerFile" accept="image/*" class="grow">
+    <button class="btn sm" onclick="uploadImage('bannerFile','banner')">⬆ Upload</button></div>
+    <div id="adBannerList"></div>
     <label>Banner Images (proti line-e ekta URL)</label><textarea id="sBanners" rows="3"></textarea>
-    <label>Notice Bar Text</label><input id="sNotice">
+    <h3 style="margin-top:22px">🎮 Game Page Banner</h3>
+    <p class="muted" style="margin-top:6px">Game page-er upore dekhabe (recommended 1200×300).</p>
+    <div class="row" style="margin-top:10px"><input type="file" id="gBannerFile" accept="image/*" class="grow">
+    <button class="btn sm" onclick="uploadImage('gBannerFile','game')">⬆ Upload</button></div>
+    <label>Game Banner URL</label><input id="sGameBanner" placeholder="https://…/banner.jpg">
+    <button class="btn" style="margin-top:16px" onclick="saveSettings()">Save Banners</button>
+  </div></div>
+
+  <div class="adsec" id="adsec-payments"><div class="panel">
+    <h3>📱 Payment Numbers (Personal)</h3>
+    <p class="muted" style="margin-top:6px">Customer-ra ei number-e Send Money korbe. Number na bosale oi method cholbe na.</p>
     <div class="fgrid">
       <div><label>bKash Number</label><input id="sBkash" placeholder="01XXXXXXXXX"></div>
       <div><label>Nagad Number</label><input id="sNagad" placeholder="01XXXXXXXXX"></div>
       <div><label>Rocket Number</label><input id="sRocket" placeholder="01XXXXXXXXX"></div>
       <div><label>Upay Number</label><input id="sUpay" placeholder="01XXXXXXXXX"></div>
-      <div><label>USD Rate (৳)</label><input id="sRate" type="number" step="0.1"></div>
-      <div><label>Markup % (profit)</label><input id="sMarkup" type="number" step="0.1"></div>
-      <div><label>Discount % (kete deya dam dekhabe)</label><input id="sDiscount" type="number" step="1" min="0" max="90"></div>
     </div>
+    <button class="btn" style="margin-top:14px" onclick="saveSettings()">Save Numbers</button>
+    <h3 style="margin-top:24px">⏳ Pending Manual Orders</h3>
+    <p class="muted">Payment verify kore Approve dao — approve korlei top-up automatic jabe.</p>
+    <div id="adPending" style="overflow-x:auto"></div>
+    <h3 style="margin-top:22px">👛 Wallet Top-Up Requests</h3><div id="adReqs" style="overflow-x:auto"></div>
+  </div></div>
+
+  <div class="adsec" id="adsec-users"><div class="panel">
+    <h3>👥 Users</h3>
+    <label>Search (name / email / phone)</label>
+    <input id="userQ" placeholder="Search users…" oninput="renderUsers()">
+    <div id="adUsers"></div>
+  </div></div>
+
+  <div class="adsec" id="adsec-orders"><div class="panel">
+    <h3>🧾 All Orders</h3><div id="adOrders" style="overflow-x:auto"></div>
+  </div></div>
+
+  <div class="adsec" id="adsec-reviews"><div class="panel">
+    <h3>⭐ Reviews Monitor</h3>
+    <p class="muted" style="margin-top:6px">Hide korle review website-e dekhabe na.</p>
+    <div id="adReviews" style="margin-top:8px"></div>
+  </div></div>
+
+  <div class="adsec" id="adsec-fees"><div class="panel">
+    <h3>% Fees &amp; Revenue</h3>
+    <div class="stats" id="adRevenue" style="margin-top:12px"></div>
+    <div class="fgrid">
+      <div><label>Markup % (profit)</label><input id="sMarkup" type="number" step="0.1"></div>
+      <div><label>Rate (1 rakho — API dam takay-i ashe)</label><input id="sRate" type="number" step="0.01"></div>
+      <div><label>Discount % (kete deya dam dekhabe)</label><input id="sDiscount" type="number" step="1" min="0" max="90"></div>
+      <div><label>Min Order (৳)</label><input id="sMin" type="number" step="1" min="0"></div>
+      <div><label>Max Order (৳)</label><input id="sMax" type="number" step="1" min="0"></div>
+    </div>
+    <p class="muted" style="margin-top:10px">Package dam = API dam × Rate × (1 + Markup%). Rate 1 mane API-r takar dam-er upore shudhu markup profit jog hobe.</p>
+    <button class="btn" style="margin-top:14px" onclick="saveSettings()">Save Fees</button>
+  </div></div>
+
+  <div class="adsec" id="adsec-general"><div class="panel">
+    <h3>⚙️ General Settings</h3>
+    <label>Shop Name</label><input id="sName">
+    <label>Logo Upload</label>
+    <div class="row"><input type="file" id="logoFile" accept="image/*" class="grow">
+    <button class="btn sm" onclick="uploadImage('logoFile','logo')">⬆ Upload</button></div>
+    <label>Logo URL</label><input id="sLogo" placeholder="https://…/logo.png">
+    <label>Notice Bar Text</label><input id="sNotice">
     <label>WhatsApp Link</label><input id="sWa" placeholder="https://wa.me/8801…">
     <label>Facebook Link</label><input id="sFb" placeholder="https://facebook.com/…">
     <label>Hidden Game Category IDs (comma diye alada)</label><textarea id="sHidden" rows="2"></textarea>
@@ -282,7 +355,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
     <label>Terms Page Text</label><textarea id="sTerms" rows="3"></textarea>
     <label>Privacy Page Text</label><textarea id="sPrivacy" rows="3"></textarea>
     <button class="btn" style="margin-top:16px" onclick="saveSettings()">Save Settings</button>
-  </div>
+  </div></div>
 </section>
 </div>
 
@@ -299,7 +372,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: 2026-12-30 TopUp v2</small></p>
+  <small>Version: 2026-12-31 TopUp v3</small></p>
 </div></footer>
 
 <a class="wafloat" id="waFloat" target="_blank" aria-label="WhatsApp">💬</a>
@@ -402,13 +475,14 @@ async function proxy(body){
 function priceBdt(offer){
   const ov=settings.price_overrides?.[curGame.category_id+"|"+offer.offer_id];
   if(ov!=null&&Number(ov)>0)return Math.ceil(Number(ov));
-  return Math.ceil(offer.price_usd*Number(settings.usd_rate||120)*(1+Number(settings.markup_percent||0)/100));
+  return Math.ceil(offer.price_usd*(Number(settings.usd_rate??1)||1)*(1+Number(settings.markup_percent??5)/100));
 }
 
 /* ---------- settings / banner ---------- */
 async function loadSettings(){
   settings={shop_name:"Revamp Dias Shop",notice:"Welcome to Revamp Dias Shop — fast & safe game top-up!",
-    bkash_number:"",nagad_number:"",rocket_number:"",upay_number:"",usd_rate:120,markup_percent:10,
+    bkash_number:"",nagad_number:"",rocket_number:"",upay_number:"",usd_rate:1,markup_percent:5,
+    min_order:10,max_order:50000,game_banner_url:"",
     discount_percent:0,hidden_categories:[],price_overrides:{},banner_images:[],
     page_about:"",page_terms:"",page_privacy:""};
   if(sb){const{data}=await sb.from("settings").select("value").eq("key","shop").single();
@@ -509,6 +583,8 @@ async function openGame(catId){
   $("gMsg").className="msg";$("idResult").textContent="";
   $("gPkgs").innerHTML='<div class="spin">Loading packages…</div>';$("gFields").innerHTML="";
   if(profile?.phone)$("cPhone").value=profile.phone;
+  $("gBanner").innerHTML=settings.game_banner_url
+    ?'<img src="'+esc(settings.game_banner_url)+'" alt="banner" style="width:100%;height:130px;object-fit:cover;border-radius:16px;margin-top:14px">':"";
   show("game");renderPayRows();setPay(user?"wallet":"bkash");
   try{const r=await proxy({action:"offers",category_id:catId});
     if(!r.ok)throw new Error(r.error||"Package load failed");
@@ -568,6 +644,7 @@ function summary(){
   $("orderBtn").textContent="Buy Now · "+taka(total);
 }
 async function placeOrder(){
+  if(profile?.banned)return msg("gMsg","🚫 Tomar account banned. Support-e jogajog koro.","err");
   if(!selOffer)return msg("gMsg","Age package select koro.","err");
   const fv=fieldValues();
   if(Object.values(fv).some(v=>!v))return msg("gMsg","Player info sob dao.","err");
@@ -701,7 +778,7 @@ function paintAuth(){
   $("logoutRow").style.display=user?"flex":"none";
 }
 function paintSettings(){
-  $("setInfo").textContent=user?("Logged in: "+user.email+(profile?.is_admin?" (Admin)":"")):"Login kora nai.";
+  $("setInfo").textContent=user?("Logged in: "+user.email+(profile?.is_admin?" (Admin)":"")+(profile?.banned?" — 🚫 BANNED":"")):"Login kora nai.";
   $("accPhone").value=profile?.phone||"";
 }
 async function savePhone(){
@@ -736,6 +813,7 @@ function reqTable(list,admin){
       ?'<button class="btn ok sm" onclick="approveReq(\''+r.id+'\')">✓ Approve</button> <button class="btn danger sm" onclick="rejectReq(\''+r.id+'\')">✗ Reject</button>':"—")+"</td>":"")+"</tr>").join("")+"</table>";
 }
 async function walletTopup(){
+  if(profile?.banned)return msg("aMsg","🚫 Tomar account banned. Support-e jogajog koro.","err");
   const amt=Number($("wAmt").value);
   if(!amt||amt<10)return msg("aMsg","Amount kompokkhe ৳10 dao.","err");
   if(!$("wSender").value.trim()||!$("wTrxid").value.trim())return msg("aMsg","Sender number ar TrxID dao.","err");
@@ -747,37 +825,125 @@ async function walletTopup(){
 }
 
 /* ---------- admin ---------- */
+let adUsers=[],adOrdersCache=[];
+function adShow(sec){
+  document.querySelectorAll("#adMenu button").forEach(b=>b.classList.toggle("on",b.dataset.sec===sec));
+  document.querySelectorAll(".adsec").forEach(e=>e.classList.toggle("on",e.id==="adsec-"+sec));
+}
 async function loadAdmin(){
   if(!profile?.is_admin)return;
-  const{data:orders}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(200);
+  const{data:orders}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(500);
   const{data:reqs}=await sb.from("wallet_requests").select("*").order("created_at",{ascending:false}).limit(100);
-  const{data:revs}=await sb.from("reviews").select("*").order("created_at",{ascending:false}).limit(50);
-  const list=orders||[],done=list.filter(o=>o.status==="completed");
+  const{data:revs}=await sb.from("reviews").select("*").order("created_at",{ascending:false}).limit(100);
+  const{data:users}=await sb.from("profiles").select("*").order("created_at",{ascending:false}).limit(500);
+  const list=orders||[];adOrdersCache=list;adUsers=users||[];
+  const done=list.filter(o=>o.status==="completed");
+  const today=new Date().toDateString();
+  const revenue=done.reduce((t,o)=>t+Number(o.amount_bdt),0);
+  const cost=done.reduce((t,o)=>t+Number(o.price_usd||0)*Number(o.quantity||1),0);
+  const stat=(label,val)=>'<div class="stat"><span class="muted">'+label+"</span><b>"+val+"</b></div>";
   $("adStats").innerHTML=
-    '<div class="stat"><span class="muted">Total Orders</span><b>'+list.length+"</b></div>"+
-    '<div class="stat"><span class="muted">Completed</span><b>'+done.length+"</b></div>"+
-    '<div class="stat"><span class="muted">Pending Payment</span><b>'+list.filter(o=>o.payment_state==="payment_pending").length+"</b></div>"+
-    '<div class="stat"><span class="muted">Sales (completed)</span><b>'+taka(done.reduce((s,o)=>s+Number(o.amount_bdt),0))+"</b></div>";
+    stat("Total Users",adUsers.length)+
+    stat("Total Orders",list.length)+
+    stat("Total Revenue (completed)",taka(revenue))+
+    stat("Today's Orders",list.filter(o=>new Date(o.created_at).toDateString()===today).length)+
+    stat("Completed Orders",done.length)+
+    stat("Failed Orders",list.filter(o=>["failed","rejected"].includes(o.status)).length)+
+    stat("Pending Payment",list.filter(o=>o.payment_state==="payment_pending").length)+
+    stat("Wallet Requests Pending",(reqs||[]).filter(r=>r.status==="pending").length);
+  $("adRevenue").innerHTML=
+    stat("Total Revenue",taka(revenue))+
+    stat("API Cost (approx)",taka(Math.round(cost)))+
+    stat("Profit (approx)",taka(Math.round(revenue-cost)))+
+    stat("Markup",Number(settings.markup_percent??5)+"%");
   $("adPending").innerHTML=orderTable(list.filter(o=>o.payment_state==="payment_pending"),true);
   $("adReqs").innerHTML=reqTable((reqs||[]).filter(r=>r.status==="pending"),true);
   $("adOrders").innerHTML=orderTable(list,true);
+  renderUsers();
   $("adReviews").innerHTML=(revs||[]).length?(revs||[]).map(r=>
     '<div class="rev"><b>'+esc(r.name)+'</b> <span class="stars">'+starStr(r.rating)+"</span> "+
     badge(r.approved?"approved":"rejected")+"<p>"+esc(r.comment)+"</p>"+
+    '<small class="muted">'+new Date(r.created_at).toLocaleString()+"</small><br>"+
     '<button class="btn ghost sm" onclick="toggleReview(\''+r.id+"',"+(!r.approved)+')">'+(r.approved?"Hide":"Show")+"</button> "+
     '<button class="btn danger sm" onclick="deleteReview(\''+r.id+'\')">Delete</button></div>').join("")
     :'<p class="muted">Kono review nai.</p>';
   $("sName").value=settings.shop_name||"";$("sLogo").value=settings.logo_url||"";
   $("sBanners").value=(settings.banner_images||[]).join("\n");$("sNotice").value=settings.notice||"";
+  $("sGameBanner").value=settings.game_banner_url||"";
+  renderBannerList();
   $("sBkash").value=settings.bkash_number||"";$("sNagad").value=settings.nagad_number||"";
   $("sRocket").value=settings.rocket_number||"";$("sUpay").value=settings.upay_number||"";
-  $("sRate").value=settings.usd_rate??120;$("sMarkup").value=settings.markup_percent??10;
+  $("sRate").value=settings.usd_rate??1;$("sMarkup").value=settings.markup_percent??5;
   $("sDiscount").value=settings.discount_percent??0;
+  $("sMin").value=settings.min_order??10;$("sMax").value=settings.max_order??50000;
   $("sWa").value=settings.whatsapp||"";$("sFb").value=settings.facebook||"";
   $("sHidden").value=(settings.hidden_categories||[]).join(",");
   $("sOverrides").value=JSON.stringify(settings.price_overrides||{});
   $("sAbout").value=settings.page_about||"";$("sTerms").value=settings.page_terms||"";
   $("sPrivacy").value=settings.page_privacy||"";
+}
+function renderUsers(){
+  const q=($("userQ")?.value||"").toLowerCase().trim();
+  const list=adUsers.filter(u=>!q||[u.full_name,u.email,u.phone].some(x=>String(x||"").toLowerCase().includes(q)));
+  $("adUsers").innerHTML=list.length?list.map(u=>{
+    const mine=adOrdersCache.filter(o=>o.user_id===u.id);
+    const spent=mine.filter(o=>o.status==="completed").reduce((t,o)=>t+Number(o.amount_bdt),0);
+    return '<div class="usercard"><div class="row"><b class="grow">'+esc(u.full_name||(u.email||"User").split("@")[0])+
+      (u.is_admin?" 👑":"")+'</b><span class="badge '+(u.banned?"banned":"active")+'">'+(u.banned?"Banned":"Active")+"</span></div>"+
+      '<small class="muted">'+esc(u.email||"")+(u.phone?" · "+esc(u.phone):"")+"<br>Joined: "+
+      new Date(u.created_at).toLocaleDateString()+"</small>"+
+      '<div class="row" style="margin-top:9px"><span class="badge">Wallet: '+taka(u.wallet_balance)+"</span>"+
+      '<span class="badge">Orders: '+mine.length+"</span>"+
+      '<span class="badge">Spent: '+taka(spent)+"</span></div>"+
+      '<div class="row" style="margin-top:11px">'+
+      '<button class="btn ghost sm" onclick="adjustWallet(\''+u.id+"','"+esc(u.email||"")+'\')">＋/− Add/Cut Money</button>'+
+      (u.is_admin?"":'<button class="btn '+(u.banned?"ok":"danger")+' sm" onclick="setBanned(\''+u.id+"',"+(!u.banned)+')">'+(u.banned?"Unban":"Ban")+"</button>")+
+      "</div></div>"}).join("")
+    :'<p class="muted" style="margin-top:12px">Kono user pawa jayni.</p>';
+}
+async function adjustWallet(id,email){
+  const raw=prompt(email+"\nKoto taka add (+) ba cut (−) korba? Jemon: 500 ba -200");
+  if(raw===null)return;
+  const amt=Number(raw);
+  if(!amt)return msg("adMsg","❌ Thik amount dao.","err");
+  const{data,error}=await sb.rpc("admin_adjust_wallet",{p_user:id,p_amount:amt});
+  msg("adMsg",error?"❌ "+esc(error.message):"✅ Wallet update hoyeche. Notun balance: "+taka(data),error?"err":"good");
+  loadAdmin();
+}
+async function setBanned(id,banned){
+  if(!confirm(banned?"Ei user-ke ban korba? Se order/wallet use korte parbe na.":"Ei user-ke unban korba?"))return;
+  const{error}=await sb.rpc("admin_set_banned",{p_user:id,p_banned:banned});
+  msg("adMsg",error?"❌ "+esc(error.message):(banned?"🚫 User banned.":"✅ User unbanned."),error?"err":"good");
+  loadAdmin();
+}
+function renderBannerList(){
+  const imgs=(settings.banner_images||[]).filter(Boolean);
+  $("adBannerList").innerHTML=imgs.length?imgs.map((u,i)=>
+    '<div class="banthumb"><img src="'+esc(u)+'" alt="banner"><span class="grow"><b>Banner '+(i+1)+
+    '</b><br><small class="muted">'+esc(u.slice(0,60))+'</small></span>'+
+    '<button class="btn danger sm" onclick="deleteBanner('+i+')">Delete</button></div>').join("")
+    :'<p class="muted" style="margin-top:10px">Ekhono banner nai — upload koro ba URL bosao.</p>';
+}
+async function deleteBanner(i){
+  if(!confirm("Banner "+(i+1)+" delete korba?"))return;
+  const imgs=(settings.banner_images||[]).filter(Boolean);imgs.splice(i,1);
+  $("sBanners").value=imgs.join("\n");await saveSettings();renderBannerList();
+}
+async function uploadImage(inputId,target){
+  const f=$(inputId).files?.[0];
+  if(!f)return msg("adMsg","Age photo select koro.","err");
+  if(f.size>5*1024*1024)return msg("adMsg","❌ Photo 5MB-er beshi hobe na.","err");
+  msg("adMsg","⬆ Upload hocche…","info");
+  const path=target+"-"+Date.now()+"-"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const{error}=await sb.storage.from("banners").upload(path,f,{upsert:false});
+  if(error)return msg("adMsg","❌ Upload hoyni: "+esc(error.message)+"<br>SQL run korecho kina check koro (banners bucket).","err");
+  const{data}=sb.storage.from("banners").getPublicUrl(path);
+  const url=data.publicUrl;
+  if(target==="banner")$("sBanners").value=($("sBanners").value.trim()?$("sBanners").value.trim()+"\n":"")+url;
+  else if(target==="logo")$("sLogo").value=url;
+  else if(target==="game")$("sGameBanner").value=url;
+  $(inputId).value="";
+  await saveSettings();renderBannerList();
 }
 async function adminCall(body,okText){
   try{const r=await proxy(body);
@@ -815,13 +981,16 @@ async function apiBalance(){
 async function saveSettings(){
   let overrides;
   try{overrides=JSON.parse($("sOverrides").value||"{}")}catch(e){return msg("adMsg","❌ Price override JSON vul ache.","err")}
+  const num=(id,def)=>{const v=Number($(id).value);return $(id).value.trim()===""||isNaN(v)?def:v};
   const v={shop_name:$("sName").value.trim()||"Revamp Dias Shop",logo_url:$("sLogo").value.trim(),
     banner_images:$("sBanners").value.split("\n").map(s=>s.trim()).filter(Boolean),
+    game_banner_url:$("sGameBanner").value.trim(),
     notice:$("sNotice").value.trim(),
     bkash_number:$("sBkash").value.trim(),nagad_number:$("sNagad").value.trim(),
     rocket_number:$("sRocket").value.trim(),upay_number:$("sUpay").value.trim(),
-    usd_rate:Number($("sRate").value)||120,markup_percent:Number($("sMarkup").value)||0,
-    discount_percent:Math.min(90,Math.max(0,Number($("sDiscount").value)||0)),
+    usd_rate:num("sRate",1)||1,markup_percent:num("sMarkup",5),
+    discount_percent:Math.min(90,Math.max(0,num("sDiscount",0))),
+    min_order:Math.max(0,num("sMin",10)),max_order:Math.max(0,num("sMax",50000)),
     whatsapp:$("sWa").value.trim(),facebook:$("sFb").value.trim(),
     hidden_categories:$("sHidden").value.split(",").map(s=>s.trim()).filter(Boolean),
     price_overrides:overrides,
