@@ -58,6 +58,42 @@ async function caller(req: Request) {
   return { user: data.user, admin: !!p?.is_admin, profile: p };
 }
 
+// All order rows of a checkout group (single orders have group_id null / one row).
+async function groupOrders(leader: any) {
+  if (!leader?.group_id) return leader ? [leader] : [];
+  const { data } = await db.from("orders").select("*").eq("group_id", leader.group_id)
+    .order("created_at", { ascending: true });
+  return data?.length ? data : [leader];
+}
+// Coupon check against a subtotal. Returns {discount} or {error}. Server-side only:
+// customers can never list coupon codes (RLS: admin only, service role reads here).
+async function couponDiscount(s: any, codeRaw: unknown, subtotal: number) {
+  const code = String(codeRaw || "").trim().toUpperCase();
+  if (!code) return { discount: 0, code: "" };
+  if (s.coupons_enabled === false) return { error: "Coupon system is off" };
+  const { data: c } = await db.from("coupons").select("*").eq("code", code).maybeSingle();
+  if (!c) return { error: "Invalid coupon code" };
+  if (!c.active) return { error: "This coupon is not active" };
+  if (c.expires_at && new Date(c.expires_at).getTime() < Date.now()) return { error: "This coupon has expired" };
+  if (subtotal < Number(c.min_order || 0)) return { error: `Coupon needs a minimum order of ৳${Number(c.min_order)}` };
+  if (c.max_uses != null && Number(c.used_count) >= Number(c.max_uses)) return { error: "This coupon has reached its usage limit" };
+  let discount = c.discount_type === "percent"
+    ? Math.floor(subtotal * Number(c.discount_value) / 100)
+    : Math.floor(Number(c.discount_value));
+  if (c.discount_type === "percent" && c.max_discount != null)
+    discount = Math.min(discount, Math.floor(Number(c.max_discount)));
+  discount = Math.max(0, Math.min(discount, subtotal));
+  return { discount, code };
+}
+// Split a group discount across item rows proportionally; rounding remainder on first.
+function distributeDiscount(lines: number[], discount: number) {
+  const subtotal = lines.reduce((a, b) => a + b, 0);
+  if (!discount || !subtotal) return lines.map(() => 0);
+  const shares = lines.map((l) => Math.floor(discount * l / subtotal));
+  shares[0] += discount - shares.reduce((a, b) => a + b, 0);
+  return shares;
+}
+
 // Place the AjkerAPI order for an already-paid order row. Guarded + idempotent.
 async function placeOrder(orderId: string) {
   const { data: o } = await db.from("orders").select("*").eq("id", orderId).single();
@@ -119,33 +155,42 @@ async function ziniInvoice(amount: number, name: string, email: string, metadata
   return { paymentUrl, invoiceId: invoiceIdOf(data, paymentUrl) };
 }
 // Verify with ZiniPay (never trust browser/webhook body), then fulfil once.
+// Group checkout: invoice is for the group total, metadata order_id = leader row;
+// every group row is claimed payment_pending -> gateway_paid, then placed.
 async function verifyGatewayOrder(orderId: string, invoiceId = "") {
   const { data: o } = await db.from("orders").select("*").eq("id", orderId).single();
   if (!o) return json({ ok: false, error: "Order not found" }, 404);
-  if (o.api_order_id) return json({ ok: true, order: o, note: "already placed" });
-  const inv = invoiceId || o.gateway_invoice_id;
+  const rows = await groupOrders(o);
+  if (rows.every((r: any) => r.api_order_id)) return json({ ok: true, paid: true, order: o, note: "already placed" });
+  const inv = invoiceId || o.gateway_invoice_id || rows.find((r: any) => r.gateway_invoice_id)?.gateway_invoice_id;
   if (!inv) return json({ ok: false, error: "No ZiniPay invoice for this order" }, 400);
   const { data } = await zini("/v1/payment/verify", { invoice_id: inv });
   const v = data?.data && typeof data.data === "object" ? { ...data, ...data.data } : data;
   const metaOrder = String(v?.metadata?.order_id ?? v?.metadata?.orderId ?? "");
-  if (metaOrder && metaOrder !== o.id) return json({ ok: false, error: "Invoice does not match this order" }, 400);
+  if (metaOrder && metaOrder !== o.id && !rows.some((r: any) => r.id === metaOrder))
+    return json({ ok: false, error: "Invoice does not match this order" }, 400);
   if (String(v?.status || "").toUpperCase() !== "COMPLETED")
     return json({ ok: true, paid: false, status: v?.status || "PENDING", order: o });
+  const groupTotal = rows.reduce((sum: number, r: any) => sum + Number(r.amount_bdt), 0);
   const paidAmt = Number(v?.amount ?? v?.paid_amount ?? 0);
-  if (paidAmt > 0 && paidAmt + 0.01 < Number(o.amount_bdt))
+  if (paidAmt > 0 && paidAmt + 0.01 < groupTotal)
     return json({ ok: false, error: "Paid amount is less than order amount" }, 400);
-  // Claim once: only the first verify/webhook flips payment_pending -> gateway_paid.
-  const { data: claimed } = await db.from("orders").update({
-    payment_state: "gateway_paid", gateway_invoice_id: String(inv),
-    gateway_trxid: String(v?.transaction_id || v?.transactionId || ""),
-    updated_at: new Date().toISOString() })
-    .eq("id", o.id).eq("payment_state", "payment_pending").select().single();
-  if (!claimed) { // duplicate webhook/verify — already claimed by the other call
-    const { data: cur } = await db.from("orders").select("*").eq("id", o.id).single();
-    if (cur?.api_order_id) return json({ ok: true, paid: true, order: cur, note: "already placed" });
-    return await placeOrder(o.id); // idempotent (Idempotency-Key = order id)
+  // Claim each row once: only the first verify/webhook flips payment_pending -> gateway_paid.
+  for (const r of rows) {
+    await db.from("orders").update({
+      payment_state: "gateway_paid",
+      gateway_invoice_id: r.id === o.id ? String(inv) : r.gateway_invoice_id,
+      gateway_trxid: String(v?.transaction_id || v?.transactionId || ""),
+      updated_at: new Date().toISOString() })
+      .eq("id", r.id).eq("payment_state", "payment_pending");
   }
-  return await placeOrder(o.id);
+  if (rows.length === 1) return await placeOrder(o.id);
+  const results = [];
+  for (const r of rows) {
+    const res = await placeOrder(r.id); // idempotent (Idempotency-Key = order id)
+    results.push({ order_id: r.id, ...(await res.json().catch(() => ({}))) });
+  }
+  return json({ ok: results.some((r: any) => r.ok), paid: true, order: o, orders: results });
 }
 async function verifyGatewayWallet(reqId: string, invoiceId = "") {
   const { data: r } = await db.from("wallet_requests").select("*").eq("id", reqId).single();
@@ -220,6 +265,14 @@ Deno.serve(async (req) => {
       }
     }
 
+    if (b.action === "validate_coupon") {
+      const s = await settings();
+      const amount = Math.round(Number(b.amount) || 0);
+      if (amount <= 0) return json({ ok: false, error: "Select a package first" }, 400);
+      const c = await couponDiscount(s, b.code, amount);
+      if (c.error) return json({ ok: false, error: c.error }, 400);
+      return json({ ok: true, code: c.code, discount: c.discount, total: amount - (c.discount || 0) });
+    }
     if (b.action === "catalog") return json({ ok: true, categories: await categories() });
     if (b.action === "offers") {
       const { data } = await ajker(`/v2/topups/offers?category_id=${encodeURIComponent(b.category_id)}&include_ui=true`);
@@ -238,16 +291,33 @@ Deno.serve(async (req) => {
     }
     if (b.action === "create_order") {
       // Server-side price verification — never trust client amounts.
+      // Accepts items:[{offer_id,quantity}] (multi-pack) or legacy offer_id/quantity.
       if (me.user && me.profile?.banned)
         return json({ ok: false, error: "Your account is banned. Contact support." }, 403);
       const s = await settings();
       if ((s.hidden_categories || []).includes(b.category_id)) return json({ ok: false, error: "Game unavailable" }, 400);
       const { data } = await ajker(`/v2/topups/offers?category_id=${encodeURIComponent(b.category_id)}&include_ui=true`);
       const { offers } = normOffers(data);
-      const offer = offers.find((x: any) => x.offer_id === String(b.offer_id));
-      if (!offer) return json({ ok: false, error: "Package not found" }, 400);
-      const qty = Math.min(10, Math.max(1, Number(b.quantity) || 1));
-      const amount = priceBdt(s, b.category_id, offer) * qty;
+      const rawItems = Array.isArray(b.items) && b.items.length
+        ? b.items : [{ offer_id: b.offer_id, quantity: b.quantity }];
+      if (rawItems.length > 20) return json({ ok: false, error: "Too many packages in one order" }, 400);
+      const merged = new Map<string, number>();
+      for (const it of rawItems) {
+        const id = String(it?.offer_id || "");
+        if (!id) return json({ ok: false, error: "Package not found" }, 400);
+        merged.set(id, Math.min(10, (merged.get(id) || 0) + Math.min(10, Math.max(1, Number(it.quantity) || 1))));
+      }
+      const lines: any[] = [];
+      for (const [offerId, qty] of merged) {
+        const offer = offers.find((x: any) => x.offer_id === offerId);
+        if (!offer) return json({ ok: false, error: "Package not found" }, 400);
+        lines.push({ offer, qty, lineTotal: priceBdt(s, b.category_id, offer) * qty });
+      }
+      const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
+      const coupon = await couponDiscount(s, b.coupon_code, subtotal);
+      if (coupon.error) return json({ ok: false, error: coupon.error }, 400);
+      const discount = coupon.discount || 0;
+      const amount = subtotal - discount; // group total actually payable
       const minOrder = Number(s.min_order ?? 10), maxOrder = Number(s.max_order ?? 50000);
       if (minOrder > 0 && amount < minOrder)
         return json({ ok: false, error: `Minimum order is ৳${minOrder}` }, 400);
@@ -263,50 +333,86 @@ Deno.serve(async (req) => {
       if (!["wallet", "zinipay"].includes(method) && (!b.trxid || !b.sender_number))
         return json({ ok: false, error: "TrxID and sender number required" }, 400);
       const cats = await categories();
-      const { data: order, error } = await db.from("orders").insert({
+      const catName = cats.find((c: any) => c.category_id === b.category_id)?.name || b.category_name || "";
+      const groupId = crypto.randomUUID();
+      const shares = distributeDiscount(lines.map((l) => l.lineTotal), discount);
+      const rows = lines.map((l, i) => ({
         user_id: me.user?.id || null, customer_name: String(b.customer_name || "").slice(0, 80),
-        phone: String(b.phone).slice(0, 20), category_id: b.category_id,
-        category_name: cats.find((c: any) => c.category_id === b.category_id)?.name || b.category_name || "",
-        offer_id: offer.offer_id, offer_name: offer.name, fields: b.fields, quantity: qty,
-        price_usd: offer.price_usd, amount_bdt: amount, payment_method: method,
-        payment_state: "payment_pending", status: "pending_payment",
-        trxid: ["wallet", "zinipay"].includes(method) ? null : String(b.trxid).trim(),
-        sender_number: ["wallet", "zinipay"].includes(method) ? "" : String(b.sender_number).slice(0, 20) })
-        .select().single();
+        phone: String(b.phone).slice(0, 20), category_id: b.category_id, category_name: catName,
+        offer_id: l.offer.offer_id, offer_name: l.offer.name, fields: b.fields, quantity: l.qty,
+        price_usd: l.offer.price_usd, amount_bdt: l.lineTotal - shares[i], payment_method: method,
+        payment_state: "payment_pending", status: "pending_payment", group_id: groupId,
+        coupon_code: coupon.code || null, discount_bdt: shares[i],
+        // TrxID unique per row: only the leader row carries it, group shares sender.
+        trxid: i === 0 && !["wallet", "zinipay"].includes(method) ? String(b.trxid).trim() : null,
+        sender_number: ["wallet", "zinipay"].includes(method) ? "" : String(b.sender_number).slice(0, 20) }));
+      const { data: inserted, error } = await db.from("orders").insert(rows).select();
       if (error) return json({ ok: false, error: error.message.includes("trxid") ? "This TrxID was already used" : error.message }, 400);
+      const orders = inserted || [];
+      const order = orders[0];
+      const failGroup = async () => {
+        await db.from("orders").update({ status: "failed", payment_state: "rejected" }).eq("group_id", groupId);
+      };
+      if (coupon.code) { // consume one use per group, atomically (max_uses race-safe)
+        const { data: used } = await db.rpc("use_coupon", { p_code: coupon.code });
+        if (!used) { await failGroup(); return json({ ok: false, error: "This coupon is no longer available", order_id: order.id }, 400); }
+      }
+      const summary = { group_id: groupId, subtotal, discount, total: amount, coupon_code: coupon.code || null };
       if (method === "zinipay") {
         try {
           const inv = await ziniInvoice(amount, String(b.customer_name || ""), me.user?.email || "",
-            { order_id: order.id }, safeReturn(b.return_url), "order", order.id);
+            { order_id: order.id, group_id: groupId }, safeReturn(b.return_url), "order", order.id);
           await db.from("orders").update({ gateway_invoice_id: inv.invoiceId || null }).eq("id", order.id);
-          return json({ ok: true, order, payment_url: inv.paymentUrl });
+          return json({ ok: true, order, orders, ...summary, payment_url: inv.paymentUrl });
         } catch (e) {
-          await db.from("orders").update({ status: "failed", payment_state: "rejected" }).eq("id", order.id);
+          await failGroup();
           return json({ ok: false, error: String((e as Error).message || e), order_id: order.id }, 502);
         }
       }
-      if (method !== "wallet") return json({ ok: true, order, note: "Waiting for admin payment approval" });
+      if (method !== "wallet") return json({ ok: true, order, orders, ...summary, note: "Waiting for admin payment approval" });
       const { data: paid } = await db.rpc("deduct_wallet", { p_user: me.user!.id, p_amount: amount });
       if (!paid) {
-        await db.from("orders").update({ status: "failed", payment_state: "rejected" }).eq("id", order.id);
+        await failGroup();
         return json({ ok: false, error: "Insufficient wallet balance", order_id: order.id }, 400);
       }
-      await db.from("orders").update({ payment_state: "wallet_paid" }).eq("id", order.id);
-      return await placeOrder(order.id);
+      await db.from("orders").update({ payment_state: "wallet_paid" }).eq("group_id", groupId);
+      if (orders.length === 1) return await placeOrder(order.id);
+      const results = [];
+      for (const r of orders) { // per-order auto-refund on provider failure inside placeOrder
+        const res = await placeOrder(r.id);
+        results.push({ order_id: r.id, ...(await res.json().catch(() => ({}))) });
+      }
+      const anyOk = results.some((r: any) => r.ok);
+      return json({ ok: anyOk, order, orders: results, ...summary,
+        error: anyOk ? undefined : (results[0]?.error || "Order failed") }, anyOk ? 200 : 502);
     }
     if (b.action === "approve_manual") {
       if (!me.admin) return json({ ok: false, error: "Admin only" }, 403);
-      const { data: upd } = await db.from("orders")
-        .update({ payment_state: "manual_approved", updated_at: new Date().toISOString() })
-        .eq("id", b.order_id).eq("payment_state", "payment_pending").select().single();
-      if (!upd) return json({ ok: false, error: "Order not pending" }, 400);
-      return await placeOrder(b.order_id);
+      const { data: o } = await db.from("orders").select("*").eq("id", b.order_id).single();
+      if (!o) return json({ ok: false, error: "Order not found" }, 404);
+      const rows = await groupOrders(o);
+      const pending = rows.filter((r: any) => r.payment_state === "payment_pending");
+      if (!pending.length) return json({ ok: false, error: "Order not pending" }, 400);
+      for (const r of pending)
+        await db.from("orders").update({ payment_state: "manual_approved", updated_at: new Date().toISOString() })
+          .eq("id", r.id).eq("payment_state", "payment_pending");
+      if (rows.length === 1) return await placeOrder(o.id);
+      const results = [];
+      for (const r of rows) {
+        const res = await placeOrder(r.id);
+        results.push({ order_id: r.id, ...(await res.json().catch(() => ({}))) });
+      }
+      return json({ ok: results.some((r: any) => r.ok), orders: results });
     }
     if (b.action === "reject_manual") {
       if (!me.admin) return json({ ok: false, error: "Admin only" }, 403);
-      await db.from("orders").update({ payment_state: "rejected", status: "rejected" })
-        .eq("id", b.order_id).eq("payment_state", "payment_pending");
-      return json({ ok: true });
+      const { data: o } = await db.from("orders").select("*").eq("id", b.order_id).single();
+      if (!o) return json({ ok: false, error: "Order not found" }, 404);
+      const rows = await groupOrders(o);
+      for (const r of rows)
+        await db.from("orders").update({ payment_state: "rejected", status: "rejected" })
+          .eq("id", r.id).eq("payment_state", "payment_pending");
+      return json({ ok: true, rejected: rows.length });
     }
     if (b.action === "retry_place") { // admin retry after provider failure (same Idempotency-Key)
       if (!me.admin) return json({ ok: false, error: "Admin only" }, 403);

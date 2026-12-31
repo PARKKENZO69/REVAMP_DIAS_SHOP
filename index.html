@@ -117,7 +117,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .badge.banned{background:#450a0a;color:#fca5a5}.badge.active{background:#14532d;color:#86efac}
 .setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;font-weight:800}
 
-/* ===== TopUp v7 ===== */
+/* ===== TopUp v8 ===== */
 .pkg{text-align:left;display:flex;flex-direction:column}
 .pkg.sel{border-color:var(--orange);background:linear-gradient(160deg,#3a2110,var(--card2));box-shadow:var(--shadow)}
 .pkg .pname{font-size:15.5px;line-height:1.35;min-height:42px}
@@ -136,7 +136,24 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .stickybar .stext small{display:block;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stickybar .samt{color:var(--orange);font-size:19px;font-weight:900;white-space:nowrap}
 .stickybar .btn{flex:none;padding:12px 20px}
-/* ===== TopUp v7 ===== */
+/* ===== TopUp v8 multi-pack + coupons ===== */
+.pkg{position:relative}
+.pkg .selcheck{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;font-weight:900;font-size:13px;display:none;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.pkg.sel .selcheck{display:flex}
+.pkg .qtybadge{background:var(--orange);color:#fff;font-size:11px;font-weight:900;padding:2px 8px;border-radius:99px}
+.selrow{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:9px}
+.selrow .sname{flex:1;min-width:0;font-weight:700;font-size:14px}
+.selrow .sname small{display:block;color:var(--muted);font-weight:600}
+.stepper{display:flex;align-items:center;gap:8px;flex:none}
+.stepper button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:900;font-size:16px;cursor:pointer}
+.stepper b{min-width:18px;text-align:center}
+.sumline{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14.5px}
+.sumline.disc{color:var(--green);font-weight:800}
+.sumline.total{border-top:1px solid var(--line);padding-top:10px;margin-top:12px;font-weight:900}
+.couponbox{margin-top:14px;background:var(--card2);border:1px dashed var(--orange);border-radius:14px;padding:12px}
+.gbadge{background:#172554;color:#93c5fd;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
+.cpbadge{background:#14532d;color:#86efac;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;vertical-align:2px}
+/* ===== TopUp v8 ===== */
 .avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--orange);background:linear-gradient(135deg,var(--orange),var(--gold));color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
 .feats{display:flex;flex-direction:column;gap:11px}
 .whyrow{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
@@ -271,7 +288,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
     <div class="pkgtabs" id="gTabs"></div>
     <div class="pkgs" id="gPkgs"><div class="spin">Loading packages…</div></div>
     <div id="pkgNote" class="msg"></div>
-    <label>Quantity</label><input id="gQty" type="number" min="1" max="10" value="1" style="max-width:120px" oninput="summary()">
+    <p class="muted" style="margin-top:10px">💡 Tap packages to select <b>multiple packs</b> in one order. Tap again to remove.</p>
   </div>
   <div class="stepcard"><h3><i>3</i> Select Payment Method</h3>
     <div id="payRows"></div>
@@ -286,7 +303,16 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
     <label>Your Phone (for order tracking)</label><input id="cPhone" placeholder="01XXXXXXXXX">
   </div>
   <div class="stepcard"><h3><i>4</i> Order Summary</h3>
-    <div class="row" style="margin-top:12px"><span class="grow muted" id="sumText">Select a package</span>
+    <div id="selList"><p class="muted" style="margin-top:10px">No package selected yet.</p></div>
+    <div class="couponbox" id="couponBox">
+      <label style="margin-top:0">🎟️ Coupon Code</label>
+      <div class="row"><input id="couponCode" class="grow" placeholder="Enter coupon code" style="text-transform:uppercase">
+      <button class="btn sm" id="couponBtn" onclick="applyCoupon()">Apply</button></div>
+      <div id="couponMsg" class="msg"></div>
+    </div>
+    <div class="sumline"><span class="muted">Subtotal</span><b id="sumSub">৳0</b></div>
+    <div class="sumline disc" id="sumDiscRow" style="display:none"><span id="sumDiscLabel">Coupon discount</span><b id="sumDisc">−৳0</b></div>
+    <div class="sumline total"><span class="grow muted" id="sumText">Select a package</span>
     <b id="sumAmt" style="color:var(--orange);font-size:22px"></b></div>
     <button class="btn buybtn" id="orderBtn" onclick="placeOrder()">Buy Now</button>
   </div>
@@ -392,7 +418,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <button class="setrow" onclick="toggleTheme()"><span id="themeRowIcon">☀️</span><span class="grow" id="themeRowText">Light Mode</span><span>›</span></button>
   <button class="setrow" id="loginRow" onclick="openAuth()"><span>👤</span><span class="grow">Login / Sign Up</span><span>›</span></button>
   <button class="btn danger" id="logoutRow" style="display:none;width:100%;padding:15px;border-radius:16px;margin-top:14px" onclick="logout()">🚪 Sign Out</button>
-  <p class="muted" style="text-align:center;margin-top:20px">TopUp v7</p>
+  <p class="muted" style="text-align:center;margin-top:20px">TopUp v8</p>
 </section>
 
 <section class="view" id="v-admin">
@@ -404,6 +430,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
     <button data-sec="users" onclick="adShow('users')">👥 Users</button>
     <button data-sec="orders" onclick="adShow('orders')">🧾 Orders</button>
     <button data-sec="reviews" onclick="adShow('reviews')">⭐ Reviews</button>
+    <button data-sec="coupons" onclick="adShow('coupons')">🎟️ Coupons</button>
     <button data-sec="fees" onclick="adShow('fees')">% Fees &amp; Revenue</button>
     <button data-sec="general" onclick="adShow('general')">⚙️ General Settings</button>
   </div>
@@ -465,6 +492,26 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
     <div id="adReviews" style="margin-top:8px"></div>
   </div></div>
 
+  <div class="adsec" id="adsec-coupons"><div class="panel">
+    <h3>🎟️ Coupon System</h3>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="sCouponsEnabled" style="width:auto" checked> Coupon system ON (customers see the coupon box at checkout)</label>
+    <button class="btn sm" style="margin-top:10px" onclick="saveSettings()">Save Coupon Setting</button>
+    <h3 style="margin-top:24px">➕ Create Coupon</h3>
+    <div class="fgrid">
+      <div><label>Code</label><input id="cpCode" placeholder="e.g. EID10" style="text-transform:uppercase"></div>
+      <div><label>Discount Type</label><select id="cpType"><option value="percent">Percent %</option><option value="fixed">Fixed ৳</option></select></div>
+      <div><label>Discount Value (% or ৳)</label><input id="cpValue" type="number" min="1" step="1" placeholder="10"></div>
+      <div><label>Min Order (৳, 0 = none)</label><input id="cpMin" type="number" min="0" step="1" value="0"></div>
+      <div><label>Max Discount (৳, blank = no cap)</label><input id="cpMaxDisc" type="number" min="1" step="1" placeholder="Optional"></div>
+      <div><label>Max Uses (blank = unlimited)</label><input id="cpMaxUses" type="number" min="1" step="1" placeholder="Optional"></div>
+      <div><label>Expiry Date (blank = never)</label><input id="cpExpiry" type="date"></div>
+      <div><label style="display:flex;gap:8px;align-items:center;margin-top:26px"><input type="checkbox" id="cpActive" style="width:auto" checked> Active</label></div>
+    </div>
+    <button class="btn" style="margin-top:14px" onclick="createCoupon()">Create Coupon</button>
+    <h3 style="margin-top:24px">🎟️ All Coupons</h3>
+    <div id="adCoupons"><p class="muted">Loading…</p></div>
+  </div></div>
+
   <div class="adsec" id="adsec-fees"><div class="panel">
     <h3>% Fees &amp; Revenue</h3>
     <div class="stats" id="adRevenue" style="margin-top:12px"></div>
@@ -512,7 +559,7 @@ details.manualbox summary{cursor:pointer;font-weight:800;font-size:14px}
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: TopUp v7</small></p>
+  <small>Version: TopUp v8</small></p>
 </div></footer>
 
 <div class="floatbtns">
@@ -575,7 +622,8 @@ const CONFIGURED=!SUPABASE_URL.includes("PASTE_")&&!SUPABASE_ANON_KEY.includes("
 const PAY={zinipay:{label:"Automatic Payment",icon:"⚡"},wallet:{label:"Wallet Balance",icon:"👛"},bkash:{label:"bKash",icon:"📱",key:"bkash_number"},
   nagad:{label:"Nagad",icon:"📱",key:"nagad_number"},rocket:{label:"Rocket",icon:"🚀",key:"rocket_number"},
   upay:{label:"Upay",icon:"📱",key:"upay_number"}};
-let sb=null,user=null,profile=null,settings={},games=[],curGame=null,offers=[],fields=[],selOffer=null,
+let sb=null,user=null,profile=null,settings={},games=[],curGame=null,offers=[],fields=[],
+  selQty={},appliedCoupon=null,
   payMethod="zinipay",authMode="login",bannerTimer=null,pill="all",viewAll=false,pkgTab="main";
 if(CONFIGURED&&window.supabase)sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 function msg(id,text,type){const e=$(id);e.className="msg "+(type||"info");e.innerHTML=text}
@@ -625,7 +673,7 @@ async function loadSettings(){
   settings={shop_name:"Revamp Dias Shop",notice:"Welcome to Revamp Dias Shop — fast & safe game top-up!",
     bkash_number:"",nagad_number:"",rocket_number:"",upay_number:"",usd_rate:1,markup_percent:5,
     min_order:10,max_order:50000,game_banner_url:"",
-    discount_percent:0,hidden_categories:[],price_overrides:{},banner_images:[],
+    discount_percent:0,hidden_categories:[],price_overrides:{},banner_images:[],coupons_enabled:true,
     page_about:"",page_terms:"",page_privacy:""};
   if(sb){const{data}=await sb.from("settings").select("value").eq("key","shop").single();
     if(data?.value)settings={...settings,...data.value}}
@@ -725,7 +773,7 @@ async function loadGames(){
 /* ---------- game / order ---------- */
 async function openGame(catId){
   curGame=games.find(g=>g.category_id===catId);if(!curGame)return;
-  selOffer=null;$("gName").textContent=curGame.name;
+  selQty={};appliedCoupon=null;if($("couponCode"))$("couponCode").value="";if($("couponMsg"))$("couponMsg").className="msg";$("gName").textContent=curGame.name;
   $("gThumb").innerHTML=thumb(curGame,"");
   $("gMsg").className="msg";$("idResult").textContent="";
   $("gPkgs").innerHTML='<div class="spin">Loading packages…</div>';$("gFields").innerHTML="";$("gFeatured").innerHTML="";$("gTabs").innerHTML="";$("pkgNote").className="msg";pkgTab="main";summary();
@@ -770,12 +818,14 @@ function currencyLabel(){
 function pkgCard(o,i){
   const disc=Number(settings.discount_percent||0),pr=priceBdt(o),
     old=disc>0&&disc<100?Math.ceil(pr/(1-disc/100)):0,parts=pkgParts(o.name);
-  return '<div class="pkg'+(selOffer===o?" sel":"")+'" data-pkg="'+i+'" onclick="selPkg('+i+')">'+
+  return '<div class="pkg'+(selQty[i]?" sel":"")+'" data-pkg="'+i+'" onclick="selPkg('+i+')">'+
+    '<span class="selcheck">✓</span>'+
     '<div class="pname"><b>'+esc(parts.name)+"</b></div>"+
     (parts.bonus?'<div class="bonus">'+esc(parts.bonus)+"</div>":"")+
     '<div class="oldline">'+(old?taka(old):"")+"</div>"+
     '<div class="prow"><span class="pr">'+taka(pr)+"</span>"+
     (old?'<span class="discbadge">-'+Math.round(disc)+"%</span>":"")+
+    (selQty[i]?'<span class="qtybadge">× '+selQty[i]+"</span>":"")+
     '<button class="notebtn" onclick="event.stopPropagation();pkgNote('+i+')">ⓘ NOTE</button></div></div>';
 }
 function featuredIdx(){
@@ -809,11 +859,53 @@ function pkgNote(i){
     :cat==="pass"?" Pass benefits are added to your account after delivery.":"";
   msg("pkgNote","ⓘ <b>"+esc(o.name)+"</b> — instant delivery after payment is confirmed. Please check your Player ID carefully before buying."+extra,"info");
 }
-function selPkg(i){selOffer=offers[i];
-  document.querySelectorAll(".pkg").forEach(e=>e.classList.toggle("sel",Number(e.dataset.pkg)===i));summary()}
+function cartItems(){
+  return Object.keys(selQty).map(k=>Number(k)).filter(i=>offers[i]&&selQty[i]>0)
+    .sort((a,b)=>a-b).map(i=>({i,o:offers[i],qty:selQty[i],line:priceBdt(offers[i])*selQty[i]}));
+}
+function cartSubtotal(){return cartItems().reduce((t,x)=>t+x.line,0)}
+function cartCount(){return cartItems().reduce((t,x)=>t+x.qty,0)}
+function paintSelCards(){
+  document.querySelectorAll(".pkg").forEach(e=>{
+    const i=Number(e.dataset.pkg),on=!!selQty[i];
+    e.classList.toggle("sel",on);
+    let qb=e.querySelector(".qtybadge");
+    if(on){if(!qb){qb=document.createElement("span");qb.className="qtybadge";
+        e.querySelector(".prow").insertBefore(qb,e.querySelector(".notebtn"))}
+      qb.textContent="× "+selQty[i]}
+    else if(qb)qb.remove();
+  });
+}
+function selPkg(i){ // tap toggles the pack in/out of the multi-pack cart
+  if(selQty[i])delete selQty[i];else selQty[i]=1;
+  paintSelCards();summary();
+}
+function changeQty(i,d){
+  selQty[i]=Math.min(10,Math.max(0,(selQty[i]||0)+d));
+  if(!selQty[i])delete selQty[i];
+  paintSelCards();summary();
+}
+function clearSel(){selQty={};paintSelCards();summary()}
 function stickyBuy(){
-  if(selOffer){placeOrder();return}
+  if(cartItems().length){placeOrder();return}
   $("gPkgs").scrollIntoView({behavior:"smooth",block:"center"});
+}
+/* ---------- coupons (checkout) ---------- */
+async function applyCoupon(){
+  const code=$("couponCode").value.trim().toUpperCase();
+  if(!code)return msg("couponMsg","Please enter a coupon code.","err");
+  const sub=cartSubtotal();
+  if(!sub)return msg("couponMsg","Select a package first.","err");
+  const btn=$("couponBtn");btn.disabled=true;btn.textContent="Checking…";
+  try{const r=await proxy({action:"validate_coupon",code,amount:sub});
+    if(!r.ok)throw new Error(r.error||"Invalid coupon");
+    appliedCoupon={code:r.code,discount:r.discount,subtotal:sub};
+    msg("couponMsg","✅ Coupon <b>"+esc(r.code)+"</b> applied — you save "+taka(r.discount)+'! <a href="#" onclick="removeCoupon();return false">Remove</a>',"good");
+  }catch(e){appliedCoupon=null;msg("couponMsg","❌ "+esc(e.message),"err")}
+  btn.disabled=false;btn.textContent="Apply";summary();
+}
+function removeCoupon(){
+  appliedCoupon=null;$("couponCode").value="";$("couponMsg").className="msg";summary();
 }
 function fieldValues(){const o={};fields.forEach(f=>o[f.key]=($("fld_"+f.key)?.value||"").trim());return o}
 async function checkId(){
@@ -822,7 +914,9 @@ async function checkId(){
   $("idResult").textContent="Checking…";
   try{const r=await proxy({action:"validate",category_id:curGame.category_id,fields:fv});
     $("idResult").innerHTML=r.valid?("✅ Player: <b>"+esc(r.player_name||"Verified")+"</b>")
-      :("❌ ID is not valid"+(r.error?": "+esc(r.error):""));
+      :(/not available/i.test(r.error||"")
+        ?"ℹ️ Name check is not available for this game. Please double-check your ID before ordering."
+        :"❌ ID is not valid"+(r.error?": "+esc(r.error):""));
   }catch(e){$("idResult").textContent="Check failed: "+e.message}
 }
 function renderPayRows(){
@@ -845,22 +939,43 @@ function setPay(m){
   summary();
 }
 function summary(){
-  if(!selOffer){$("sumText").textContent="Select a package";$("sumAmt").textContent="";
+  const items=cartItems(),sub=cartSubtotal();
+  // Cart changed after applying a coupon -> drop it, customer re-applies.
+  if(appliedCoupon&&appliedCoupon.subtotal!==sub){
+    appliedCoupon=null;
+    if($("couponMsg"))msg("couponMsg","Cart changed — coupon removed. Tap Apply to use it again.","info");
+  }
+  const disc=appliedCoupon?appliedCoupon.discount:0,total=sub-disc;
+  if($("couponBox"))$("couponBox").style.display=settings.coupons_enabled===false?"none":"block";
+  $("selList").innerHTML=items.length?items.map(x=>
+    '<div class="selrow"><div class="sname">'+esc(x.o.name)+
+    "<small>"+taka(priceBdt(x.o))+" each</small></div>"+
+    '<div class="stepper"><button onclick="changeQty('+x.i+',-1)">−</button><b>'+x.qty+
+    '</b><button onclick="changeQty('+x.i+',1)">+</button></div>'+
+    "<b>"+taka(x.line)+"</b></div>").join("")+
+    '<div class="row" style="margin-top:10px"><span class="muted grow">'+items.length+" pack(s) · "+cartCount()+' item(s) selected</span>'+
+    '<button class="btn ghost sm" onclick="clearSel()">Clear all</button></div>'
+    :'<p class="muted" style="margin-top:10px">No package selected yet.</p>';
+  $("sumSub").textContent=taka(sub);
+  $("sumDiscRow").style.display=disc?"flex":"none";
+  if(disc){$("sumDiscLabel").textContent="Coupon ("+appliedCoupon.code+")";
+    $("sumDisc").textContent="−"+taka(disc)}
+  if(!items.length){$("sumText").textContent="Select a package";$("sumAmt").textContent="";
     $("orderBtn").textContent="Buy Now";
     $("stickyText").textContent="↑ Select a package above";$("stickyAmt").textContent="";
     $("stickyBtn").style.display="none";return}
-  const qty=Math.min(10,Math.max(1,Number($("gQty").value)||1));
-  const total=priceBdt(selOffer)*qty;
-  $("sumText").textContent=curGame.name+" — "+selOffer.name+" × "+qty+" ("+PAY[payMethod].label+")";
+  $("sumText").textContent=curGame.name+" · "+cartCount()+" item(s) ("+PAY[payMethod].label+")";
   $("sumAmt").textContent=taka(total);
   $("orderBtn").textContent="Buy Now · "+taka(total);
-  $("stickyText").innerHTML=esc(selOffer.name)+" × "+qty+"<small>"+esc(curGame.name)+" · "+esc(PAY[payMethod].label)+"</small>";
+  $("stickyText").innerHTML=cartCount()+" item(s) selected<small>"+esc(curGame.name)+" · "+esc(PAY[payMethod].label)+
+    (disc?" · coupon −"+taka(disc):"")+"</small>";
   $("stickyAmt").textContent=taka(total);
   $("stickyBtn").style.display="";$("stickyBtn").textContent="Buy";
 }
 async function placeOrder(){
   if(profile?.banned)return msg("gMsg","🚫 Your account is banned. Please contact support.","err");
-  if(!selOffer)return msg("gMsg","Please select a package first.","err");
+  const items=cartItems();
+  if(!items.length)return msg("gMsg","Please select at least one package.","err");
   const fv=fieldValues();
   if(Object.values(fv).some(v=>!v))return msg("gMsg","Please fill in all player info.","err");
   if(!$("cPhone").value.trim())return msg("gMsg","Please enter your phone number (for tracking).","err");
@@ -871,16 +986,21 @@ async function placeOrder(){
   }
   const btn=$("orderBtn");btn.disabled=true;btn.textContent="Processing…";
   try{const r=await proxy({action:"create_order",category_id:curGame.category_id,category_name:curGame.name,
-      offer_id:selOffer.offer_id,fields:fv,quantity:Number($("gQty").value)||1,
+      items:items.map(x=>({offer_id:x.o.offer_id,quantity:x.qty})),
+      offer_id:items[0].o.offer_id,quantity:items[0].qty,
+      coupon_code:appliedCoupon?appliedCoupon.code:undefined,fields:fv,
       payment_method:payMethod,customer_name:$("cName").value.trim(),phone:$("cPhone").value.trim(),
       sender_number:$("cSender").value.trim(),trxid:$("cTrxid").value.trim(),return_url:location.origin+location.pathname});
     if(!r.ok)throw new Error(r.error||"Order failed");
     if(r.payment_url){msg("gMsg","⚡ Redirecting to the payment page… your top-up will be sent automatically after payment.","info");
       location.href=r.payment_url;return}
-    const o=r.order;
-    msg("gMsg","✅ <b>Order placed!</b><br>Order ID: <b>"+esc(o.id)+"</b> (save a copy)<br>Status: <b>"+esc(o.status)+"</b>"+
-      (o.payment_state==="payment_pending"?"<br>Your top-up will be processed automatically once payment is verified. Check the status in Track.":""),"good");
-    $("cTrxid").value="";await refreshProfile();renderPayRows();setPay(payMethod);
+    const o=r.order,rows=r.orders||[o];
+    msg("gMsg","✅ <b>Order placed!</b> ("+rows.length+" pack(s)"+((r.discount??appliedCoupon?.discount)?", coupon saved "+taka(r.discount??appliedCoupon.discount):"")+")<br>"+
+      rows.map(x=>esc(x.offer_name||x.order?.offer_name||"Package")+" — ID: <b>"+esc(x.id||x.order_id)+"</b>").join("<br>")+
+      "<br>Total: <b>"+taka(r.total??o.amount_bdt)+"</b> · Status: <b>"+esc(o.status)+"</b>"+
+      (o.payment_state==="payment_pending"?"<br>Your top-up will be processed automatically once payment is verified. Check the status in Track / My Orders.":""),"good");
+    $("cTrxid").value="";selQty={};appliedCoupon=null;$("couponCode").value="";$("couponMsg").className="msg";
+    paintSelCards();await refreshProfile();renderPayRows();setPay(payMethod);
   }catch(e){msg("gMsg","❌ "+esc(e.message),"err")}
   btn.disabled=false;summary();
 }
@@ -912,7 +1032,7 @@ async function track(){
   const o=data[0];$("tMsg").className="msg";
   const st=orderStatus(o);
   $("tResult").innerHTML='<div class="ocard" style="margin-top:0"><div class="otop"><span class="oid">ORDER #'+esc(String(o.id).slice(0,8).toUpperCase())+
-    '</span><span class="sbadge '+st.key+'">'+st.label+'</span></div>'+
+    '</span><span class="sbadge '+st.key+'">'+st.label+'</span>'+groupBadge(o)+couponBadge(o)+'</div>'+
     '<div class="ogame">'+esc(o.category_name)+" — "+esc(o.offer_name)+" × "+o.quantity+"</div>"+
     '<div class="ometa">'+playerLine(o)+"<br>"+new Date(o.created_at).toLocaleString()+"</div>"+
     '<div class="oprice"><b>'+taka(o.amount_bdt)+'</b><span>'+esc(PAY[o.payment_method]?.label||o.payment_method)+"</span></div>"+
@@ -937,26 +1057,36 @@ async function loadRecentOrders(){
     const st=orderStatus(o);
     return '<div class="ocard"><div class="otop"><span class="oid">ORDER #'+esc(o.id.slice(0,8).toUpperCase())+
       '</span><span class="odate">'+new Date(o.created_at).toLocaleString()+'</span>'+
-      '<span class="sbadge '+st.key+'">'+st.label+'</span></div>'+
-      '<div class="ogame">'+esc(o.category_name)+" — "+esc(o.offer_name)+"</div>"+
+      '<span class="sbadge '+st.key+'">'+st.label+'</span>'+groupBadge(o,list)+couponBadge(o)+'</div>'+
+      '<div class="ogame">'+esc(o.category_name)+" — "+esc(o.offer_name)+" × "+o.quantity+"</div>"+
       '<div class="ometa">'+playerLine(o)+"</div>"+progressHtml(o)+"</div>"}).join(""):"";
 }
 function badge(s){return '<span class="badge '+esc(s)+'">'+esc(String(s).replace(/_/g," "))+"</span>"}
+function groupBadge(o,list){
+  if(!o.group_id)return "";
+  const n=list?list.filter(x=>x.group_id===o.group_id).length:0;
+  return n>1?' <span class="gbadge">Group ×'+n+"</span>":' <span class="gbadge">Group</span>';
+}
+function couponBadge(o){
+  return o.coupon_code?' <span class="cpbadge">🎟️ '+esc(o.coupon_code)+
+    (Number(o.discount_bdt)>0?" −"+taka(o.discount_bdt):"")+"</span>":"";
+}
 function orderTable(list,admin){
   if(!list?.length)return '<p class="muted">No orders yet.</p>';
   return "<table><tr><th>Order</th><th>Game / Package</th><th>Player</th><th>Amount</th><th>Payment</th><th>Status</th>"+(admin?"<th>Action</th>":"")+"</tr>"+
-  list.map(o=>"<tr><td><small>"+esc(o.id.slice(0,8))+"…</small><br><small class='muted'>"+new Date(o.created_at).toLocaleString()+"</small></td>"+
+  list.map(o=>"<tr><td><small>"+esc(o.id.slice(0,8))+"…</small>"+groupBadge(o,list)+couponBadge(o)+"<br><small class='muted'>"+new Date(o.created_at).toLocaleString()+"</small></td>"+
     "<td>"+esc(o.category_name)+"<br>"+esc(o.offer_name)+" × "+o.quantity+"</td>"+
     "<td>"+esc(Object.entries(o.fields||{}).map(([k,v])=>k+": "+v).join(", "))+"<br><small class='muted'>"+esc(o.phone)+"</small></td>"+
-    "<td>"+taka(o.amount_bdt)+"</td><td>"+esc(PAY[o.payment_method]?.label||o.payment_method)+
+    "<td>"+taka(o.amount_bdt)+(Number(o.discount_bdt)>0?"<br><small class='muted'>coupon −"+taka(o.discount_bdt)+"</small>":"")+"</td><td>"+esc(PAY[o.payment_method]?.label||o.payment_method)+
     (o.trxid?"<br><small>Trx: "+esc(o.trxid)+"<br>From: "+esc(o.sender_number)+"</small>":"")+"</td>"+
     "<td>"+badge(o.status)+"<br>"+badge(o.payment_state)+"</td>"+
     (admin?"<td>"+adminActions(o)+"</td>":"")+"</tr>").join("")+"</table>";
 }
 function adminActions(o){
   let h="";
+  const gn=o.group_id?adOrdersCache.filter(x=>x.group_id===o.group_id).length:1;
   if(o.payment_state==="payment_pending")
-    h+='<button class="btn ok sm" onclick="approveManual(\''+o.id+'\')">✓ Approve &amp; Top-Up</button> <button class="btn danger sm" onclick="rejectManual(\''+o.id+'\')">✗ Reject</button>';
+    h+='<button class="btn ok sm" onclick="approveManual(\''+o.id+'\')">✓ Approve'+(gn>1?" Group ×"+gn:"")+' &amp; Top-Up</button> <button class="btn danger sm" onclick="rejectManual(\''+o.id+'\')">✗ Reject'+(gn>1?" Group":"")+'</button>';
   if(o.api_order_id)h+=' <button class="btn ghost sm" onclick="syncOrder(\''+o.id+'\')">↻ Sync</button>';
   else if(["wallet_paid","manual_approved","gateway_paid"].includes(o.payment_state))
     h+=' <button class="btn ghost sm" onclick="retryPlace(\''+o.id+'\')">↻ Retry Top-Up</button>';
@@ -1130,7 +1260,7 @@ function renderMyOrders(){
     const st=orderStatus(o);
     return '<div class="ocard"><div class="otop"><span class="oid">ORDER #'+esc(o.id.slice(0,8).toUpperCase())+
       '</span><span class="odate">'+new Date(o.created_at).toLocaleString()+'</span>'+
-      '<span class="sbadge '+st.key+'">'+st.label+'</span></div>'+
+      '<span class="sbadge '+st.key+'">'+st.label+'</span>'+groupBadge(o,myOrdersCache)+couponBadge(o)+'</div>'+
       '<div class="ogame">'+esc(o.category_name)+" — "+esc(o.offer_name)+" × "+o.quantity+"</div>"+
       '<div class="ometa">'+playerLine(o)+"</div>"+
       '<div class="oprice"><b>'+taka(o.amount_bdt)+'</b><span>'+esc(PAY[o.payment_method]?.label||o.payment_method)+"</span></div>"+
@@ -1233,6 +1363,7 @@ async function loadAdmin(){
   const{data:reqs}=await sb.from("wallet_requests").select("*").order("created_at",{ascending:false}).limit(100);
   const{data:revs}=await sb.from("reviews").select("*").order("created_at",{ascending:false}).limit(100);
   const{data:users}=await sb.from("profiles").select("*").order("created_at",{ascending:false}).limit(500);
+  loadCoupons();
   const list=orders||[];adOrdersCache=list;adUsers=users||[];
   const done=list.filter(o=>o.status==="completed");
   const today=new Date().toDateString();
@@ -1271,6 +1402,7 @@ async function loadAdmin(){
   $("sBkash").value=settings.bkash_number||"";$("sNagad").value=settings.nagad_number||"";
   $("sRocket").value=settings.rocket_number||"";$("sUpay").value=settings.upay_number||"";
   if($("sZinipay"))$("sZinipay").checked=settings.zinipay_enabled!==false;
+  if($("sCouponsEnabled"))$("sCouponsEnabled").checked=settings.coupons_enabled!==false;
   $("sRate").value=settings.usd_rate??1;$("sMarkup").value=settings.markup_percent??5;
   $("sDiscount").value=settings.discount_percent??0;
   $("sMin").value=settings.min_order??10;$("sMax").value=settings.max_order??50000;
@@ -1370,6 +1502,62 @@ async function deleteReview(id){
   if(!confirm("Delete this review?"))return;
   await sb.from("reviews").delete().eq("id",id);loadAdmin();loadReviews();
 }
+let adCouponsCache=[];
+async function loadCoupons(){
+  const{data,error}=await sb.from("coupons").select("*").order("created_at",{ascending:false}).limit(200);
+  if(error){$("adCoupons").innerHTML='<p class="muted">⚠️ Coupons table not found — run the latest total SQL in Supabase first.</p>';return}
+  adCouponsCache=data||[];renderCoupons();
+}
+function renderCoupons(){
+  $("adCoupons").innerHTML=adCouponsCache.length?adCouponsCache.map(c=>{
+    const exp=c.expires_at?new Date(c.expires_at).toLocaleDateString():"Never";
+    const val=c.discount_type==="percent"?Number(c.discount_value)+"%"+(c.max_discount?" (max "+taka(c.max_discount)+")":""):taka(c.discount_value);
+    return '<div class="usercard"><div class="row"><b class="grow">🎟️ '+esc(c.code)+'</b>'+
+      '<span class="badge '+(c.active?"active":"banned")+'">'+(c.active?"Active":"Off")+"</span></div>"+
+      '<small class="muted">Discount: '+val+" · Min order: "+taka(c.min_order||0)+
+      "<br>Used: "+c.used_count+(c.max_uses?" / "+c.max_uses:" (unlimited)")+" · Expires: "+exp+"</small>"+
+      '<div class="row" style="margin-top:11px">'+
+      '<button class="btn ghost sm" onclick="toggleCoupon(\''+c.id+"',"+(!c.active)+')">'+(c.active?"Turn Off":"Turn On")+"</button>"+
+      '<button class="btn ghost sm" onclick="editCouponUses(\''+c.id+"',"+c.used_count+')">Edit Uses</button>'+
+      '<button class="btn danger sm" onclick="deleteCoupon(\''+c.id+'\')">Delete</button></div></div>'}).join("")
+    :'<p class="muted">No coupons yet — create your first coupon above.</p>';
+}
+async function createCoupon(){
+  const code=$("cpCode").value.trim().toUpperCase();
+  const value=Number($("cpValue").value);
+  if(!code||!value||value<=0)return msg("adMsg","❌ Coupon code and discount value are required.","err");
+  if($("cpType").value==="percent"&&value>100)return msg("adMsg","❌ Percent discount cannot be more than 100%.","err");
+  const numOrNull=id=>{const v=$(id).value.trim();return v===""?null:Math.max(1,Number(v)||1)};
+  const row={code,discount_type:$("cpType").value,discount_value:value,
+    min_order:Math.max(0,Number($("cpMin").value)||0),
+    max_discount:$("cpType").value==="percent"?numOrNull("cpMaxDisc"):null,
+    max_uses:numOrNull("cpMaxUses"),
+    expires_at:$("cpExpiry").value?new Date($("cpExpiry").value+"T23:59:59").toISOString():null,
+    active:$("cpActive").checked};
+  const{error}=await sb.from("coupons").insert(row);
+  if(error)return msg("adMsg","❌ "+esc(error.message.includes("duplicate")?"This coupon code already exists.":error.message),"err");
+  msg("adMsg","✅ Coupon <b>"+esc(code)+"</b> created.","good");
+  $("cpCode").value="";$("cpValue").value="";loadCoupons();
+}
+async function toggleCoupon(id,active){
+  const{error}=await sb.from("coupons").update({active}).eq("id",id);
+  msg("adMsg",error?"❌ "+esc(error.message):(active?"✅ Coupon turned ON.":"Coupon turned OFF."),error?"err":"good");
+  loadCoupons();
+}
+async function editCouponUses(id,current){
+  const raw=prompt("Used count (edit if a failed/unpaid order consumed a use):",current);
+  if(raw===null)return;
+  const n=Math.max(0,Number(raw)||0);
+  const{error}=await sb.from("coupons").update({used_count:n}).eq("id",id);
+  msg("adMsg",error?"❌ "+esc(error.message):"✅ Used count updated.",error?"err":"good");
+  loadCoupons();
+}
+async function deleteCoupon(id){
+  if(!confirm("Delete this coupon? Customers will no longer be able to use it."))return;
+  const{error}=await sb.from("coupons").delete().eq("id",id);
+  msg("adMsg",error?"❌ "+esc(error.message):"Coupon deleted.",error?"err":"good");
+  loadCoupons();
+}
 async function apiBalance(){
   $("apiBal").textContent="Checking…";
   try{const r=await proxy({action:"balance"});
@@ -1386,6 +1574,7 @@ async function saveSettings(){
     notice:$("sNotice").value.trim(),
     bkash_number:$("sBkash").value.trim(),nagad_number:$("sNagad").value.trim(),
     rocket_number:$("sRocket").value.trim(),upay_number:$("sUpay").value.trim(),zinipay_enabled:$("sZinipay")?$("sZinipay").checked:true,
+    coupons_enabled:$("sCouponsEnabled")?$("sCouponsEnabled").checked:(settings.coupons_enabled!==false),
     usd_rate:num("sRate",1)||1,markup_percent:num("sMarkup",5),
     discount_percent:Math.min(90,Math.max(0,num("sDiscount",0))),
     min_order:Math.max(0,num("sMin",10)),max_order:Math.max(0,num("sMax",50000)),
