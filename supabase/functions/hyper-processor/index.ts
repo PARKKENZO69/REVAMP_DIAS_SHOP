@@ -520,6 +520,27 @@ Deno.serve(async (req) => {
           if (st === "refunded" && await creditRefund(o)) credited++;
         } catch (e) { /* next run retries */ }
       }
+      // Reconcile past mistakes: failed/refunded order whose provider response
+      // actually contains delivered orders -> mark completed + re-deduct wallet.
+      const { data: bad } = await db.from("orders").select("*")
+        .eq("status", "failed").eq("payment_state", "refunded").not("api_response", "is", null).limit(20);
+      for (const o of bad || []) {
+        try {
+          const resp = o.api_response || {};
+          const provs = arr(resp.orders, resp.order ? [resp.order] : []);
+          if (!provs.length || !o.user_id) continue;
+          const { data: claimed } = await db.from("orders")
+            .update({ status: "completed", payment_state: "wallet_paid", api_status: "completed",
+              api_order_id: provs[0]?.id ? String(provs[0].id) : o.api_order_id, updated_at: new Date().toISOString() })
+            .eq("id", o.id).eq("status", "failed").eq("payment_state", "refunded").select().single();
+          if (!claimed) continue;
+          const { data: paid } = await db.rpc("deduct_wallet", { p_user: o.user_id, p_amount: o.amount_bdt });
+          if (!paid) { // balance too low: keep completed (delivered) but flag for admin
+            await db.from("orders").update({ payment_state: "refunded" }).eq("id", o.id);
+          }
+          credited++;
+        } catch (e) { /* next run retries */ }
+      }
       return json({ ok: true, checked: (rows || []).length, synced, credited });
     }
     if (b.action === "sync") {
