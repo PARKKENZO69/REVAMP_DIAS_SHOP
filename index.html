@@ -1300,6 +1300,7 @@ let sb=null,user=null,profile=null,settings={},games=[],curGame=null,offers=[],f
   selQty={},appliedCoupon=null,
   payMethod="zinipay",authMode="login",bannerTimer=null,pill="all",expandUid=false,expandLogin=false,pkgTab="main";
 if(CONFIGURED&&window.supabase)sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+if(sb)sb.auth.onAuthStateChange(async(e,s)=>{if(e==="SIGNED_IN"&&s){await refreshProfile();applyStoredReferral();if(location.hash.includes("access_token="))replaceHash("#/");closeAuth()}});
 function msg(id,text,type){const e=$(id);e.className="msg "+(type||"info");e.innerHTML=text}
 
 /* ---------- theme ---------- */
@@ -1370,6 +1371,7 @@ function show(v,opts){
   return true;
 }
 function applyRoute(){
+  if(location.hash.includes("access_token=")||location.hash.includes("error_description=")){show("home",{keepHash:true});return}
   const r=parseRoute(location.hash);
   if(r.view!=="page")$("pageModal")?.classList.remove("on");
   closeRegion();
