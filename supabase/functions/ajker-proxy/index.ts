@@ -282,6 +282,35 @@ Deno.serve(async (req) => {
     if (b.action === "validate") {
       const { data } = await ajker("/v2/topups/validate-id", { method: "POST",
         body: JSON.stringify({ category_id: b.category_id, fields: b.fields || {} }) });
+      if (data?.valid) return json({ ok: true, valid: true, player_name: data.player_name || data.name || "", error: "" });
+      // AjkerAPI name-check is unavailable for most games: fall back to a
+      // public nickname lookup so customers can confirm the account name.
+      const cat = String(b.category_id || "");
+      const gopayCode =
+        cat.startsWith("mobile_legends") ? "MOBILE_LEGENDS" :
+        cat.startsWith("free_fire") ? "FREEFIRE" :
+        cat.startsWith("pubg") ? "PUBG_ID" :
+        cat.startsWith("codm") || cat.includes("call_of_duty") ? "CALL_OF_DUTY" :
+        cat.startsWith("genshin") ? "GENSHIN_IMPACT" :
+        cat.startsWith("valorant") ? "VALORANT" :
+        cat.includes("honor_of_kings") ? "HOK" :
+        cat.includes("magic_chess") ? "MAGIC_CHESS_GO_GO" :
+        cat.includes("fc_mobile") || cat.includes("eafc") ? "FC_MOBILE" :
+        cat.includes("arena_of_valor") ? "AOV" : "";
+      const f = b.fields || {};
+      const uid = String(f.player_id || f.user_id || f.uid || f.id || Object.values(f)[0] || "").trim();
+      const zone = String(f.server_id || f.zone_id || f.server || f.zone || "").trim();
+      if (gopayCode && uid) {
+        try {
+          const r = await fetch("https://gopay.co.id/games/v1/order/user-account", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code: gopayCode, data: { userId: uid, zoneId: zone } }) });
+          const g = await r.json().catch(() => null);
+          const name = g?.data?.username || g?.data?.userAccount || g?.data?.nickname || "";
+          if (r.ok && name) return json({ ok: true, valid: true, player_name: String(name), error: "" });
+          if (r.status === 404) return json({ ok: false, valid: false, player_name: "", error: "Player not found. Check your ID" + (zone ? " and Server ID" : "") + "." });
+        } catch { /* fall through to AjkerAPI result */ }
+      }
       return json({ ok: !!data?.ok, valid: !!data?.valid, player_name: data?.player_name || data?.name || "", error: data?.error || "" });
     }
     if (b.action === "balance") {
