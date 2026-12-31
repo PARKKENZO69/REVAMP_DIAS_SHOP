@@ -491,6 +491,26 @@ Deno.serve(async (req) => {
       if (!me.admin) return json({ ok: false, error: "Admin only" }, 403);
       return await placeOrder(b.order_id);
     }
+    if (b.action === "sync_pending") { // cron: auto-sync processing orders + credit provider refunds to wallets
+      const { data: rows } = await db.from("orders").select("*")
+        .or("and(status.eq.processing,api_order_id.not.is.null),and(status.eq.refunded,payment_state.in.(wallet_paid,manual_approved,gateway_paid))")
+        .order("updated_at", { ascending: true }).limit(20);
+      let synced = 0, credited = 0;
+      for (const o of rows || []) {
+        try {
+          if (o.status === "refunded") { if (await creditRefund(o)) credited++; continue; }
+          await ajker(`/api/dashboard/orders/sync/${encodeURIComponent(o.api_order_id)}`, { method: "POST", body: "{}" });
+          const { data } = await ajker("/api/dashboard/orders");
+          const found = arr(data?.orders, data?.data, data).find((x: any) => String(x.id) === String(o.api_order_id));
+          if (!found) continue;
+          const st = ["processing", "completed", "failed", "refunded"].includes(found.status) ? found.status : o.status;
+          await db.from("orders").update({ api_status: String(found.status || ""), status: st, updated_at: new Date().toISOString() }).eq("id", o.id);
+          synced++;
+          if (st === "refunded" && await creditRefund(o)) credited++;
+        } catch (e) { /* next run retries */ }
+      }
+      return json({ ok: true, checked: (rows || []).length, synced, credited });
+    }
     if (b.action === "sync") {
       const { data: o } = await db.from("orders").select("*").eq("id", b.order_id).single();
       if (!me.admin && (!me.user || o?.user_id !== me.user.id)) return json({ ok: false, error: "Not your order" }, 403);
