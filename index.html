@@ -811,7 +811,7 @@ footer{margin-top:34px}
   <button class="setrow" onclick="toggleTheme()"><span id="themeRowIcon">☀️</span><span class="grow" id="themeRowText">Light Mode</span><span>›</span></button>
   <button class="setrow" id="loginRow" onclick="openAuth()"><span>👤</span><span class="grow">Login / Sign Up</span><span>›</span></button>
   <button class="btn danger" id="logoutRow" style="display:none;width:100%;padding:15px;border-radius:16px;margin-top:14px" onclick="logout()">🚪 Sign Out</button>
-  <p class="muted" style="text-align:center;margin-top:20px">TopUp v13.2</p>
+  <p class="muted" style="text-align:center;margin-top:20px">TopUp v13.3</p>
 </section>
 
 <section class="view" id="v-guide">
@@ -838,18 +838,10 @@ footer{margin-top:34px}
   <h2 class="sec">💼 Reseller Program</h2>
   <div class="resellercard" style="cursor:default;margin-top:2px">
     <h3>Buy cheaper. Earn more.</h3>
-    <p>Resellers buy every package at only <b id="rMarkupTxt">+3%</b> over the panel price,
-    while normal users pay <b id="nMarkupTxt">+6%</b>. The difference is your extra profit on every sale.</p>
+    <p>Resellers buy every package at a special lower price. The difference is your extra profit on every sale.</p>
   </div>
   <div id="rMsg" class="msg"></div>
   <div class="panel">
-    <h3>📊 Price Comparison <small class="muted">(example: ৳1,000 panel price)</small></h3>
-    <div class="cmpgrid">
-      <div class="cmpbox"><b>Normal User</b><div class="big" id="cmpNormal">৳1,060</div>
-        <small id="cmpNormalSub">Panel price + 6%</small></div>
-      <div class="cmpbox hot"><b>💼 Reseller</b><div class="big" id="cmpReseller">৳1,030</div>
-        <small id="cmpResellerSub">Panel price + 3% · you save ৳30</small></div>
-    </div>
     <div class="previewbar">
       <div class="grow"><b>👀 Preview Reseller Prices</b>
       <small>Turn on, then open any game — package prices will show the reseller price (preview only, checkout still charges your normal price until you buy the program).</small></div>
@@ -1157,7 +1149,7 @@ footer{margin-top:34px}
   <p id="fSupport"></p>
   <p>Payment: bKash · Nagad · Rocket · Upay · Wallet<br><span id="fPay"></span></p>
   <p style="text-align:center;margin-top:14px">© <span id="yr"></span> <span id="fName2">Revamp Dias Shop</span> · All rights reserved.<br>
-  <small>Version: TopUp v13.2</small></p>
+  <small>Version: TopUp v13.3</small></p>
 </div></footer>
 
 <div id="maintenanceScreen"><div class="mbox2">
@@ -2182,11 +2174,10 @@ function paintResellerCard(){
   if(!txt)return;
   if(isReseller()){
     txt.innerHTML="💼 You are a reseller until <b>"+new Date(profile.reseller_until).toLocaleDateString()+
-      "</b> — every package is only +"+rm+"% for you.";
+      "</b> — special reseller prices are ON for you.";
     cta.textContent="My Reseller Program →";
   }else{
-    txt.innerHTML="Buy every package at only <b>+"+rm+"%</b> over panel price instead of +"+nm+
-      "%"+(fee>0?" — monthly fee <b>"+taka(fee)+"</b>.":".")+" Preview the reseller prices first!";
+    txt.innerHTML="Buy every package at a special lower reseller price"+(fee>0?" — monthly fee <b>"+taka(fee)+"</b>.":".")+" Preview the reseller prices first!";
     cta.textContent="See Reseller Prices →";
   }
   const sub=$("accResellerSub");
@@ -2197,11 +2188,6 @@ function paintResellerCard(){
 async function paintReseller(){
   paintPreview();
   const fee=Number(settings.reseller_fee||0),rm=resellerMarkup(),nm=normalMarkup();
-  $("rMarkupTxt").textContent="+"+rm+"%";$("nMarkupTxt").textContent="+"+nm+"%";
-  const exN=Math.ceil(1000*(1+nm/100)),exR=Math.ceil(1000*(1+rm/100));
-  $("cmpNormal").textContent=taka(exN);$("cmpReseller").textContent=taka(exR);
-  $("cmpNormalSub").textContent="Panel price + "+nm+"%";
-  $("cmpResellerSub").textContent="Panel price + "+rm+"% · you save "+taka(exN-exR);
   $("resellerFee").textContent=fee>0?taka(fee):"Not available yet";
   if(user)await refreshProfile();
   $("resellerBal").textContent=user?taka(profile?.wallet_balance||0):"Login required";
@@ -2218,7 +2204,7 @@ async function paintReseller(){
   }else{
     st.innerHTML=profile?.reseller_until
       ?'<p class="muted">Your reseller pass expired on '+new Date(profile.reseller_until).toLocaleDateString()+". Renew to get reseller prices again.</p>"
-      :'<p class="muted">You are on normal prices (+'+nm+'%). Buy the pass to buy at +'+rm+'% for 30 days.</p>';
+      :'<p class="muted">You are on normal prices. Buy the pass to get reseller prices for 30 days.</p>';
     btn.textContent=fee>0?"Buy Reseller Program · "+taka(fee):"Reseller Program Coming Soon";
     btn.disabled=!(fee>0);
   }
@@ -2231,8 +2217,7 @@ async function buyReseller(){
   if(Number(profile?.wallet_balance||0)<fee)
     return msg("rMsg","❌ Insufficient wallet balance. You need "+taka(fee)+
       ' — <a href="#" onclick="show(\'wallet\');return false">Add Money</a> first.',"err");
-  if(!confirm("Buy Reseller Program for "+taka(fee)+" from your wallet?\n30 days of reseller prices (+"
-    +resellerMarkup()+"% instead of +"+normalMarkup()+"%)."))return;
+  if(!confirm("Buy Reseller Program for "+taka(fee)+" from your wallet?\n30 days of special reseller prices."))return;
   const btn=$("buyResellerBtn");btn.disabled=true;btn.textContent="Processing…";
   try{const r=await proxy({action:"buy_reseller"});
     if(!r.ok)throw new Error(r.error||"Purchase failed");
@@ -4136,12 +4121,12 @@ async function deleteGuide(id){
 /* ---------- v13: live chat + FAQ bot (reuses support tickets) ---------- */
 let chatTicket=null,chatPoll=null,chatBotMsgs=[];
 const BOT_RULES=[
- [/price|dam|koto|rate|cost/i,"💰 Prices are shown on each game page — cheapest first (Low → High). Resellers pay only +"+3+"% over panel price. Open a game to see exact prices."],
+ [/price|dam|koto|rate|cost/i,"💰 Prices are shown on each game page — cheapest first (Low → High). Resellers get special lower prices. Open a game to see exact prices."],
  [/pay|bkash|nagad|rocket|upay|binance|usdt|payment/i,"📱 We accept bKash, Nagad, Rocket, Upay (Send Money + TrxID), Binance USDT (if shown at checkout) and Wallet balance. Payment numbers/QR are shown at checkout."],
  [/deliver|delivery|koto khon|time|late|pai nai|painai/i,"⚡ Delivery is usually within a few minutes after payment confirmation. Check Track with your Order ID + phone. If it is late, tap 'Talk to human' below."],
  [/refund|ferot|taka back/i,"↩️ If a top-up fails from our side, wallet money is auto-refunded to your wallet. For manual payment problems, talk to human with your TrxID."],
  [/uid|player id|server id|check id|name/i,"🎮 Enter your Player ID (and Server ID for Mobile Legends), then tap ✓ Check ID — your game name will show. Always confirm the name before paying."],
- [/reseller|resell/i,"💼 Reseller Program: monthly pass, then buy every package at a lower price (+3% instead of +6%). Tap Reseller Program on the home page to preview prices."],
+ [/reseller|resell/i,"💼 Reseller Program: monthly pass, then buy every package at a special lower price. Tap Reseller Program on the home page to preview prices."],
  [/coupon|discount|offer/i,"🎟️ Coupon box is at checkout (Order Summary). Flash sale discount applies automatically when running — bigger of flash/coupon wins."],
  [/wallet|add money|balance/i,"👛 Wallet: tap Wallet below → Add Money → pay by Send Money + TrxID. After admin approval, balance is added and orders become instant."],
  [/track|order status|amar order/i,"📦 Tap Track below and enter Order ID + phone number (and PIN if you set one) to see live status."],
